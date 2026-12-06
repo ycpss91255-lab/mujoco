@@ -21,9 +21,7 @@ check another server. The probe reads `MJ_WS_AUTH_KEY` from its environment.
 Run `bash script/ci/record_demo.sh` with FFmpeg and an EGL-capable Mesa
 installation to record the native demo. Set `MUJOCO_GL=osmesa` to use
 OSMesa when installed. For a browser demo, set `VIEWER_SRC` or
-`VIEWER_IMAGE` and install Playwright with Chromium and Pillow. The image
-should serve the viewer on container port 8080, configurable via
-`VIEWER_CONTAINER_PORT`. Override `VIEWER_DEMO_URL` for a different viewer
+`VIEWER_IMAGE` and install Playwright with Chromium and Pillow. The recorder starts the viewer on its own loopback port. Override `VIEWER_DEMO_URL` for a different viewer
 launch URL using the literal placeholders `{viewer_port}` and `{sim_port}`.
 The recorder checks for visible canvas motion before recording ten seconds.
 

@@ -12,10 +12,11 @@ from record_native import require_visible_motion
 
 url, output = sys.argv[1:]
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(args=["--enable-unsafe-swiftshader"])
+    browser = playwright.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     context = browser.new_context(viewport={"width": 640, "height": 480}, record_video_dir=output)
     page = context.new_page()
     page.goto(url)
+    page.locator('[data-status="scene-ready"]').wait_for(timeout=20_000)
     canvas = page.locator("canvas").first
     canvas.wait_for(state="visible")
 

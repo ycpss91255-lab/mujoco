@@ -24,14 +24,15 @@ if [[ -z "${VIEWER_IMAGE:-}" ]]; then
 fi
 MJ_WS_PORT="$sim_port" MJ_WS_AUTH_KEY= MJ_ROS=0 script/mj-up stream &
 sim_pid=$!
-docker run -d --name "$name" --label owner=mujoco-codex \
-  -p "127.0.0.1:$view_port:${VIEWER_CONTAINER_PORT:-8080}" "$image"
+docker run -d --name "$name" --label owner=mujoco-codex --network host \
+  -e MJ_WS_HOST=127.0.0.1 -e "MJ_WS_PORT=$sim_port" -e MJ_WS_AUTH_KEY= \
+  -e "SERVE_PORT=tcp://127.0.0.1:$view_port" "$image"
 for ((attempt=0; attempt<60; attempt++)); do
   if curl -fsS "http://127.0.0.1:$sim_port/healthz" >/dev/null 2>&1 \
     && curl -fsS "http://127.0.0.1:$view_port/" >/dev/null 2>&1; then break; fi
   sleep .5
 done
-url="${VIEWER_DEMO_URL:-http://127.0.0.1:{viewer_port}/?ws=ws://127.0.0.1:{sim_port}/ws}"
+url="${VIEWER_DEMO_URL:-http://127.0.0.1:{viewer_port}/}"
 url="${url//\{viewer_port\}/$view_port}"
 url="${url//\{sim_port\}/$sim_port}"
 "${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$url" "$(dirname "$1")"
