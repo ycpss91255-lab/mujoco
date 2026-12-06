@@ -32,7 +32,9 @@ for ((attempt=0; attempt<60; attempt++)); do
     && curl -fsS "http://127.0.0.1:$view_port/" >/dev/null 2>&1; then break; fi
   sleep .5
 done
-url="${VIEWER_DEMO_URL:-http://127.0.0.1:{viewer_port}/}"
+curl -fsS "http://127.0.0.1:$sim_port/healthz" >/dev/null
+curl -fsS "http://127.0.0.1:$view_port/" >/dev/null
+url="${VIEWER_DEMO_URL:-http://127.0.0.1:$view_port/}"
 url="${url//\{viewer_port\}/$view_port}"
 url="${url//\{sim_port\}/$sim_port}"
 "${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$url" "$(dirname "$1")"
