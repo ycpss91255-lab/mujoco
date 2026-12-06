@@ -1,0 +1,54 @@
+import asyncio
+import os
+from pathlib import Path
+import subprocess
+
+import mujoco
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+PENDULUM = ROOT / "example/models/pendulum/pendulum.xml"
+
+
+def test_launcher_validates_model_and_runs_headless(tmp_path):
+    launcher = ROOT / "script/mj-up"
+    environment = os.environ | {"MJ_MODEL": str(tmp_path / "absent.xml")}
+    invalid = subprocess.run([launcher, "headless"], env=environment, capture_output=True, text=True)
+    assert invalid.returncode != 0 and "MJ_MODEL" in invalid.stderr
+    environment["MJ_MODEL"] = str(PENDULUM)
+    valid = subprocess.run([launcher, "headless", "--steps", "10"], env=environment,
+                           capture_output=True, text=True, timeout=10)
+    assert valid.returncode == 0, valid.stderr
+
+
+def test_pendulum_has_mesh_and_moves():
+    from mjviz import Config, Simulation
+    sim = Simulation(Config(PENDULUM, 0, 60, "", False))
+    assert "meshes/bob.obj" in sim.manifest["files"]
+    initial = sim.data.qpos.copy()
+    mujoco.mj_step(sim.model, sim.data, nstep=250)
+    assert abs(sim.data.qpos[0] - initial[0]) > 0.1
+
+
+def test_probe_rejects_static_model():
+    from script.ci.stream_probe import require_motion, decode
+    import struct
+    frame = struct.pack("<4sIdII2d", b"MJS1", 3, .5, 2, 0, .25, .75)
+    assert decode(frame, 2, 0) == (3, .5, (.25, .75))
+    with pytest.raises(ValueError, match="length"):
+        decode(frame[:-1], 2, 0)
+    with pytest.raises(ValueError, match="qpos"):
+        require_motion((1.,), (1.,))
+    require_motion((1.,), (2.,))
+
+
+def test_ros_joint_state_maps_only_scalar_joints():
+    from mjviz.ros import joint_state
+    model = mujoco.MjModel.from_xml_string(
+        '<mujoco><worldbody><body><freejoint/><geom size=".1"/></body>'
+        '<body><joint name="slide" type="slide"/><geom size=".1"/></body>'
+        '</worldbody></mujoco>')
+    data = mujoco.MjData(model)
+    data.qpos[7] = .2
+    data.qvel[6] = .3
+    assert joint_state(model, data) == (["slide"], [.2], [.3])
