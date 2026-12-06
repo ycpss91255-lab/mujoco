@@ -5,9 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-os.environ.setdefault("MUJOCO_GL", "egl")
 
-import mujoco
 import numpy as np
 
 
@@ -18,6 +16,9 @@ def require_visible_motion(first, last):
 
 
 def record(output, ffmpeg):
+    os.environ.setdefault("MUJOCO_GL", "egl")
+    import mujoco
+
     entry = Path(__file__).resolve().parents[2] / "example/models/pendulum/pendulum.xml"
     model = mujoco.MjModel.from_xml_path(str(entry))
     data = mujoco.MjData(model)
