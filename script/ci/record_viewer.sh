@@ -22,7 +22,7 @@ if [[ -z "${VIEWER_IMAGE:-}" ]]; then
   docker build --label owner=mujoco-codex --target runtime --tag "$image" "$VIEWER_SRC"
   own_image=1
 fi
-MJ_WS_PORT="$sim_port" MJ_WS_AUTH_KEY= MJ_ROS=0 script/mj-up stream &
+MJ_WS_PORT="$sim_port" MJ_WS_AUTH_KEY='' MJ_ROS=0 script/mj-up stream &
 sim_pid=$!
 docker run -d --name "$name" --label owner=mujoco-codex --network host \
   -e MJ_WS_HOST=127.0.0.1 -e "MJ_WS_PORT=$sim_port" -e MJ_WS_AUTH_KEY= \

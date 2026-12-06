@@ -6,7 +6,8 @@ import rclpy
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 
-with rclpy.init():
+rclpy.init()
+try:
     node = rclpy.create_node("mujoco_smoke")
     try:
         ticks, positions = [], []
@@ -31,3 +32,5 @@ with rclpy.init():
             raise AssertionError("expected advancing /clock and moving /joint_states")
     finally:
         node.destroy_node()
+finally:
+    rclpy.shutdown()
