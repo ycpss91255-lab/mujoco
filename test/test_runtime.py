@@ -52,3 +52,31 @@ def test_ros_joint_state_maps_only_scalar_joints():
     data.qpos[7] = .2
     data.qvel[6] = .3
     assert joint_state(model, data) == (["slide"], [.2], [.3])
+
+
+def test_ros_probe_accepts_jazzy_init_returning_none(monkeypatch):
+    import runpy
+    from types import SimpleNamespace
+
+    events = []
+    subscriptions = {}
+    ticks = iter((0, 1))
+
+    def subscribe(message_type, topic, callback, depth):
+        subscriptions[topic] = callback
+
+    def spin_once(node, timeout_sec):
+        tick = next(ticks)
+        subscriptions["/clock"](SimpleNamespace(clock=SimpleNamespace(sec=tick, nanosec=0)))
+        subscriptions["/joint_states"](SimpleNamespace(name=["swing"], position=[float(tick)]))
+
+    node = SimpleNamespace(create_subscription=subscribe,
+                           destroy_node=lambda: events.append("destroy"))
+    monkeypatch.setitem(sys.modules, "rclpy", SimpleNamespace(
+        init=lambda: None, shutdown=lambda: events.append("shutdown"),
+        create_node=lambda name: node, spin_once=spin_once,
+    ))
+    monkeypatch.setitem(sys.modules, "rosgraph_msgs.msg", SimpleNamespace(Clock=object))
+    monkeypatch.setitem(sys.modules, "sensor_msgs.msg", SimpleNamespace(JointState=object))
+    runpy.run_path(str(ROOT / "script/ci/ros_probe.py"))
+    assert events == ["destroy", "shutdown"]
