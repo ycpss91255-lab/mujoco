@@ -84,3 +84,10 @@ def test_workflows_pin_third_party_actions_to_commits():
         actions = re.findall(r"uses:\s+(actions/[^@\s]+)@([^\s]+)", workflow.read_text())
         for action, revision in actions:
             assert re.fullmatch("[0-9a-f]{40}", revision), f"{workflow.name}: {action}@{revision}"
+
+
+def test_rollup_checks_out_its_script():
+    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
+    rollup = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)[0]
+    assert "contents: read" in rollup, "ci-rollup needs read access to check out its script"
+    assert rollup.index("uses: actions/checkout@") < rollup.index("run: bash script/ci/rollup.sh")
