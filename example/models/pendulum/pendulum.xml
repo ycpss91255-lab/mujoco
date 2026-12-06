@@ -1,0 +1,23 @@
+<mujoco model="Free pendulum">
+  <compiler meshdir="meshes"/>
+  <option timestep="0.002"/>
+  <visual><global offwidth="640" offheight="480"/></visual>
+  <asset>
+    <mesh name="bob" file="bob.obj" scale=".17 .17 .17"/>
+    <texture name="floor" type="2d" builtin="checker" width="128" height="128"
+             rgb1=".15 .19 .23" rgb2=".26 .32 .37"/>
+    <material name="floor" texture="floor" texrepeat="6 6"/>
+  </asset>
+  <worldbody>
+    <light pos="0 -3 5" dir="0 .5 -1"/>
+    <camera name="demo" pos="0 -4.3 1.6" xyaxes="1 0 0 0 0 1" fovy="43"/>
+    <geom type="plane" size="4 4 .1" material="floor"/>
+    <geom type="capsule" fromto="0 .22 .05 0 .22 2.1" size=".045" rgba=".37 .5 .6 1"/>
+    <geom type="capsule" fromto="0 .22 2.1 0 0 2.1" size=".045" rgba=".37 .5 .6 1"/>
+    <body name="pendulum" pos="0 0 2.1">
+      <joint name="swing" type="hinge" axis="0 1 0" damping=".008"/>
+      <geom type="capsule" fromto="0 0 0 .9 0 -.5" size=".028" rgba=".65 .75 .82 1"/>
+      <geom type="mesh" mesh="bob" pos=".9 0 -.5" rgba=".98 .47 .14 1"/>
+    </body>
+  </worldbody>
+</mujoco>

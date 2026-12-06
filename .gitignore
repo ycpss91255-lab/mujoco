@@ -19,3 +19,7 @@ setup.toml.bak
 setup.local.toml
 log/
 /deploy/
+
+__pycache__/
+.pytest_cache/
+.demo-artifacts/

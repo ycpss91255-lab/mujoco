@@ -17,3 +17,7 @@ coverage/
 .docker.xauth
 log/
 /deploy/
+
+**/__pycache__/
+.pytest_cache/
+.demo-artifacts/
