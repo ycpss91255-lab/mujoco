@@ -21,3 +21,7 @@ just docker run -t stream
 `MJ_WS_PORT` 預設為 9010，`MJ_WS_RATE_HZ` 預設為 60（整數 1–1000）。`MJ_WS_AUTH_KEY` 設定 WebSocket 首則訊息的驗證金鑰，`MJ_ROS=1` 啟用 `/clock` 和 `/joint_states`。檢視器連線至 `ws://SIM_HOST:9010/ws`。
 
 參考[通訊協定](PROTOCOL.md)、[測試](test/TEST.md)、[更新記錄](changelog/CHANGELOG.md)及[組織設定](ORG_SETUP.md)。
+
+## PR 檢查清單
+
+在本機執行 `bash script/ci/record_demo.sh` 錄製成果。開啟 PR 時用 `gh pr create --attach .demo-artifacts/demo.mp4` 附上 MP4，更新 PR 時用 `gh pr edit --attach .demo-artifacts/demo.mp4`。在 PR 內文加入 `./demo.mp4`。參考[錄製說明](test/TEST.md)。

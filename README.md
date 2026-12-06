@@ -44,3 +44,7 @@ container through local setup or Docker's environment options.
 
 See the [protocol](doc/PROTOCOL.md), [test guide](doc/test/TEST.md),
 [changelog](doc/changelog/CHANGELOG.md), and [organization setup](doc/ORG_SETUP.md).
+
+## PR checklist
+
+Record the result locally with `bash script/ci/record_demo.sh`. Attach the MP4 to the pull request with `gh pr create --attach .demo-artifacts/demo.mp4` when opening it or `gh pr edit --attach .demo-artifacts/demo.mp4` when updating it. Include `./demo.mp4` in the PR body. See the [recording instructions](doc/test/TEST.md).

@@ -21,3 +21,7 @@ just docker run -t stream
 `MJ_WS_PORT` の既定値は 9010、`MJ_WS_RATE_HZ` の既定値は 60（1–1000 の整数）です。`MJ_WS_AUTH_KEY` は WebSocket の最初のメッセージで使う認証キーです。`MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
 
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
+
+## PR チェックリスト
+
+`bash script/ci/record_demo.sh` をローカルで実行して結果を録画します。PR を作成するときは `gh pr create --attach .demo-artifacts/demo.mp4`、更新するときは `gh pr edit --attach .demo-artifacts/demo.mp4` で MP4 を添付します。PR 本文に `./demo.mp4` を記載してください。[録画手順](test/TEST.md)を参照してください。

@@ -92,14 +92,7 @@ JSON
 
 ## PR demo video
 
-The demo job records the bundled pendulum with MuJoCo's offscreen renderer
-by default. Set the repository variable DEMO_VIEWER_IMAGE to a version-pinned
-viewer image after browser integration is verified.
-
-The job uses GitHub CLI 2.99.0 or newer to attach the MP4. It updates one
-marked demo comment and stores the MP4 and GIF as workflow artifacts. If
-GitHub rejects the workflow token for media uploads, configure
-DEMO_VIDEO_TOKEN with repository write access. Keep the same upload identity
-for subsequent comments. Upload errors fail the job and PR rollup.
+Record and attach the video locally using the [PR checklist](test/TEST.md#pr-video-checklist).
+Future CI auto-attachment is tracked in [issue #2](https://github.com/ycpss91255-lab/mujoco/issues/2).
 
 Apply the merge queue ruleset after the ci-rollup check exists.
