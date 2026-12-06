@@ -1,7 +1,7 @@
-import asyncio
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 import mujoco
 import pytest
@@ -12,7 +12,7 @@ PENDULUM = ROOT / "example/models/pendulum/pendulum.xml"
 
 def test_launcher_validates_model_and_runs_headless(tmp_path):
     launcher = ROOT / "script/mj-up"
-    environment = os.environ | {"MJ_MODEL": str(tmp_path / "absent.xml")}
+    environment = os.environ | {"MJ_PYTHON": sys.executable, "MJ_MODEL": str(tmp_path / "absent.xml")}
     invalid = subprocess.run([launcher, "headless"], env=environment, capture_output=True, text=True)
     assert invalid.returncode != 0 and "MJ_MODEL" in invalid.stderr
     environment["MJ_MODEL"] = str(PENDULUM)
