@@ -5,20 +5,27 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_rollup_requires_pr_video_and_all_other_checks():
+def test_workflow_requires_only_build_attribution_and_stream():
+    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
+    assert "\n  demo-video:" not in workflow
+    assert "DEMO_VIDEO_TOKEN" not in workflow
+    rollup, release = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)
+    assert "needs: [commit-attribution, call-docker-build, stream-smoke]" in rollup
+    assert "needs.demo-video" not in rollup
+    assert "needs: ci-rollup" in release
+
+
+def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
-    base = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success"}
-    for event, video, stream, expected in [
-        ("pull_request", "success", "success", 0),
-        ("pull_request", "skipped", "success", 1),
-        ("merge_group", "skipped", "success", 0),
-        ("push", "skipped", "cancelled", 1),
-        ("merge_group", "failure", "success", 1),
-    ]:
-        result = subprocess.run(["bash", rollup], env=os.environ | base | {
-            "EVENT_NAME": event, "DEMO": video, "STREAM": stream,
-        })
-        assert result.returncode == expected
+    checks = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success"}
+    result = subprocess.run(["bash", rollup], env=checks, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    for check in checks:
+        for status in ("failure", "skipped", "cancelled"):
+            result = subprocess.run(
+                ["bash", rollup], env=checks | {check: status}, capture_output=True, text=True,
+            )
+            assert result.returncode != 0, (check, status)
 
 
 def test_demo_motion_validation():
@@ -91,3 +98,34 @@ def test_rollup_checks_out_its_script():
     rollup = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)[0]
     assert "contents: read" in rollup, "ci-rollup needs read access to check out its script"
     assert rollup.index("uses: actions/checkout@") < rollup.index("run: bash script/ci/rollup.sh")
+
+def test_recorder_prefers_sibling_viewer_and_falls_back_to_native(tmp_path):
+    import shutil
+
+    repo = tmp_path / "mujoco"
+    scripts = repo / "script/ci"
+    scripts.mkdir(parents=True)
+    shutil.copy(ROOT / "script/ci/record_demo.sh", scripts)
+    (scripts / "record_viewer.sh").write_text(
+        'test "$(realpath "$VIEWER_SRC")" = "$EXPECTED_VIEWER" && printf browser > "$1"\n'
+    )
+    viewer = tmp_path / "mujoco_web_viewer"
+    viewer.mkdir()
+    (viewer / "Dockerfile").touch()
+    native = tmp_path / "native"
+    native.write_text('#!/bin/bash\nprintf native > "$2"\n')
+    native.chmod(0o755)
+    ffmpeg = tmp_path / "ffmpeg"
+    ffmpeg.write_text('#!/bin/bash\nprintf gif > "${@: -1}"\n')
+    ffmpeg.chmod(0o755)
+    environment = {
+        "PATH": os.environ["PATH"], "MJ_PYTHON": str(native), "FFMPEG": str(ffmpeg),
+        "EXPECTED_VIEWER": str(viewer),
+    }
+    command = ["bash", scripts / "record_demo.sh"]
+    mode = repo / ".demo-artifacts/mode"
+    subprocess.run(command, check=True, env=environment)
+    assert mode.read_text() == "browser\n"
+    (viewer / "Dockerfile").unlink()
+    subprocess.run(command, check=True, env=environment)
+    assert mode.read_text() == "native\n"
