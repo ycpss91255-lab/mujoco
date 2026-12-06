@@ -42,3 +42,33 @@ def test_importing_demo_tools_keeps_graphics_environment_unchanged():
          "import os; import script.ci.record_native; assert 'MUJOCO_GL' not in os.environ"],
         check=True, cwd=ROOT, env=environment,
     )
+
+
+def test_viewer_container_receives_simulator_address(tmp_path):
+    import re
+
+    (tmp_path / "script").mkdir()
+    launcher = tmp_path / "script/mj-up"
+    launcher.write_text('#!/bin/bash\nprintf "%s" "$MJ_WS_PORT" > sim-port\n')
+    launcher.chmod(0o755)
+    for name, content in [
+        ("docker", '#!/bin/bash\n[[ "$1" != run ]] || printf "%s\\n" "$@" > docker-run\n'),
+        ("curl", "#!/bin/bash\nexit 0\n"),
+    ]:
+        path = tmp_path / name
+        path.write_text(content)
+        path.chmod(0o755)
+    environment = os.environ | {
+        "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"],
+        "VIEWER_IMAGE": "mujoco-viewer:test",
+        "MJ_PYTHON": "true",
+        "FFMPEG": "true",
+    }
+    subprocess.run(["bash", ROOT / "script/ci/record_viewer.sh", "demo.mp4"],
+                   check=True, cwd=tmp_path, env=environment)
+    args = (tmp_path / "docker-run").read_text().splitlines()
+    assert "MJ_WS_HOST=127.0.0.1" in args
+    assert f'MJ_WS_PORT={(tmp_path / "sim-port").read_text()}' in args
+    listen = next(argument for argument in args if argument.startswith("SERVE_PORT="))
+    assert re.fullmatch(r"SERVE_PORT=tcp://127\.0\.0\.1:\d+", listen)
+    assert listen.rsplit(":", 1)[1] != (tmp_path / "sim-port").read_text()
