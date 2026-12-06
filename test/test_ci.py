@@ -31,3 +31,14 @@ def test_demo_motion_validation():
     last = first.copy()
     last[:8] = 150
     require_visible_motion(first, last)
+
+
+def test_importing_demo_tools_keeps_graphics_environment_unchanged():
+    import sys
+    environment = dict(os.environ)
+    environment.pop("MUJOCO_GL", None)
+    subprocess.run(
+        [sys.executable, "-c",
+         "import os; import script.ci.record_native; assert 'MUJOCO_GL' not in os.environ"],
+        check=True, cwd=ROOT, env=environment,
+    )
