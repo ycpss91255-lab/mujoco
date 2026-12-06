@@ -53,7 +53,8 @@ def test_viewer_container_receives_simulator_address(tmp_path):
     launcher.chmod(0o755)
     for name, content in [
         ("docker", '#!/bin/bash\n[[ "$1" != run ]] || printf "%s\\n" "$@" > docker-run\n'),
-        ("curl", "#!/bin/bash\nexit 0\n"),
+        ("curl", "#!/bin/bash\ntest -s sim-port\n"),
+        ("browser", '#!/bin/bash\nprintf "%s" "$2" > browser-url\n'),
     ]:
         path = tmp_path / name
         path.write_text(content)
@@ -61,7 +62,7 @@ def test_viewer_container_receives_simulator_address(tmp_path):
     environment = os.environ | {
         "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"],
         "VIEWER_IMAGE": "mujoco-viewer:test",
-        "MJ_PYTHON": "true",
+        "MJ_PYTHON": "browser",
         "FFMPEG": "true",
     }
     subprocess.run(["bash", ROOT / "script/ci/record_viewer.sh", "demo.mp4"],
@@ -71,7 +72,9 @@ def test_viewer_container_receives_simulator_address(tmp_path):
     assert f'MJ_WS_PORT={(tmp_path / "sim-port").read_text()}' in args
     listen = next(argument for argument in args if argument.startswith("SERVE_PORT="))
     assert re.fullmatch(r"SERVE_PORT=tcp://127\.0\.0\.1:\d+", listen)
-    assert listen.rsplit(":", 1)[1] != (tmp_path / "sim-port").read_text()
+    view_port = listen.rsplit(":", 1)[1]
+    assert view_port != (tmp_path / "sim-port").read_text()
+    assert (tmp_path / "browser-url").read_text() == f"http://127.0.0.1:{view_port}/"
 
 
 def test_workflows_pin_third_party_actions_to_commits():
