@@ -17,3 +17,18 @@ def test_container_stages_and_gui_mount():
         settings = tomllib.load(config)
     assert settings["gui"]["mode"] == "off"
     assert settings["stage:gui"]["gui.mode"] == "force"
+
+
+def test_entrypoint_sources_ros_with_nounset_temporarily_disabled():
+    import subprocess
+    result = subprocess.run(
+        ["bash", "-euc", '''
+source() {
+    test "$1" = /opt/ros/jazzy/setup.bash
+    : "$unset_ros_overlay_variable"
+}
+builtin source script/entrypoint.sh
+[[ $- == *u* ]]
+'''], capture_output=True, text=True, cwd=ROOT,
+    )
+    assert result.returncode == 0, result.stderr
