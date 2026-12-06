@@ -72,3 +72,12 @@ def test_viewer_container_receives_simulator_address(tmp_path):
     listen = next(argument for argument in args if argument.startswith("SERVE_PORT="))
     assert re.fullmatch(r"SERVE_PORT=tcp://127\.0\.0\.1:\d+", listen)
     assert listen.rsplit(":", 1)[1] != (tmp_path / "sim-port").read_text()
+
+
+def test_workflows_pin_third_party_actions_to_commits():
+    import re
+
+    for workflow in (ROOT / ".github/workflows").glob("*.yaml"):
+        actions = re.findall(r"uses:\s+(actions/[^@\s]+)@([^\s]+)", workflow.read_text())
+        for action, revision in actions:
+            assert re.fullmatch("[0-9a-f]{40}", revision), f"{workflow.name}: {action}@{revision}"
