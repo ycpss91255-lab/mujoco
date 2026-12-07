@@ -555,13 +555,16 @@ CMD ["bash"]
 # Resolves to test-tools:<base-version> (local build.sh) or ghcr.io/.../test-tools:vX.Y.Z (CI).
 # hadolint ignore=DL3006
 FROM devel AS gui
-CMD ["mj-up", "gui"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM devel AS headless
-CMD ["mj-up", "headless"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM devel AS stream
-CMD ["mj-up", "stream"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 

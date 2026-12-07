@@ -19,9 +19,12 @@ if [[ -z "${STREAM_IMAGE:-}" ]]; then
     --target stream --tag "$image" .
   owned_image=1
 fi
-docker run -d --name "$container" --label owner=mujoco-codex --network host \
+docker run -d --init --name "$container" --label owner=mujoco-codex --network host \
   -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY -e MJ_ROS=1 \
   -e "ROS_DOMAIN_ID=$domain" -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST "$image"
+docker top "$container" -eo args | awk 'NR > 1 && /sleep infinity$/ { found = 1 } END { exit !found }'
+[[ "$(docker exec "$container" pgrep -c -f mjviz || [[ "$?" == 1 ]])" == 0 ]]
+docker exec -d "$container" /usr/local/lib/base/entrypoint.sh mj-up stream
 base="http://127.0.0.1:$port"
 for ((attempt=0; attempt<60; attempt++)); do
   if curl -fsS "$base/healthz" >/dev/null 2>&1; then break; fi
