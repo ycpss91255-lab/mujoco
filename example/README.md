@@ -21,6 +21,11 @@ The pendulum demonstrates a moving hinge and a mesh asset.
 <a id="warehouse-pushback"></a>
 ## Warehouse push-back
 
-The primitive warehouse scene stages a mobile base, a push-back fixture, and three blue pallets. The robot model includes a forward camera, a three-ray lidar, and an accelerometer and gyro.
+The primitive warehouse scene stages a mobile base, a push-back fixture with three blue pallets, and a fourth pallet on the floor in front of the base. The robot model includes a forward camera, a three-ray lidar, and an accelerometer and gyro.
 
-`MJ_SCENE_STAGE=stream just run scene example/warehouse_pushback.yaml`
+Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting the stream container. Run the scene and publish a forward velocity from a second terminal to push the floor pallet. The wheel controller stops after 0.5 s of simulated time without a command.
+
+```bash
+MJ_SCENE_STAGE=stream just run scene example/warehouse_pushback.yaml
+just docker exec -t stream ros2 topic pub --rate 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
+```

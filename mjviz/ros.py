@@ -47,9 +47,8 @@ class RosPublisher:
         self.rclpy.try_shutdown(context=self.context)
 
 
-def wheel_targets(linear, angular):
-    """Convert forward speed and yaw rate for the camera bot's wheel geometry."""
-    return ((linear - .12 * angular) / .08, (linear + .12 * angular) / .08)
+def wheel_targets(linear, angular, half_track=.12):
+    return ((linear - half_track * angular) / .08, (linear + half_track * angular) / .08)
 
 
 class CameraBotPublisher(RosPublisher):
@@ -69,27 +68,32 @@ class CameraBotPublisher(RosPublisher):
         self.stamp = -math.inf
         self.now = 0.
         self.next_image = 0.
+        self.half_track = .12
 
     def _receive(self, message):
         linear, angular = message.linear.x, message.angular.z
         if math.isfinite(linear) and math.isfinite(angular):
-            self.command = wheel_targets(linear, angular)
+            self.command = wheel_targets(linear, angular, self.half_track)
             self.stamp = self.now
 
     def publish(self, model, data):
         from mj_devkit.output import SensorReaders
 
         super().publish(model, data)
+        names = camera_bot_names(model)
+        if names is None:
+            return
+        left, right, camera = names
         if self.readers is None or self.readers.model is not model:
             if self.readers is not None:
                 self.readers.close()
             self.readers = SensorReaders(model, data)
             self.next_image = 0.
             self.stamp = -math.inf
-        names = camera_bot_names(model)
-        if names is None:
-            return
-        left, right, camera = names
+            try:
+                self.half_track = abs(float(model.body(left.removesuffix("_drive")).pos[1]))
+            except KeyError:
+                self.half_track = .12
         self.now = data.time
         self.executor.spin_once(timeout_sec=0)
         targets = self.command if self.now - self.stamp < .5 else (0., 0.)
