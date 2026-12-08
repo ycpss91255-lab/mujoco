@@ -112,11 +112,13 @@ jobs:
             gid: 50000
           - uid: 50000
             gid: 1234
+          - uid: 50000
+            gid: 1000
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Verify identity, bind mount ownership, and MuJoCo workload
+      - name: Verify identity, directory writes, bind mount ownership, and MuJoCo workload
         env:
           MATRIX_UID: ${{ matrix.uid }}
           MATRIX_GID: ${{ matrix.gid }}

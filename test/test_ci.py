@@ -235,3 +235,17 @@ def test_ci_exercises_real_scene_recipe_and_frozen_gates():
     assert "script/ci/headless_smoke.sh --check-frozen" in headless
     assert "script/ci/stream_visual_e2e.sh --check-frozen" in visual
     assert "scene_terminal.py" in (ROOT / "script/ci/headless_smoke.sh").read_text()
+
+
+def test_uid_matrix_lists_exact_expected_pairs():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/main.yaml").read_text())
+    cells = workflow["jobs"]["uid-matrix"]["strategy"]["matrix"]["include"]
+    assert sorted((cell["uid"], cell["gid"]) for cell in cells) == [
+        (1000, 1000),
+        (1234, 1234),
+        (50000, 1000),
+        (50000, 1234),
+        (50000, 50000),
+    ]
