@@ -128,11 +128,13 @@ class Simulation:
         return header + b"".join(array.astype("<f8", copy=False).tobytes()
                                  for array in (data.qpos, data.mocap_pos, data.mocap_quat))
 
-    async def run(self, should_quit=lambda: False):
+    async def run(self, should_quit=lambda: False, report_progress=False):
         loop = asyncio.get_running_loop()
         generation = self.generation
         step_at = frame_at = loop.time()
         period = 1 / self.config.rate
+        markers = iter((.002, .1))
+        marker = next(markers)
         while not should_quit():
             now = loop.time()
             if generation != self.generation:
@@ -142,9 +144,10 @@ class Simulation:
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
                 mujoco.mj_step(self.model, self.data)
-                if not self.ready:
-                    self.ready = True
+                self.ready = True
+                if report_progress and self.data.time >= marker:
                     print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
+                    marker = next(markers, float("inf"))
                 step_at += self.model.opt.timestep
             if now >= frame_at:
                 frame_at = now + period

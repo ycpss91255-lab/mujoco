@@ -29,7 +29,8 @@ class MjDriver:
 
     async def main(self):
         """Advance physics in real time until a termination signal arrives."""
-        await self.sim.run(should_quit=lambda: self._should_quit)
+        await self.sim.run(should_quit=lambda: self._should_quit,
+                           report_progress=os.getenv("MJ_STREAM", "0") != "1")
 
     async def _run_main(self):
         runner = None

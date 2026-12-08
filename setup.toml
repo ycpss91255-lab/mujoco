@@ -38,6 +38,9 @@ pid = "private"
 network_name = ""
 ports = []
 
+[environment]
+env_8 = "PYTHONPATH=/home/${USER_NAME}/work/framework:/opt/mujoco"
+
 [security]
 privileged = false
 cap_add = []

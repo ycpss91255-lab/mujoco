@@ -63,10 +63,39 @@ jobs:
       - name: Check MuJoCo WebSocket motion, assets, and ROS topics
         run: bash script/ci/stream_smoke.sh
 
+  headless-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash script/ci/headless_smoke.sh
+
+  stream-visual-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install Chromium and image analysis dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/viewer-python"
+          "$RUNNER_TEMP/viewer-python/bin/pip" install playwright==1.55.0 numpy pillow
+          "$RUNNER_TEMP/viewer-python/bin/playwright" install --with-deps chromium
+          echo "MJ_PYTHON=$RUNNER_TEMP/viewer-python/bin/python" >> "$GITHUB_ENV"
+      - run: bash script/ci/stream_visual_e2e.sh
+      - run: bash script/ci/ros_example.sh
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -74,12 +103,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, unit, and stream checks
+      - name: Require build, attribution, and every test job
         env:
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
           UNIT: ${{ needs.unit.result }}
           STREAM: ${{ needs.stream-smoke.result }}
+          HEADLESS: ${{ needs.headless-smoke.result }}
+          VISUAL: ${{ needs.stream-visual-e2e.result }}
         run: bash script/ci/rollup.sh
 
   call-release:
