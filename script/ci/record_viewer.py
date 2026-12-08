@@ -17,7 +17,7 @@ with sync_playwright() as playwright:
     context = browser.new_context(viewport={"width": 640, "height": 480}, record_video_dir=None if check_only else output)
     page = context.new_page()
     page.goto(url)
-    page.locator('[data-status="scene-ready"]').wait_for(timeout=20_000)
+    page.locator('[data-status="scene-ready"]').wait_for(state="attached", timeout=20_000)
     canvas = page.locator("canvas").first
     canvas.wait_for(state="visible")
 
