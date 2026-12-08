@@ -60,17 +60,19 @@ def rates(sample):
     }
 
 
+def browser_args(hardware):
+    args = [f"--window-size={WIDTH},{HEIGHT}", "--kiosk"]
+    if hardware:
+        return [*args, "--use-gl=angle", "--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist"]
+    return [*args, "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+
+
 def measure(url, output, hardware, ffmpeg):
     from playwright.sync_api import sync_playwright
 
     display = os.environ["DISPLAY"]
-    args = [f"--window-size={WIDTH},{HEIGHT}", "--kiosk"]
-    if hardware:
-        args += ["--use-gl=egl", "--enable-gpu"]
-    else:
-        args += ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False, args=args)
+        browser = playwright.chromium.launch(headless=False, args=browser_args(hardware))
         page = browser.new_page(no_viewport=True)
         gpu_page = browser.new_page()
         gpu_page.goto("chrome://gpu")
