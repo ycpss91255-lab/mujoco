@@ -48,3 +48,39 @@ environment: {{ground_plane: false, light: false}}
     assert sim.model.nbody == 6
     assert sim.model.nq == 15
     assert sim.manifest["files"] == ["assets/robot/meshes/bob.obj", "scene.xml"]
+
+
+def test_spawn_visibility(tmp_path):
+    import mujoco
+    import xml.etree.ElementTree as ET
+
+    block = tmp_path / "block.xml"
+    block.write_text("""
+    <mujoco>
+      <asset><material name="paint" rgba=".2 .4 .6 1"/></asset>
+      <default><geom material="paint" size=".1"/></default>
+      <worldbody><body name="block"><geom name="shell"/></body></worldbody>
+    </mujoco>
+    """)
+    scene = {
+        "robot": {"model": str(block), "spawn_overrides": {"visible": False}},
+        "objects": [{"model": str(block), "spawn_overrides": {"visible": True}}],
+        "environment": {"ground_plane": False},
+    }
+    entry = build_mjcf(scene, tmp_path / "stage")
+    geoms = {geom.get("name"): geom for geom in ET.parse(entry).iter("geom")}
+    assert float(geoms["robot_shell"].get("rgba").split()[3]) == 0
+    model = mujoco.MjModel.from_xml_path(str(entry))
+    hidden = model.geom("robot_shell").id
+    shown = model.geom("object_1_1_shell").id
+    assert model.geom_rgba[hidden, 3] == 0
+    assert model.geom_matid[hidden] == -1
+    assert model.geom_matid[shown] >= 0
+    assert model.geom_contype[hidden] == model.geom_contype[shown] == 1
+
+    scene["robot"]["spawn_overrides"] = {"visibility": False}
+    with pytest.raises(ValueError, match="Unsupported spawn_overrides key.*visibility"):
+        to_spawn_specs(scene)
+    scene["robot"]["spawn_overrides"] = {"visible": "false"}
+    with pytest.raises(ValueError, match="visible must be a boolean"):
+        to_spawn_specs(scene)
