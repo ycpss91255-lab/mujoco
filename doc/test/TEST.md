@@ -35,7 +35,7 @@ stream stage.
 
 ```bash
 MJ_VIEWER_IMAGE=mujoco-viewer:local just docker run -t stream -d
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
 Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting the stream container. Start the [Jazzy velocity publisher and camera subscriber](../../example/ros2/README.md#run-with-mujoco) in another terminal. Then run the recorder with the viewer URL, substituting

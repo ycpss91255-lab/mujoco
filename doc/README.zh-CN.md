@@ -27,7 +27,7 @@ just docker exec -t stream mj-up stream
 just docker run -t headless -d
 just run scene example/models/pendulum/pendulum.xml
 # With a detached stream container:
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
 先构建对应阶段。`--driver path.py` 可加载一个 `MjDriver` 子类，其 `MODEL` 优先于命令行路径。可覆盖 `setup(model, data)`、`main()` 和 `shutdown()`。流式循环需要让出事件循环。SIGINT 和 SIGTERM 会设置 `_should_quit`。

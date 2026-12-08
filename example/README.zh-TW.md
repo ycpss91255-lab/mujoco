@@ -7,7 +7,7 @@
 
 使用標準驅動程式與 Jazzy IO 外掛執行場景 YAML。兩個標記提供前向相機固定的參照。
 
-`MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml`
+`MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml`
 
 [ROS 2 Jazzy](ros2/README.zh-TW.md)
 

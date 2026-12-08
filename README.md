@@ -53,7 +53,7 @@ file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
 just docker run -t headless -d
 just run scene example/models/pendulum/pendulum.xml
 # With a detached stream container:
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
 Build the matching stage before running these commands. A custom driver supplied with `--driver path.py` defines one `MjDriver` subclass. Its `MODEL` overrides the command-line path. Implement `setup(model, data)`, `main()` and `shutdown()` as needed. A custom streaming loop must yield to the event loop. SIGINT and SIGTERM set `_should_quit`.

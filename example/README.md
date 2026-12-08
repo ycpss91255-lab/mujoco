@@ -7,7 +7,7 @@
 
 Use the camera bot Scene YAML with the standard driver and the Jazzy IO plugin. The two markers give the forward-facing camera fixed reference points.
 
-`MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml`
+`MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml`
 
 [ROS 2 Jazzy](ros2/README.md)
 

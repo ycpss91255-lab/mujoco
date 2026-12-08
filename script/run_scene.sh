@@ -2,7 +2,10 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-stage="${MJ_SCENE_TARGET:-headless}"
+if [[ -v MJ_SCENE_TARGET ]]; then
+  printf 'Warning: MJ_SCENE_TARGET is deprecated; use MJ_SCENE_STAGE\n' >&2
+fi
+stage="${MJ_SCENE_STAGE:-${MJ_SCENE_TARGET:-headless}}"
 if [[ -t 0 && -t 1 ]]; then
   # Compose connects the real terminal to the container's PTY. Keep a
   # supervisor in that PTY so a hangup also terminates and reaps the driver.
