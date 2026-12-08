@@ -25,7 +25,8 @@ else
   fi
 fi
 host_yaml="$repo_root/config/host.yaml"
-image="${MJ_VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0}"
+pinned_image="ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0"
+image="${MJ_VIEWER_IMAGE:-$pinned_image}"
 
 host="$(resolve_public_ip "$host_yaml")"
 ws="$(resolve_port "$host_yaml" ws)"
@@ -72,7 +73,8 @@ serve="${SERVE_PORT:-$(stream_setting SERVE_PORT "${serve:-5174}")}"
 if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
   viewer_docker pull "$image" || {
     status=$?
-    printf '[viewer] Could not pull %s. Set MJ_VIEWER_IMAGE to an available MuJoCo viewer image.\n' "$image" >&2
+    printf '[viewer] Could not pull %s (pinned image: %s). Set MJ_VIEWER_IMAGE to an available MuJoCo viewer image.\n' \
+      "$image" "$pinned_image" >&2
     exit "$status"
   }
 fi
