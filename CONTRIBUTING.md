@@ -1,0 +1,44 @@
+# Contributing to MuJoCo
+
+## Start with an issue
+
+Open or find an issue before starting work. Keep each pull request scoped to that issue and use `Closes #N` in the description. Rebase on the latest `origin/main` before opening the pull request.
+
+Use your GitHub-provided noreply address for both the author and committer. Set `user.name` and `user.email` in the repository and check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` before committing. Omit AI attribution from commits, pull requests, and evidence.
+
+Keep commits small and single-purpose, and keep every commit passing. For a regression, run the new test before the fix and record the failing assertion. Commit the test and fix together and report the test name, command, and failure excerpt in the pull request.
+
+## Run the relevant tests
+
+Run the checks that cover the change. From the checkout root, run the documentation checks with `python3 -m pytest -q test/test_docs.py` in an environment with pytest installed.
+
+For runtime changes, follow the [test guide](doc/test/TEST.md). The standard test build and unit suite run as follows.
+
+```sh
+./script/checkout_identity.sh isolate
+just docker build -t test
+just docker run -t test -- bash script/ci/unit.sh
+```
+
+Run the stream, headless, browser visual, or ROS checks from the test guide when changing those paths. For lab runs, report the NUC used as `core.cyc-nuc-00X` with the actual host digit. Use a dedicated checkout and label every test container with `owner=<task-id>`. Leave other containers alone and clean up your own. Use external lab models from `~/isaac_test_models` and keep them out of Git. File vendored base fixes in the base repository and bring them in through a subtree update.
+
+Before pushing, review the diff against `origin/main` for private absolute paths, real names, personal email addresses, and hostnames outside the lab NUC naming scheme.
+
+## Verify on-screen changes
+
+Manually verify native viewer and browser stream changes. Capture a 60 fps recording that shows the viewer running the affected scene and exercising the changed behavior. Include screenshots or charts when they help show the result. Record the scene, launch and recording commands, host, GPU model, and driver version. Use the [viewer recording instructions](doc/test/TEST.md#measure-browser-frame-and-stream-rates) for the browser workflow.
+
+Run the following checks on the actual video attached to the pull request.
+
+```sh
+ffprobe -v error -select_streams v:0 \
+  -show_entries stream=avg_frame_rate,r_frame_rate,nb_frames -of default=nw=1 demo.mp4
+ffmpeg -i demo.mp4 -map 0:v:0 -vf 'mpdecimate=hi=0:lo=0:frac=0,showinfo' -an -f null -
+ffmpeg -i demo.mp4 -map 0:v:0 -an -f framehash -hash sha256 demo.framehash
+```
+
+Report the frame rate, input and retained frame counts, and consecutive duplicate hashes in the evidence table. Link the video, frame hashes, and any measurement charts. For changes without an on-screen effect, mark the visual evidence as not applicable.
+
+## Maintain CI
+
+The [Base Version Monitor workflow](.github/workflows/base-version-monitor.yaml) checks the vendored base pin and opens a tracking issue when a newer stable base release is available. It uses the built-in token with read access to contents and write access to issues. Run the workflow manually from Actions when checking the monitor after a pin or workflow change.

@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = ("English", "繁體中文", "简体中文", "日本語")
@@ -25,3 +26,8 @@ def test_readme_heading_parity():
             for language in LANGUAGES:
                 link = re.search(rf"\[{language}\]\(([^)]+)\)", text)
                 assert link and (file.parent / link[1]).is_file(), (file, language)
+
+
+@pytest.mark.parametrize("path", ("CONTRIBUTING.md", ".github/pull_request_template.md"))
+def test_contribution_file_exists(path):
+    assert (ROOT / path).is_file(), path
