@@ -72,3 +72,97 @@ class Driver(MjDriver):
 sys.exit(Driver(sys.argv[1]).run())
 """, str(ROOT / "example/camera_bot.yaml")], env={**os.environ, "MUJOCO_GL": "egl",
                        "PYTHONPATH": str(ROOT / "framework") + os.pathsep + str(ROOT)}, check=True)
+
+
+def test_native_imu_frame():
+    import mujoco
+    import numpy as np
+
+    from mj_devkit.output import setup_output
+
+    model = mujoco.MjModel.from_xml_string("""
+    <mujoco>
+      <worldbody>
+        <body><freejoint/><geom size=".1"/>
+          <site name="imu" quat=".7071067812 0 0 .7071067812"/>
+        </body>
+      </worldbody>
+      <sensor>
+        <accelerometer site="imu"/>
+        <gyro site="imu"/>
+        <framequat objtype="site" objname="imu"/>
+      </sensor>
+    </mujoco>
+    """)
+    data = mujoco.MjData(model)
+    data.qvel[3:6] = [1, 0, 0]
+    mujoco.mj_forward(model, data)
+    frames = []
+    output = setup_output(model=model, data=data, joint=False)
+    output.register(frames.append)
+    output.step(.25)
+    assert len(frames) == 1
+    frame, = frames
+    assert frame[:3] == ("imu", "imu", .25)
+    assert frame.data.keys() == {"lin_acc", "ang_vel", "orientation"}
+    np.testing.assert_allclose(frame.data["lin_acc"], [0, 0, 0], atol=1e-7)
+    np.testing.assert_allclose(frame.data["ang_vel"], [0, -1, 0], atol=1e-7)
+    np.testing.assert_allclose(frame.data["orientation"], [2**-.5, 0, 0, 2**-.5])
+
+
+def test_native_depth_orientation_and_no_hit():
+    subprocess.run([sys.executable, "-c", """
+import sys
+import mujoco
+import numpy as np
+
+from mj_devkit.output import setup_output
+
+model = mujoco.MjModel.from_xml_path(sys.argv[1])
+data = mujoco.MjData(model)
+mujoco.mj_forward(model, data)
+frames = []
+output = setup_output(model=model, data=data, joint=False, lidars=False)
+try:
+    output.register(frames.append, ("depth",))
+    output.step(.25)
+    frame, = frames
+    assert frame[:3] == ("depth_cam", "depth", .25)
+    depth = frame.data
+    assert depth.shape == (480, 640) and depth.dtype == np.float32
+    assert depth.flags.c_contiguous
+    np.testing.assert_allclose(depth[120, 200], 4.75, atol=.001)
+    assert np.isposinf(depth[360, 200])
+    assert np.isposinf(depth[120, 440])
+finally:
+    output.close()
+""", str(ROOT / "test/fixtures/output_sensors.xml")],
+                   env={**os.environ, "MUJOCO_GL": "egl", "PYTHONPATH": str(ROOT / "framework")},
+                   check=True)
+
+
+def test_native_lidar_angles_points_and_no_hit():
+    import mujoco
+    import numpy as np
+
+    from mj_devkit.output import setup_output
+
+    model = mujoco.MjModel.from_xml_path(str(ROOT / "test/fixtures/output_sensors.xml"))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    frames = []
+    output = setup_output(model=model, data=data, cameras=(), joint=False, imu=False)
+    output.register(frames.append)
+    output.step(.25)
+    scan, cloud = frames
+    assert scan[:3] == ("scan", "lidar_2d", .25)
+    assert cloud[:3] == ("scan", "lidar_3d", .25)
+    assert scan.data.keys() == {"ranges", "angles"}
+    for values in scan.data.values():
+        assert values.shape == (2,) and values.dtype == np.float32
+        assert values.flags.c_contiguous
+    np.testing.assert_allclose(scan.data["ranges"], [1.75, -1])
+    np.testing.assert_allclose(scan.data["angles"], [0, -np.pi / 2], atol=1e-7)
+    assert cloud.data.shape == (1, 3) and cloud.data.dtype == np.float32
+    assert cloud.data.flags.c_contiguous
+    np.testing.assert_allclose(cloud.data, [[2.75, -2, 0]], atol=1e-7)

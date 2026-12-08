@@ -72,7 +72,7 @@ ROS_DOMAIN_ID=37
 ```bash
 # From the MuJoCo repository root, after building the stream stage
 just docker run -t stream -d
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
 在与节点相同的 DDS domain 启动会发布相机图像并订阅速度指令的场景。如果使用默认 topic，请运行：

@@ -15,6 +15,7 @@ class SpawnSpec:
     xyz: tuple
     quat: tuple
     mobility: str | None
+    visible: bool = True
 
 
 def _reject_sensors(value):
@@ -88,8 +89,15 @@ def to_spawn_specs(scene, roots=None):
             if not isinstance(variant, str) or not variant or Path(variant).name != variant:
                 raise ValueError("variant must be a sibling MJCF variant name")
             model = resolve_model_path(str(model.with_stem(f"{model.stem}.{variant}")), roots)
-        if entry.get("spawn_overrides"):
-            raise ValueError("Author spawn overrides in the MJCF asset")
+        overrides = entry.get("spawn_overrides", {})
+        if not isinstance(overrides, Mapping):
+            raise ValueError("spawn_overrides must contain a mapping")
+        for key in overrides:
+            if key != "visible":
+                raise ValueError(f"Unsupported spawn_overrides key: {key!r}; allowed: visible")
+        visible = overrides.get("visible", True)
+        if not isinstance(visible, bool):
+            raise ValueError("spawn_overrides.visible must be a boolean")
         pose = entry.get("pose", {})
         if not isinstance(pose, Mapping):
             raise ValueError("pose must contain an xyz/rpy mapping")
@@ -103,7 +111,7 @@ def to_spawn_specs(scene, roots=None):
         for instance in range(count):
             name = f"object_{index}_{instance + 1}" if index else "robot"
             position = tuple(base + instance * delta for base, delta in zip(xyz, spacing))
-            specs.append(SpawnSpec(name, model, position, quat, mobility))
+            specs.append(SpawnSpec(name, model, position, quat, mobility, visible))
     return specs
 
 
@@ -160,6 +168,11 @@ def build_mjcf(scene, stage, roots=None):
                                   dir=options.get("dir", [0, 0, -1]))
     for spawn in to_spawn_specs(scene, roots):
         child = mujoco.MjSpec.from_file(str(spawn.model))
+        if not spawn.visible:
+            for geom in child.geoms:
+                # Materials can supply their own alpha. Detach them from hidden geoms.
+                geom.material = ""
+                geom.rgba = [0, 0, 0, 0]
         _stage_assets(child, spawn.model, stage, spawn.name)
         parent = model.worldbody
         if spawn.mobility is not None:

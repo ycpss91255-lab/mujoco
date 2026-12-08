@@ -53,17 +53,19 @@ file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
 just docker run -t headless -d
 just run scene example/models/pendulum/pendulum.xml
 # With a detached stream container:
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
-Build the matching stage before running these commands. A custom driver supplied with `--driver path.py` defines one `MjDriver` subclass. Its `MODEL` overrides the command-line path. Implement `setup(model, data)`, `main()` and `shutdown()` as needed. A custom streaming loop must yield to the event loop. SIGINT and SIGTERM set `_should_quit`.
+Build the matching stage before running these commands. `MJ_SCENE_STAGE` defaults to `headless`. The deprecated `MJ_SCENE_TARGET` alias warns when set. Press Ctrl-C in the terminal to stop the scene and return to the prompt. A custom driver supplied with `--driver path.py` defines one `MjDriver` subclass. Its `MODEL` overrides the command-line path. Implement `setup(model, data)`, `main()` and `shutdown()` as needed. A custom streaming loop must yield to the event loop. SIGINT and SIGTERM set `_should_quit`.
 
-Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside the YAML, and `package://pkg/path.xml` under those roots. Poses use meters and roll/pitch/yaw degrees. Objects support `count`, `spacing` and `mobility: static|dynamic`. A `variant` selects a sibling `model.<variant>.xml`. Author sensors in MJCF. The runner puts the assembled MJCF and dependencies in a temporary directory for the lifetime of the workload.
+Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside the YAML, and `package://pkg/path.xml` under those roots. Poses use meters and roll/pitch/yaw degrees. Objects support `count`, `spacing` and `mobility: static|dynamic`. A `variant` selects a sibling `model.<variant>.xml`. The portable spawn override is `spawn_overrides: {visible: false}` on a robot or object. It hides the spawned geometry and preserves collision properties. Other override keys raise an error. Author sensors in MJCF. The runner puts the assembled MJCF and dependencies in a temporary directory for the lifetime of the workload.
 
 <a id="python-output"></a>
 ## Python output
 
 `MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias.
+
+Depth uses contiguous `float32` images in meters, with `+inf` for background pixels. IMU orientation uses `(w, x, y, z)`. A lidar site casts along local +Z. The 2D scan returns paired `float32` ranges in meters and world XY azimuths in radians, in MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of world XYZ hit positions in meters.
 
 <a id="stream-configuration"></a>
 ## Stream configuration

@@ -72,7 +72,7 @@ ROS_DOMAIN_ID=37
 ```bash
 # From the MuJoCo repository root, after building the stream stage
 just docker run -t stream -d
-MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
 Start a scene that publishes camera images and subscribes to velocity commands on the same DDS domain as these nodes. With the default topics, run:

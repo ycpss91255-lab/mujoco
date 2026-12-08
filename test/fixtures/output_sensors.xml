@@ -1,0 +1,19 @@
+<mujoco model="output frame fixture">
+  <visual>
+    <global offwidth="640" offheight="480"/>
+  </visual>
+  <worldbody>
+    <camera name="depth_cam" pos="0 0 5"/>
+    <!-- A target in the camera's upper-left quadrant, with no background plane. -->
+    <geom name="depth_target" type="box" pos="-1 1 0" size=".4 .4 .25"/>
+    <geom name="lidar_target" type="box" pos="3 -2 0" size=".25 .25 .25"/>
+    <body name="scan" pos="1 -2 0">
+      <site name="forward" zaxis="1 0 0"/>
+      <site name="right" zaxis="0 -1 0"/>
+    </body>
+  </worldbody>
+  <sensor>
+    <rangefinder site="forward"/>
+    <rangefinder site="right"/>
+  </sensor>
+</mujoco>

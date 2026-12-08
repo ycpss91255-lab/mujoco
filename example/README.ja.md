@@ -7,7 +7,7 @@
 
 標準ドライバーと Jazzy IO プラグインでシーン YAML を実行します。二つの目印が前方カメラの基準になります。
 
-`MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml`
+`MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml`
 
 [ROS 2 Jazzy](ros2/README.ja.md)
 

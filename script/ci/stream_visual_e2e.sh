@@ -33,17 +33,39 @@ with socket.socket() as sim, socket.socket() as viewer:
     print(sim.getsockname()[1], viewer.getsockname()[1])
 PY
 )
+driver="$PWD/test/fixtures/frozen_driver.py"
 docker run -d --init --network host --name "$name-sim" --label owner=mujoco-codex \
-  -e "MJ_WS_PORT=$sim_port" "$sim_image"
-docker exec -d "$name-sim" mj-up scene /opt/mujoco/example/models/pendulum/pendulum.xml
+  -v "$driver:/tmp/frozen_driver.py:ro" -e "MJ_WS_PORT=$sim_port" "$sim_image"
 docker run -d --network host --name "$name-viewer" --label owner=mujoco-codex \
   -e MJ_WS_HOST=127.0.0.1 -e "MJ_WS_PORT=$sim_port" \
   -e "SERVE_PORT=tcp://127.0.0.1:$viewer_port" "$viewer_image"
 base="http://127.0.0.1:$sim_port"
 viewer="http://127.0.0.1:$viewer_port/"
-for ((attempt=0; attempt<80; attempt++)); do
-  if curl -fsS "$base/healthz" >/dev/null 2>&1 && curl -fsS "$viewer" >/dev/null 2>&1; then break; fi
-  sleep .25
-done
+scene=/opt/mujoco/example/models/pendulum/pendulum.xml
+wait_for_viewer() {
+  for ((attempt=0; attempt<80; attempt++)); do
+    if curl -fsS "$base/healthz" >/dev/null 2>&1 && curl -fsS "$viewer" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep .25
+  done
+  curl -fsS "$base/healthz" >/dev/null && curl -fsS "$viewer" >/dev/null
+}
+
+docker exec -d "$name-sim" mj-up scene "$scene"
+wait_for_viewer
 docker exec -i "$name-sim" /opt/mujoco-venv/bin/python - "$base" < script/ci/stream_probe.py
 "${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$viewer" --check-only
+
+if [[ "${1:-}" == --check-frozen ]]; then
+  docker restart "$name-sim" >/dev/null
+  bash script/ci/wait_idle.sh "$name-sim"
+  docker exec -d "$name-sim" mj-up scene "$scene" --driver /tmp/frozen_driver.py
+  wait_for_viewer
+  if "${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$viewer" --check-only >"$work/frozen.log" 2>&1; then
+    printf 'Visual gate unexpectedly accepted frozen physics\n' >&2
+    exit 1
+  fi
+  cat "$work/frozen.log"
+  grep -Fx 'ValueError: viewer canvas did not show visible motion' "$work/frozen.log"
+fi
