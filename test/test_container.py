@@ -40,3 +40,13 @@ def test_stream_smoke_checks_idle_container_then_executes_workload():
     assert smoke.index("docker run -d") < smoke.index("pgrep -c -f mjviz")
     assert smoke.index("pgrep -c -f mjviz") < smoke.index("mj-up stream")
     assert smoke.index("mj-up stream") < smoke.index("/healthz")
+
+
+def test_stream_smoke_exercises_checkout_isolation_and_hook_cleanup():
+    smoke = (ROOT / "script/ci/stream_smoke.sh").read_text()
+    checkout_smoke = (ROOT / "script/ci/checkout_smoke.sh").read_text()
+    assert 'bash script/ci/checkout_smoke.sh "$image"' in smoke
+    assert "checkout_identity.sh isolate" in checkout_smoke
+    assert "script/run.sh -t stream -d" in checkout_smoke
+    assert "script/stop.sh" in checkout_smoke
+    assert "/healthz" in checkout_smoke
