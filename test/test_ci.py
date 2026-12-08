@@ -225,3 +225,12 @@ def test_scene_stage_and_deprecated_alias(tmp_path):
             "-T", "-t", stage, "mj-up", "scene", "scene with spaces.xml", "--driver", "driver.py",
         ]
         assert ("MJ_SCENE_TARGET is deprecated; use MJ_SCENE_STAGE" in result.stderr) == warning
+
+
+def test_ci_exercises_real_scene_recipe_and_frozen_gates():
+    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
+    headless = workflow.split("\n  headless-smoke:\n", 1)[1].split("\n  stream-visual-e2e:\n", 1)[0]
+    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
+    assert "script/ci/headless_smoke.sh --check-frozen" in headless
+    assert "script/ci/stream_visual_e2e.sh --check-frozen" in visual
+    assert "scene_terminal.py" in (ROOT / "script/ci/headless_smoke.sh").read_text()
