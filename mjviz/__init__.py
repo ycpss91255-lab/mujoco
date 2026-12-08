@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import struct
@@ -140,6 +141,9 @@ class Simulation:
             if generation != self.generation:
                 generation = self.generation
                 step_at = now
+            timestep = self.model.opt.timestep
+            if not math.isfinite(timestep) or timestep <= 0:
+                raise ValueError("MuJoCo requires a finite positive timestep")
             # Bound catch-up after host stalls so HTTP/WS can still make progress.
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
@@ -148,7 +152,7 @@ class Simulation:
                 if report_progress and self.data.time >= marker:
                     print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
                     marker = next(markers, float("inf"))
-                step_at += self.model.opt.timestep
+                step_at += timestep
             if now >= frame_at:
                 frame_at = now + period
                 if self.output:

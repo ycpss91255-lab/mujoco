@@ -66,9 +66,9 @@ class Driver(MjDriver):
         assert np.ptp(rgb.data[..., 0]) > 10
         assert depth.data.shape == (480, 640) and depth.data.dtype == np.float32
         assert np.isinf(depth.data).any()
-        assert joints.data["names"] == ["swing"]
+        assert joints.data["names"] == ["robot_left_wheel_joint", "robot_right_wheel_joint"]
         assert "rclpy" not in sys.modules
 
 sys.exit(Driver(sys.argv[1]).run())
-""", str(MODEL)], env={**os.environ, "MUJOCO_GL": "egl",
+""", str(ROOT / "example/camera_bot.yaml")], env={**os.environ, "MUJOCO_GL": "egl",
                        "PYTHONPATH": str(ROOT / "framework") + os.pathsep + str(ROOT)}, check=True)

@@ -568,6 +568,7 @@ CMD ["sleep", "infinity"]
 FROM devel AS stream
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+ENV MJ_STREAM=1
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 

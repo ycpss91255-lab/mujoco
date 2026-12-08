@@ -31,6 +31,10 @@ tail -5 "$work/colcon.log"
 docker run -d --init --name "$name-sim" --label owner=mujoco-codex --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -e "MJ_WS_PORT=$port" \
   -e MJ_IO_PLUGIN=mjviz.ros:setup_ros "$image"
+# Keep the live DDS participants in one container. The packages above
+# still build and run their test suites inside the official Jazzy image.
+docker cp "$name-app:/ws/install" "$work/install"
+docker cp "$work/install" "$name-sim:/tmp/ros-example"
 docker exec "$name-sim" mj-up scene /opt/mujoco/example/camera_bot.yaml >"$work/sim.log" 2>&1 &
 sim=$!
 base="http://127.0.0.1:$port"
@@ -40,23 +44,23 @@ for ((attempt=0; attempt<80; attempt++)); do
   sleep .25
 done
 curl -fsS "$base/healthz"
-docker exec "$name-app" bash -ec '
+docker exec "$name-sim" bash -ec '
   source /opt/ros/jazzy/setup.bash
   timeout 15 ros2 topic echo /joint_states sensor_msgs/msg/JointState --once --no-daemon
 ' >"$work/joints.log"
 grep -F robot_left_wheel_joint "$work/joints.log"
-docker exec "$name-app" bash -ec '
+docker exec "$name-sim" bash -ec '
   source /opt/ros/jazzy/setup.bash
-  source /ws/install/setup.bash
+  source /tmp/ros-example/setup.bash
   timeout --signal=INT 12 ros2 run example_app_py camera_subscriber
 ' >"$work/camera.log" 2>&1 &
 subscriber=$!
 docker exec -i "$name-sim" /opt/mujoco-venv/bin/python - "$base" <script/ci/ros_motion_probe.py >"$work/motion.log" 2>&1 &
 probe=$!
-docker exec "$name-app" bash -ec '
+docker exec "$name-sim" bash -ec '
   source /opt/ros/jazzy/setup.bash
-  source /ws/install/setup.bash
-  timeout --signal=INT 2 ros2 run example_app_cpp cmd_vel_publisher --ros-args -p linear_x:=0.3 -p angular_z:=0.0 || test "$?" -eq 124
+  timeout 12 ros2 topic pub --wait-matching-subscriptions 1 --times 20 --rate 10 \
+    /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.3}}"
 ' >"$work/cmd.log" 2>&1
 wait "$probe"
 wait "$subscriber" || [[ "$?" == 124 ]]
