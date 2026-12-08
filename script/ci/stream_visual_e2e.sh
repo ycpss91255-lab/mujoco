@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1}"
+viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2}"
 if [[ "${1:-}" == --check-viewer-image ]]; then
   docker manifest inspect "$viewer_image" >/dev/null || {
     status=$?

@@ -64,7 +64,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_ROS` | `0` | 同梱の ROS IO プラグインの非推奨エイリアス |
 | `MJ_WS_HOST` | `127.0.0.1` | `network.public_ip` が未設定の場合にブラウザーが接続するシミュレーターのホスト |
 | `SERVE_PORT` | `5174` | ビューアの HTTP ポート |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1` | 実行フックで使うビューアイメージを上書き |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 実行フックで使うビューアイメージを上書き |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | `1` にするとバックグラウンド配信の起動後フックを省略 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | `1` にするとチェックアウトの識別チェックを無効化 |
 
