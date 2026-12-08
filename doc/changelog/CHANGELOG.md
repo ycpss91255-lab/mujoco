@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Stop the scene workload when Ctrl-C interrupts `just run scene`.
+- Use `MJ_SCENE_STAGE` with a warning for the deprecated `MJ_SCENE_TARGET` alias.
+- Discover native IMU channels and honor the portable `visible` spawn override.
+- Scope viewer cleanup to its owning project and report Docker failures.
+- Check native sensor frames and reject frozen physics in both CI gates.
+
 - Add MuJoCo Python drivers, Scene YAML, callback output, and optional IO plugins.
 - Add the camera bot with Python and C++ ROS 2 Jazzy applications.
 - Require headless progress and browser canvas motion in CI.

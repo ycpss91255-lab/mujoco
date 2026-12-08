@@ -5,8 +5,8 @@
 just docker build -t test
 just docker run -t test -- bash script/ci/unit.sh
 bash script/ci/stream_smoke.sh
-bash script/ci/headless_smoke.sh
-bash script/ci/stream_visual_e2e.sh
+bash script/ci/headless_smoke.sh --check-frozen
+bash script/ci/stream_visual_e2e.sh --check-frozen
 bash script/ci/ros_example.sh
 ```
 
@@ -18,9 +18,14 @@ topics on an isolated port and ROS domain. Set `STREAM_IMAGE` to reuse a
 stream image. To probe a running server, use
 `python3 script/ci/stream_probe.py BASE_URL` with its `MJ_WS_AUTH_KEY`.
 
-The headless smoke requires increasing simulation time and a successful
-SIGINT exit. The visual job checks health, the manifest and advancing
-WebSocket state, then uses Chromium to verify changing canvas pixels.
+The headless smoke drives `just run scene` through a PTY. It requires increasing
+simulation time, exit status zero after Ctrl-C and an idle container afterward.
+The visual job checks health, the manifest and advancing WebSocket state, then
+uses Chromium to verify changing canvas pixels. With `--check-frozen`, both
+jobs repeat their checks against a driver that steps no physics. Headless must
+reject the missing time progress, and Chromium must reject a ready canvas
+whose pixels remain static. Native frame fixtures check depth orientation and
+background, IMU channel and quaternion order, and lidar hit and miss values.
 The ROS check builds and tests both app packages in `ros:jazzy`,
 publishes velocity for two seconds and checks base displacement and
 a 640×480 image. The README test checks the heading anchors and language
