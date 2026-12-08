@@ -61,7 +61,9 @@ ffmpeg -i .demo-artifacts/viewer.mp4 -vf mpdecimate,showinfo -an -f null -
 Start the measurement while the pendulum is swinging. The probe reports viewer
 animation callbacks and incoming WebSocket messages on the same ten-second
 browser clock. It writes the Chromium GPU report next to the clip. Use
-`--gpu` on a display with accelerated graphics.
+`--gpu` to select the ANGLE EGL backend. When running Chromium in a container,
+pass through `/dev/dri` and grant the browser user access to the video and
+render groups. Check WebGL and the renderer in the GPU report.
 
 ## PR video checklist
 
