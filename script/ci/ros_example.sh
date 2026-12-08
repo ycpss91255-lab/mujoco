@@ -12,7 +12,8 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$image" .
+  docker build --label owner=mujoco-codex --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
+    --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$image" .
 fi
 export ROS_DOMAIN_ID
 ROS_DOMAIN_ID="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"

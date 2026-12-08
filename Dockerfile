@@ -569,6 +569,17 @@ FROM devel AS stream
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 ENV MJ_STREAM=1
+ARG MUJOCO_REVISION
+RUN case "${MUJOCO_REVISION}" in \
+      *[!0-9a-f]*) valid=false ;; \
+      *) valid=true ;; \
+    esac && \
+    if [ "${#MUJOCO_REVISION}" -ne 40 ] || [ "$valid" = false ]; then \
+      echo "MUJOCO_REVISION must be a full 40-character git commit SHA" >&2; \
+      exit 1; \
+    fi
+LABEL org.opencontainers.image.revision="${MUJOCO_REVISION}"
+ENV MUJOCO_REVISION="${MUJOCO_REVISION}"
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 
