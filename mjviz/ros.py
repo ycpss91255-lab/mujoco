@@ -3,13 +3,16 @@
 import mujoco
 
 
-def joint_state(model, data):
-    names, positions, velocities = [], [], []
+def joint_state(model, data, *, efforts=False):
+    names, positions, velocities, forces = [], [], [], []
     for index, kind in enumerate(model.jnt_type):
         if kind in (int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)):
             names.append(model.joint(index).name or f"joint_{index}")
             positions.append(float(data.qpos[model.jnt_qposadr[index]]))
             velocities.append(float(data.qvel[model.jnt_dofadr[index]]))
+            forces.append(float(data.qfrc_actuator[model.jnt_dofadr[index]]))
+    if efforts:
+        return names, positions, velocities, forces
     return names, positions, velocities
 
 
@@ -40,3 +43,7 @@ class RosPublisher:
     def close(self):
         self.node.destroy_node()
         self.rclpy.try_shutdown(context=self.context)
+
+
+def setup_ros(model, data, config):
+    return RosPublisher()

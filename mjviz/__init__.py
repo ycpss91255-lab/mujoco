@@ -84,6 +84,7 @@ class Simulation:
         self.seq = 0
         self.generation = 0
         self.publisher = None
+        self.output = None
         self.reload()
 
     def reload(self):
@@ -109,6 +110,7 @@ class Simulation:
                 vfs[name] = content
             model = mujoco.MjModel.from_xml_path(entry.name, vfs=vfs)
         data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
         self.model, self.data, self.assets = model, data, assets
         self.manifest = {
             "protocol": PROTOCOL, "mujoco_version": VERSION, "entry": entry.name,
@@ -146,6 +148,8 @@ class Simulation:
                 step_at += self.model.opt.timestep
             if now >= frame_at:
                 frame_at = now + period
+                if self.output:
+                    self.output.step(self.data.time)
                 if self.publisher:
                     self.publisher.publish(self.model, self.data)
                 if self.peers:

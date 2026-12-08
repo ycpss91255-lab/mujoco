@@ -68,6 +68,10 @@ class MjDriver:
     def _prepare(self, cleanup):
         from mjviz import Config, Simulation
 
+        from .io import attach_io
+        from .output import resolve_output_mode, setup_output
+
+        resolve_output_mode()
         env = dict(os.environ)
         if self.MODEL is not None:
             entry = Path(self.MODEL)
@@ -79,3 +83,7 @@ class MjDriver:
                 entry = build_mjcf(load_scene(entry), stage, roots)
             env["MJ_MODEL"] = str(entry)
         self.sim = Simulation(Config.from_env(env))
+        self.output = setup_output(model=self.sim.model, data=self.sim.data)
+        self.sim.output = self.output
+        cleanup.callback(self.output.close)
+        attach_io(self.sim, cleanup.callback)
