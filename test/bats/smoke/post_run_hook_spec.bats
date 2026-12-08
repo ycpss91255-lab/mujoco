@@ -13,6 +13,7 @@ setup() {
   [ "$status" -eq 0 ]
   [[ "$output" == *'docker pull ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0'* ]]
   [[ "$output" == *'docker run --rm -d --name demo-mujoco-mjv-side --network=host'* ]]
+  [[ "$output" == *"com.docker.compose.project=local-mujoco-side"* ]]
   [[ "$output" == *'-e MJ_WS_HOST=127.0.0.1 -e MJ_WS_PORT=9010 -e SERVE_PORT=5174'* ]]
 }
 
