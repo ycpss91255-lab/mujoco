@@ -1,0 +1,15 @@
+robot:
+  model: models/warehouse_pushback/robot.xml
+  pose: {xyz: [0, 0, 0], rpy: [0, 0, 0]}
+objects:
+  - model: models/warehouse_pushback/fixture.xml
+    pose: {xyz: [3, 0, 0], rpy: [0, 0, 0]}
+    mobility: static
+  - model: models/warehouse_pushback/pallet.xml
+    pose: {xyz: [3, 0.5, 0.8], rpy: [0, 0, 0]}
+    count: 3
+    spacing: [0, 0.2, 0]
+    mobility: dynamic
+environment:
+  ground_plane: true
+  light: true

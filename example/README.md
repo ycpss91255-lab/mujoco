@@ -17,3 +17,9 @@ Use the camera bot Scene YAML with the standard driver and the Jazzy IO plugin. 
 The pendulum demonstrates a moving hinge and a mesh asset.
 
 `just run scene example/models/pendulum/pendulum.xml`
+
+## Warehouse push-back
+
+The primitive warehouse scene stages a mobile base, a push-back fixture, and three blue pallets. The robot model includes a forward camera, a three-ray lidar, and an accelerometer and gyro.
+
+`MJ_SCENE_STAGE=stream just run scene example/warehouse_pushback.yaml`
