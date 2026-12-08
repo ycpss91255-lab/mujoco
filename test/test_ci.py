@@ -234,3 +234,21 @@ def test_ci_exercises_real_scene_recipe_and_frozen_gates():
     assert "script/ci/headless_smoke.sh --check-frozen" in headless
     assert "script/ci/stream_visual_e2e.sh --check-frozen" in visual
     assert "scene_terminal.py" in (ROOT / "script/ci/headless_smoke.sh").read_text()
+
+
+def test_dependabot_config_parses_and_directories_exist():
+    import yaml
+
+    path = ROOT / ".github/dependabot.yml"
+    assert path.is_file(), "Missing .github/dependabot.yml"
+    config = yaml.safe_load(path.read_text())
+    assert config["version"] == 2
+    updates = config["updates"]
+    assert {update["package-ecosystem"] for update in updates} == {
+        "github-actions", "pip", "docker",
+    }
+    for update in updates:
+        directory = update["directory"]
+        assert directory.startswith("/"), directory
+        target = (ROOT / directory.lstrip("/")).resolve()
+        assert target.is_relative_to(ROOT) and target.is_dir(), directory
