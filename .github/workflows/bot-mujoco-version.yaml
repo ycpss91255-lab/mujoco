@@ -1,0 +1,41 @@
+name: 'Bot: MuJoCo Version'
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      current_version:
+        description: 'Version to compare against (defaults to the PyPI pin)'
+        type: string
+        required: false
+      dry_run:
+        description: 'Preview the update without writing or publishing'
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bot-mujoco-version
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Track official MuJoCo releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          CURRENT_VERSION: ${{ inputs.current_version }}
+        run: >-
+          python3 script/ci/track_mujoco.py run --current-version="$CURRENT_VERSION"
+          ${{ inputs.dry_run && '--dry-run' || '' }}
