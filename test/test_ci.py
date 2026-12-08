@@ -195,3 +195,9 @@ def test_visual_probe_accepts_hidden_scene_ready_status():
     script = (ROOT / "script/ci/record_viewer.py").read_text()
     assert """page.locator('[data-status="scene-ready"]').wait_for(state="attached",""" in script
     assert 'canvas.wait_for(state="visible")' in script
+
+
+def test_visual_job_uses_ubuntu_supported_by_playwright():
+    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
+    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
+    assert "runs-on: ubuntu-24.04" in visual
