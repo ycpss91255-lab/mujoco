@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir /tmp/gui-evidence
-cd /tmp/gui-evidence
+output="${1:-/tmp/gui-evidence}"
+mkdir "$output"
+cd "$output"
 
 xdpyinfo -queryExtensions > x11.txt
 if ! grep -E '^[[:space:]]+GLX([[:space:]]|$)' x11.txt; then
@@ -9,13 +10,18 @@ if ! grep -E '^[[:space:]]+GLX([[:space:]]|$)' x11.txt; then
   exit 1
 fi
 glxinfo -B | tee glx.txt
-grep -E '^OpenGL version string: .+' glx.txt
+if ! grep -E '^OpenGL version string: .+' glx.txt; then
+  printf 'GLX did not report an OpenGL version string\n' >&2
+  exit 1
+fi
 
-XDG_RUNTIME_DIR="$(mktemp -d)" mj-up gui > simulator.log 2>&1 &
+runtime_dir="$(mktemp -d)"
+XDG_RUNTIME_DIR="$runtime_dir" mj-up gui > simulator.log 2>&1 &
 viewer=$!
 cleanup() {
-  kill "$viewer" 2>/dev/null || true
+  kill -KILL "$viewer" 2>/dev/null || true
   wait "$viewer" 2>/dev/null || true
+  rmdir "$runtime_dir" 2>/dev/null || true
   cat simulator.log
 }
 trap cleanup EXIT
@@ -55,13 +61,14 @@ grep -Fx 'r_frame_rate=60/1' ffprobe.txt
 grep -Fx 'avg_frame_rate=60/1' ffprobe.txt
 grep -Fx 'nb_read_frames=180' ffprobe.txt
 
-awk -F ', *' '!/^#/ {frames++; hashes[$NF]=1}
+minimum_changed_frames=30
+awk -v minimum="$minimum_changed_frames" -F ', *' '!/^#/ {frames++; hashes[$NF]=1}
   END {
     printf "Source frames: %d\nDistinct source SHA-256 hashes: %d\n", frames, length(hashes)
-    exit !(frames == 180 && length(hashes) > 1)
+    exit !(frames == 180 && length(hashes) >= minimum)
   }' source.sha256 | tee motion.txt
-awk '!/^#/ {frames++}
+awk -v minimum="$minimum_changed_frames" '!/^#/ {frames++}
   END {
     printf "Source frames after mpdecimate hi=0:lo=0:frac=0: %d\n", frames
-    exit !(frames > 1)
+    exit !(frames >= minimum)
   }' decimated.sha256 | tee -a motion.txt

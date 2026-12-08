@@ -1,4 +1,4 @@
-ARG GUI_IMAGE=mujoco-48:gui
+ARG GUI_IMAGE
 FROM ${GUI_IMAGE}
 USER 0
 RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
