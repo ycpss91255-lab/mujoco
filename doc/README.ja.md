@@ -44,7 +44,24 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 既定のモデルは同梱の振り子です。変換済みの MJCF を `models/` に配置し、`MJ_MODEL` で入口ファイルを指定します。依存ファイルは入口ファイルのディレクトリ内に置きます。
 
-`MJ_WS_PORT` の既定値は 9010、`MJ_WS_RATE_HZ` の既定値は 60（1–1000 の整数）です。`MJ_WS_AUTH_KEY` は WebSocket の最初のメッセージで使う認証キーです。`MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
+| 変数 | 既定値 | 説明 |
+| --- | --- | --- |
+| `MJ_MODEL` | 同梱の振り子 | MJCF のエントリーファイル |
+| `MODEL_PATH` | 空 | MJCF と Scene YAML のアセットを検索するディレクトリ（コロン区切り） |
+| `MJ_STREAM` | stream ステージでは `1`、それ以外では `0` | `1` にすると `just run scene` が状態を配信 |
+| `MJ_OUTPUT_MODE` | `python` | Python コールバックの出力モード。指定できる値は `python` |
+| `MJ_WS_PORT` | `9010` | HTTP と WebSocket のポート |
+| `MJ_WS_RATE_HZ` | `60` | クライアントごとの最大フレームレート（1–1000 の整数） |
+| `MJ_WS_AUTH_KEY` | 空 | WebSocket の最初のメッセージで使う認証キー（任意） |
+| `MJ_IO_PLUGIN` | 空 | Python IO プラグイン（任意） |
+| `MJ_ROS` | `0` | 同梱の ROS IO プラグインの非推奨エイリアス |
+| `MJ_WS_HOST` | `127.0.0.1` | `network.public_ip` が未設定の場合にブラウザーが接続するシミュレーターのホスト |
+| `SERVE_PORT` | `5174` | ビューアの HTTP ポート |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | 実行フックで使うビューアイメージを上書き |
+| `MJ_SKIP_STREAM_POST_RUN` | `0` | `1` にするとバックグラウンド配信の起動後フックを省略 |
+| `MJ_ALLOW_SHARED_IDENTITY` | `0` | `1` にするとチェックアウトの識別チェックを無効化 |
+
+`MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
 
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
 

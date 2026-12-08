@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accept `--target=stream` in the run wrapper and include the pinned viewer image in pull failures.
+- Add the Apache-2.0 license and document all environment variables in the translated READMEs.
 - Report viewer pull failures with the image reference and `MJ_VIEWER_IMAGE` override.
 - Warn when `setup.local.toml` drops repository mounts.
 - Document the smoke tests, test image, and scene environment variables.

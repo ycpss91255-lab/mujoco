@@ -44,7 +44,24 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 默认使用随附的单摆模型。将转换后的 MJCF 放入 `models/` 并用 `MJ_MODEL` 指定入口文件。模型依赖文件须位于入口文件所在目录内。
 
-`MJ_WS_PORT` 默认为 9010，`MJ_WS_RATE_HZ` 默认为 60（整数 1–1000）。`MJ_WS_AUTH_KEY` 设置 WebSocket 首条消息的验证密钥，`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `MJ_MODEL` | 随附的单摆 | MJCF 入口文件 |
+| `MODEL_PATH` | 空 | 以冒号分隔的 MJCF 和 Scene YAML 资产搜索路径 |
+| `MJ_STREAM` | stream 阶段为 `1`，其他阶段为 `0` | 设为 `1` 时，`just run scene` 会提供状态流 |
+| `MJ_OUTPUT_MODE` | `python` | Python 回调输出模式，支持值为 `python` |
+| `MJ_WS_PORT` | `9010` | HTTP 和 WebSocket 端口 |
+| `MJ_WS_RATE_HZ` | `60` | 每个客户端的最高帧率（1–1000 的整数） |
+| `MJ_WS_AUTH_KEY` | 空 | 可选的 WebSocket 首条消息认证密钥 |
+| `MJ_IO_PLUGIN` | 空 | 可选的 Python IO 插件 |
+| `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 |
+| `MJ_WS_HOST` | `127.0.0.1` | 未设置 `network.public_ip` 时供浏览器连接的模拟器主机 |
+| `SERVE_PORT` | `5174` | 查看器的 HTTP 端口 |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | 覆盖运行钩子使用的查看器镜像 |
+| `MJ_SKIP_STREAM_POST_RUN` | `0` | 设为 `1` 可跳过后台流启动后的钩子 |
+| `MJ_ALLOW_SHARED_IDENTITY` | `0` | 设为 `1` 可关闭工作副本的标识检查 |
+
+`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
 
 参阅[协议](PROTOCOL.md)、[测试](test/TEST.md)、[更新日志](changelog/CHANGELOG.md)和[组织设置](ORG_SETUP.md)。
 
