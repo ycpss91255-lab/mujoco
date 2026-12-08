@@ -13,6 +13,26 @@ bash script/ci/stream_visual_e2e.sh --check-frozen
 bash script/ci/ros_example.sh
 ```
 
+## Local checks and pre-push
+
+Run `./script/test --all` to build the `devel-test` image (the `test`
+service) and run the pytest suite. The build runs ShellCheck, Hadolint,
+and Bats. Stage-specific smoke and visual checks run separately using the
+commands above.
+
+Run `./script/test --changed` to check whitespace and select checks from
+changes since the merge base with `origin/main`. It includes staged,
+unstaged, and untracked files. Markdown, reStructuredText, and LICENSE-only
+changes run the README parity test with host Python and pytest. Other
+changes run the full test-image checks. Set `MUJOCO_TEST_BASE` to override
+the comparison base.
+
+Install the hook with `git config --local core.hooksPath .githooks`.
+It runs `script/test --changed` on each outgoing branch commit in a
+temporary worktree. Existing branches compare with their remote tip.
+New branches compare with the remote-tracking main branch. Use
+`git push --no-verify` to skip the hook for one push.
+
 The build runs ShellCheck, Hadolint and Bats. The unit command uses the
 container's MuJoCo Python environment and enforces the collection floor in
 `test/pytest-baseline.txt`. The stream smoke checks the idle process list,

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 || ( $1 != --changed && $1 != --all ) ]]; then
+  printf 'usage: script/test --changed | --all\n' >&2
+  exit 2
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+select_scope() {
+  local path scope=docs
+  while IFS= read -r -d '' path; do
+    case "$path" in
+      *.md|*.rst|LICENSE) ;;
+      *) scope=all ;;
+    esac
+  done
+  printf '%s\n' "$scope"
+}
+
+scope=all
+if [[ $1 == --changed ]]; then
+  base="$(git merge-base "${MUJOCO_TEST_BASE:-origin/main}" HEAD)"
+  git diff --check "$base" --
+  scope="$(
+    { git diff --no-renames --name-only -z "$base" -- &&
+      git ls-files --others --exclude-standard -z; } | select_scope
+  )"
+fi
+
+printf 'Local checks: %s\n' "$scope"
+if [[ $scope == docs ]]; then
+  exec python3 -m pytest -q test/test_docs.py
+fi
+
+./script/checkout_identity.sh isolate
+just docker build --no-prune -t test
+exec just docker run -t test -- bash script/ci/unit.sh

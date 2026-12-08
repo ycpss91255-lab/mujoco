@@ -636,12 +636,14 @@ COPY test/bats/smoke/shared/                /smoke_test/
 COPY .base/dist/script/docker/lib /opt/mujoco-test/.base/dist/script/docker/lib
 COPY .base/dockerfile/toml_bridge.py /opt/mujoco-test/.base/dockerfile/toml_bridge.py
 COPY script /opt/mujoco-test/script
+COPY .githooks /opt/mujoco-test/.githooks
 COPY test/bats/smoke/*.bats /opt/mujoco-test/test/bats/smoke/
 ENV MUJOCO_TEST_ROOT=/opt/mujoco-test
 RUN shellcheck -S warning /opt/mujoco-test/script/hooks/pre/*.sh /opt/mujoco-test/script/hooks/post/*.sh \
     /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh \
     /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh \
-    /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+    /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up \
+    /opt/mujoco-test/script/test /opt/mujoco-test/.githooks/pre-push
 
 ARG USER
 USER "${USER}"
