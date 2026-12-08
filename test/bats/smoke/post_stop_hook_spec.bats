@@ -12,12 +12,12 @@
 
 @test "viewer cleanup checks project and exact name and reports Docker failures" {
   export POST_RUN_DRYRUN=0 FILE_PATH="$BATS_TEST_TMPDIR"
-  export USER_NAME=demo IMAGE_NAME=mujoco DOCKER_HUB_USER=local PROJECT_NAME=local-mujoco-side
+  export USER_NAME=demo.user IMAGE_NAME=mujoco DOCKER_HUB_USER=local PROJECT_NAME=local-mujoco-side
   export PATH="$BATS_TEST_TMPDIR:$PATH"
   cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
-  'ps -aq --filter label=com.docker.compose.project=local-mujoco-side --filter name=^/demo-mujoco-mjv-side$')
+  'ps -aq --filter label=com.docker.compose.project=local-mujoco-side --filter name=^/demo[.]user-mujoco-mjv-side$')
     [[ "$SCENARIO" != lookup ]] || exit 43
     if [[ "$SCENARIO" != missing ]]; then echo owned-id; fi
     ;;
