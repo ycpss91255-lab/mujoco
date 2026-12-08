@@ -208,8 +208,12 @@ ARG BASE_IMAGE="osrf/ros:jazzy-desktop-full"
 ARG TEST_TOOLS_IMAGE
 
 ############################## sys ##############################
-# hadolint ignore=DL3006
-FROM ${BASE_IMAGE} AS sys
+FROM ${BASE_IMAGE} AS base
+RUN id -u > /tmp/base-uid && id -g > /tmp/base-gid
+
+FROM base AS sys
+# hadolint ignore=DL3002
+USER 0
 
 ARG USER_NAME="user"
 ARG USER_GID=1000
@@ -294,19 +298,36 @@ ENV LANG="en_US.UTF-8"
 ENV LANGUAGE="en_US:en"
 ENV TZ="${TZ}"
 
-# Create user (handle UID/GID conflicts)
+RUN install -d /etc/mujoco && \
+    install -m 0644 /tmp/base-uid /tmp/base-gid /etc/mujoco/ && \
+    rm -f /tmp/base-uid /tmp/base-gid
+
 RUN if getent group "${USER_GID}" >/dev/null; then \
         groupmod -n "${USER_GROUP}" "$(getent group "${USER_GID}" | cut -d: -f1)"; \
     else \
         groupadd -g "${USER_GID}" "${USER_GROUP}"; \
     fi && \
     if getent passwd "${USER_UID}" >/dev/null; then \
-        usermod -l "${USER_NAME}" -d "/home/${USER_NAME}" -m \
-            "$(getent passwd "${USER_UID}" | cut -d: -f1)"; \
+        usermod -l "${USER_NAME}" -d "/home/${USER_NAME}" -g "${USER_GID}" \
+            "$(getent passwd "${USER_UID}" | cut -d: -f1)" && \
+        install -d -o "${USER_UID}" -g "${USER_GID}" "/home/${USER_NAME}" && \
+        if [ "$(id -nu "${USER_UID}")" != "${USER_NAME}" ]; then \
+            awk -F: -v uid="${USER_UID}" -v entry="$(getent passwd "${USER_NAME}")" \
+                '$3 == uid && !seen++ { print entry } $0 != entry' /etc/passwd > /tmp/host-passwd && \
+            cat /tmp/host-passwd > /etc/passwd && rm /tmp/host-passwd; \
+        fi; \
     else \
         useradd -m -l -s /bin/bash -u "${USER_UID}" -g "${USER_GID}" "${USER_NAME}"; \
     fi && \
-    echo "${USER_NAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+    base_gid="$(cat /etc/mujoco/base-gid)" && \
+    if [ "${base_gid}" != 0 ] && [ "${base_gid}" != "${USER_GID}" ]; then \
+        if ! base_group="$(getent group "${base_gid}" | cut -d: -f1)"; then \
+            base_group="base-${base_gid}"; \
+            groupadd -g "${base_gid}" "${base_group}"; \
+        fi && \
+        usermod -aG "${base_group}" "${USER_NAME}"; \
+    fi && \
+    echo "#${USER_UID} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
 ############################## devel-base ##############################
 FROM sys AS devel-base
