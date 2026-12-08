@@ -1,6 +1,7 @@
 """Optional ROS 2 publication from the simulation state."""
 
 import math
+import os
 
 import mujoco
 
@@ -28,6 +29,10 @@ class RosPublisher:
         self.clock_type = Clock
         self.joints_type = JointState
         self.context = rclpy.Context()
+        os.environ["ROS_DOMAIN_ID"] = os.getenv("ROS_DOMAIN_ID") or "37"
+        os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = (
+            os.getenv("ROS_AUTOMATIC_DISCOVERY_RANGE") or "LOCALHOST"
+        )
         rclpy.init(args=[], context=self.context)
         self.node = rclpy.create_node("mujoco_stream", context=self.context)
         self.clock = self.node.create_publisher(Clock, "/clock", 10)
