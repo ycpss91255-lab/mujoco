@@ -346,7 +346,8 @@ RUN python3 -m venv --system-site-packages /opt/mujoco-venv \
 COPY mjviz /opt/mujoco/mjviz
 COPY example /opt/mujoco/example
 COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
-RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up
+COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
+RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
 
 ARG USER="${USER_NAME}"
@@ -555,13 +556,16 @@ CMD ["bash"]
 # Resolves to test-tools:<base-version> (local build.sh) or ghcr.io/.../test-tools:vX.Y.Z (CI).
 # hadolint ignore=DL3006
 FROM devel AS gui
-CMD ["mj-up", "gui"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM devel AS headless
-CMD ["mj-up", "headless"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM devel AS stream
-CMD ["mj-up", "stream"]
+HEALTHCHECK NONE
+CMD ["sleep", "infinity"]
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 
@@ -582,6 +586,7 @@ FROM devel AS devel-test
 # because hadolint binds it to the NEXT line, not the next instruction.
 # hadolint ignore=DL3066
 USER root
+RUN /opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml
 
 # Lint tools (from pre-built test-tools image; see TEST_TOOLS_IMAGE at top)
 COPY --from=test-tools-stage /usr/local/bin/shellcheck /usr/local/bin/shellcheck
@@ -625,7 +630,17 @@ COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
 COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
 COPY test/bats/smoke/shared/                /smoke_test/
 
+COPY script /opt/mujoco-test/script
+COPY test/bats/smoke/*.bats /opt/mujoco-test/test/bats/smoke/
+ENV MUJOCO_TEST_ROOT=/opt/mujoco-test
+RUN shellcheck -S warning /opt/mujoco-test/script/hooks/pre/*.sh /opt/mujoco-test/script/hooks/post/*.sh \
+    /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh \
+    /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh \
+    /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+
 ARG USER
 USER "${USER}"
 
-RUN bats /smoke_test/
+RUN bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/
+WORKDIR "${HOME}/work"
+CMD ["sleep", "infinity"]

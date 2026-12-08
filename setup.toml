@@ -1,11 +1,5 @@
 [[image.rules]]
-rule = "prefix:docker_"
-
-[[image.rules]]
-rule = "suffix:_ws"
-
-[[image.rules]]
-rule = "@basename"
+rule = "string:mujoco"
 
 [build]
 target_arch = ""
@@ -31,6 +25,7 @@ gpu_runtime = "auto"
 dri_groups = "auto"
 
 [lifecycle]
+init = true
 restart = "unless-stopped"
 
 [gui]
@@ -55,6 +50,10 @@ shm_size = ""
 [[volumes]]
 source = "${WS_PATH}"
 target = "/home/${USER_NAME}/work"
+
+[[volumes]]
+source = "${WS_PATH}/ros/log"
+target = "/home/${USER_NAME}/.ros/log"
 
 [logging]
 driver = "json-file"

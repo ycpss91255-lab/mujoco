@@ -7,7 +7,7 @@ trap 'rm -rf -- "$work"' EXIT
 python="${MJ_PYTHON:-python3}"
 ffmpeg="${FFMPEG:-ffmpeg}"
 mode=native
-if [[ -n "${VIEWER_SRC:-}${VIEWER_IMAGE:-}" ]]; then
+if [[ -n "${RUNNING_VIEWER_URL:-}${VIEWER_SRC:-}${VIEWER_IMAGE:-}" ]]; then
   bash script/ci/record_viewer.sh "$work/demo.mp4"
   mode=browser
 elif [[ ! -v VIEWER_SRC && -f ../mujoco_web_viewer/Dockerfile ]]; then

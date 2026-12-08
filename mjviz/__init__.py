@@ -29,6 +29,20 @@ class Config:
 
     @classmethod
     def from_env(cls, env=os.environ):
+        settings = {}
+        stream_env = Path(env.get("MJ_STREAM_ENV_FILE", "/etc/mujoco/stream.env"))
+        try:
+            contents = stream_env.read_text()
+        except FileNotFoundError:
+            pass
+        else:
+            for line in contents.splitlines():
+                name, separator, value = line.partition("=")
+                if separator and name in ("MJ_WS_PORT", "MJ_WS_RATE_HZ", "MJ_WS_AUTH_KEY"):
+                    settings[name] = value
+        settings.update(env)
+        env = settings
+
         def integer(name, default, maximum):
             value = env.get(name, default)
             if not re.fullmatch(r"[0-9]{1,5}", value) or not 1 <= int(value) <= maximum:
@@ -37,7 +51,9 @@ class Config:
 
         entry = Path(env.get("MJ_MODEL", "/opt/mujoco/example/models/pendulum/pendulum.xml"))
         if not entry.is_absolute() and not entry.is_file():
-            entry = Path("models") / entry
+            roots = [Path(root) for root in env.get("MODEL_PATH", "").split(os.pathsep) if root]
+            candidates = [Path("models") / entry, *(root / entry for root in roots)]
+            entry = next((candidate for candidate in candidates if candidate.is_file()), entry)
         if entry.suffix.lower() != ".xml" or not entry.is_file():
             raise ValueError("MJ_MODEL must name an existing MJCF .xml file")
         key = env.get("MJ_WS_AUTH_KEY", "")

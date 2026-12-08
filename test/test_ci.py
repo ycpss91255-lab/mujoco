@@ -5,19 +5,20 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_workflow_requires_only_build_attribution_and_stream():
+def test_workflow_requires_build_attribution_unit_and_stream():
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
     assert "\n  demo-video:" not in workflow
     assert "DEMO_VIDEO_TOKEN" not in workflow
     rollup, release = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)
-    assert "needs: [commit-attribution, call-docker-build, stream-smoke]" in rollup
+    assert "needs: [commit-attribution, call-docker-build, unit, stream-smoke]" in rollup
     assert "needs.demo-video" not in rollup
+    assert "UNIT: ${{ needs.unit.result }}" in rollup
     assert "needs: ci-rollup" in release
 
 
 def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
-    checks = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success"}
+    checks = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success"}
     result = subprocess.run(["bash", rollup], env=checks, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     for check in checks:
@@ -129,3 +130,47 @@ def test_recorder_prefers_sibling_viewer_and_falls_back_to_native(tmp_path):
     (viewer / "Dockerfile").unlink()
     subprocess.run(command, check=True, env=environment)
     assert mode.read_text() == "native\n"
+
+
+def test_unit_job_uses_devel_test_and_runs_all_tests():
+    docker = (ROOT / "Dockerfile").read_text().split("FROM devel AS devel-test", 1)[1]
+    assert "/opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml" in docker
+    assert 'CMD ["sleep", "infinity"]' in docker
+    assert "bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/" in docker
+    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
+    unit = workflow.split("\n  unit:\n", 1)[1].split("\n  stream-smoke:\n", 1)[0]
+    assert "build.sh --no-prune -t test" in unit
+    assert "run.sh -t test --" in unit
+    assert "script/ci/unit.sh" in unit
+
+
+def test_unit_rejects_collection_below_baseline(tmp_path):
+    python = tmp_path / "python"
+    python.write_text('#!/bin/bash\necho "test/test_fake.py::test_only"\n')
+    python.chmod(0o755)
+    result = subprocess.run(["bash", ROOT / "script/ci/unit.sh", python],
+                            capture_output=True, text=True, cwd=ROOT)
+    assert result.returncode == 1
+    assert "below baseline" in result.stderr
+
+
+def test_recorder_can_capture_an_already_running_viewer(tmp_path):
+    import shutil
+
+    scripts = tmp_path / "script/ci"
+    scripts.mkdir(parents=True)
+    for name in ("record_demo.sh", "record_viewer.sh"):
+        shutil.copy(ROOT / "script/ci" / name, scripts)
+    browser = tmp_path / "browser"
+    browser.write_text('#!/bin/bash\nprintf "%s" "$2" > viewer-url\ntouch "$3/demo.webm"\n')
+    browser.chmod(0o755)
+    ffmpeg = tmp_path / "ffmpeg"
+    ffmpeg.write_text('#!/bin/bash\nprintf video > "${@: -1}"\n')
+    ffmpeg.chmod(0o755)
+    url = "http://127.0.0.1:15174/"
+    environment = os.environ | {
+        "RUNNING_VIEWER_URL": url, "MJ_PYTHON": str(browser), "FFMPEG": str(ffmpeg),
+    }
+    subprocess.run(["bash", scripts / "record_demo.sh"], env=environment, check=True)
+    assert (tmp_path / "viewer-url").read_text() == url
+    assert (tmp_path / ".demo-artifacts/mode").read_text() == "browser\n"
