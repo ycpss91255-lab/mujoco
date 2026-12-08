@@ -1,11 +1,5 @@
 [[image.rules]]
-rule = "prefix:docker_"
-
-[[image.rules]]
-rule = "suffix:_ws"
-
-[[image.rules]]
-rule = "@basename"
+rule = "string:mujoco"
 
 [build]
 target_arch = ""
