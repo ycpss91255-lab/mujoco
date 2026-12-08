@@ -11,7 +11,12 @@ setup() {
 [[ " $* " == *" --profile * "* ]] || exit 21
 cat "$COMPOSE_FIXTURE"
 STUB
-  chmod +x "$BATS_TEST_TMPDIR/docker"
+  cat > "$BATS_TEST_TMPDIR/toml-bridge" <<STUB
+#!/usr/bin/env bash
+exec python3 "$repo/.base/dockerfile/toml_bridge.py" "\$@"
+STUB
+  export TOML_BRIDGE_FORCE_DOCKER=0
+  chmod +x "$BATS_TEST_TMPDIR/docker" "$BATS_TEST_TMPDIR/toml-bridge"
   printf '{"services":{"stream":{"volumes":[{"type":"volume","source":"named"},{"type":"bind","source":"%s/sim_asset"}]},"devel":{}}}\n' "$FILE_PATH" > "$COMPOSE_FIXTURE"
 }
 

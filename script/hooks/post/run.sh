@@ -70,7 +70,11 @@ fi
 serve="${SERVE_PORT:-$(stream_setting SERVE_PORT "${serve:-5174}")}"
 
 if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
-  viewer_docker pull "$image"
+  viewer_docker pull "$image" || {
+    status=$?
+    printf '[viewer] Could not pull %s. Set MJ_VIEWER_IMAGE to an available MuJoCo viewer image.\n' "$image" >&2
+    exit "$status"
+  }
 fi
 viewer_remove
 viewer_env=(-e "MJ_WS_HOST=$host" -e "MJ_WS_PORT=$ws" -e "SERVE_PORT=$serve")
