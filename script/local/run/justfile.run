@@ -3,4 +3,4 @@ set positional-arguments
 
 # Run a scene in the active headless or stream container.
 scene model *args:
-    @./script/exec.sh -T -t "${MJ_SCENE_TARGET:-headless}" mj-up scene "$@"
+    @exec ./script/run_scene.sh "$@"
