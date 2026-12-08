@@ -1,16 +1,23 @@
 #!/usr/bin/env bats
 
-@test "ROS vendor and Python use MuJoCo 3.12.0" {
-  dpkg-query -W ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control
-  test -x /opt/ros/jazzy/opt/mujoco_vendor/bin/simulate
-  /opt/mujoco-venv/bin/python - <<'PY'
-import ctypes
+@test "sim image has no ROS packages" {
+  bash "${BATS_TEST_DIRNAME}/assert_ros_free.sh"
+}
+
+@test "Python and simulate load the MuJoCo 3.12.0 wheel library" {
+  /opt/mujoco-venv/bin/python - <<'PYTHON'
+from pathlib import Path
 import mujoco
-vendor = ctypes.CDLL("/opt/ros/jazzy/opt/mujoco_vendor/lib/libmujoco.so.3.12.0")
-vendor.mj_versionString.restype = ctypes.c_char_p
-assert vendor.mj_versionString().decode() == mujoco.__version__ == "3.12.0"
-assert mujoco.mj_versionString() == "3.12.0"
-PY
+
+library = Path(mujoco.__file__).with_name("libmujoco.so.3.12.0")
+loaded = {line.split()[-1] for line in Path("/proc/self/maps").read_text().splitlines()
+          if "libmujoco.so" in line}
+assert loaded == {str(library)}, loaded
+assert mujoco.__version__ == mujoco.mj_versionString() == "3.12.0"
+PYTHON
+  ldd /opt/mujoco-native/bin/simulate | grep -F 'libmujoco.so.3.12.0 => /opt/mujoco-native/'
+  test "$(readlink -f /opt/mujoco-native/lib/libmujoco.so.3.12.0)" = \
+    /opt/mujoco-venv/lib/python3.12/site-packages/mujoco/libmujoco.so.3.12.0
 }
 
 @test "mj-up loads and steps the bundled pendulum" {

@@ -2,7 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1])')"
-domain="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"
 suffix="$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
 container="mujoco-smoke-$suffix"
 image="${STREAM_IMAGE:-mujoco-smoke:$suffix}"
@@ -20,8 +19,7 @@ if [[ -z "${STREAM_IMAGE:-}" ]]; then
   owned_image=1
 fi
 docker run -d --init --name "$container" --label owner=mujoco-codex --network host \
-  -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY -e MJ_ROS=1 \
-  -e "ROS_DOMAIN_ID=$domain" -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST "$image"
+  -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY "$image"
 bash script/ci/wait_idle.sh "$container"
 [[ "$(docker exec "$container" pgrep -c -f mjviz || [[ "$?" == 1 ]])" == 0 ]]
 docker exec "$container" mj-up stream &
@@ -34,7 +32,5 @@ for ((attempt=0; attempt<60; attempt++)); do
 done
 curl -fsS "$base/healthz"
 docker exec -i "$container" /opt/mujoco-venv/bin/python - "$base" < script/ci/stream_probe.py
-docker exec -i "$container" /usr/local/lib/base/entrypoint.sh \
-  /opt/mujoco-venv/bin/python - < script/ci/ros_probe.py
 
 bash script/ci/checkout_smoke.sh "$image"

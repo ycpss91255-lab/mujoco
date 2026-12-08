@@ -25,11 +25,12 @@ just docker exec -t stream mj-up stream
 
 | Stage | Workload |
 | --- | --- |
-| devel | Interactive Jazzy development shell |
+| devel | Interactive MuJoCo development shell |
 | test | Bats, lint tools, and pytest |
 | gui | Native MuJoCo simulate with X11 |
 | headless | Real-time physics loop |
 | stream | Physics, HTTP manifest and assets, and WebSocket state |
+| stream-ros-legacy | Stream image with the optional Jazzy runtime for the bundled ROS plugin |
 
 Open the viewer at `http://127.0.0.1:5174/`. The detached run starts an idle
 MuJoCo container and the viewer. The exec starts the bundled pendulum.
@@ -73,7 +74,7 @@ Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside 
 <a id="python-output"></a>
 ## Python output
 
-`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias.
+`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias. Build and run `stream-ros-legacy` for either setting until [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) moves ROS I/O out of the simulator.
 
 Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The default loop reports the completed physics step for built-in sensor readings after refreshing the state at that step. Custom readers use the supplied readout time and are marked estimated. For a manual `output.step(stamp)` call the step is unknown unless you pass `physics_step=step`.
 
