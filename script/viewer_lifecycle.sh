@@ -41,9 +41,9 @@ viewer_remove() {
   if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]]; then
     viewer_docker rm -f "$viewer_name"
   else
-    local id rc
+    local id rc name_pattern="${viewer_name//./[.]}"
     if id="$(docker ps -aq --filter "label=com.docker.compose.project=$project" \
-        --filter "name=^/${viewer_name}$")"; then
+        --filter "name=^/${name_pattern}$")"; then
       [[ -n "$id" ]] || return 0
     else
       rc=$?
