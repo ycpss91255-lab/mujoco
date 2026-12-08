@@ -77,10 +77,14 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="upstream-distribution"></a>
 ## 与 MuJoCo 官方发行版的差异
 
-MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 ROS 2 Jazzy 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动上游的 `simulate`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 ROS 2 Jazzy 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动 ROS Jazzy 的 `ros-jazzy-mujoco-vendor` 软件包提供的 `simulate`。Python 阶段使用 pip 软件包 `mujoco==3.12.0`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+构建和软件包定义 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
 
 <a id="stopping-a-workload"></a>
 ## 停止工作负载
+
+如果使用 `just docker exec -t stream mj-up stream` 启动工作负载，请在同一终端按 Ctrl-C。TTY 会中断 `mj-up`，容器继续运行。`headless` 和 `gui` 也可用同样的方式停止。
 
 在启动 `just run scene` 的交互式终端按 Ctrl-C。终端监督进程会把 SIGTERM 传给驱动程序，默认循环会退出并清理资源，后台容器可继续运行其他场景。自定义循环必须检查 `_should_quit` 并返回。如果工作负载在非交互式终端启动，或需要停止整个 checkout，请在该 checkout 执行 `just docker stop`，以移除其容器和查看器。
 
@@ -89,16 +93,31 @@ MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布
 
 | 缓存 | 位置 | 清除方式 |
 | --- | --- | --- |
-| Docker 构建层 | 主机上的 Docker builder 存储空间 | 在专用 builder 空闲时清除其缓存。这会影响该 builder 的所有构建。 |
+| Docker 构建层 | 主机上的 Docker builder 存储空间 | 运行 `just docker prune --builder` 删除符合默认 `until=24h` 筛选条件的未使用构建缓存。该命令作用于整个 Docker 守护进程，包括其他 checkout 的缓存。使用 `just docker prune --builder --dry-run` 预览。 |
 | Python 字节码 | 导入模块旁的 `__pycache__/`，包括绑定挂载中的模块 | 停止工作负载后，删除 checkout 中生成的 `__pycache__/` 目录。 |
 | pytest 状态 | pytest 根目录的 `.pytest_cache/`，通常位于 checkout | 运行 pytest 时加上 `--cache-clear`，或删除该目录。 |
 
 构建镜像时，Python 软件包以 `--no-cache-dir` 安装。场景 YAML 组装使用 `mj-scene-*` 临时目录，驱动程序正常关闭时会移除。
 
+| 持久化挂载 | 主机 | 容器 | 用途与清理方式 |
+| --- | --- | --- | --- |
+| ROS 日志（持久化绑定挂载） | `${WS_PATH}/ros/log` | `~/.ros/log` | 容器移除后，ROS 节点日志仍保存在主机上。工作负载停止后，可以从主机目录删除旧日志文件。 |
+
 <a id="physics"></a>
 ## 物理仿真
 
 [物理仿真背景](CONTEXT.zh-CN.md)说明术语，以及模型选项和运行时序的决策。
+
+物理实验见 [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test)。[复现指南](https://github.com/ycpss91255-lab/mujoco_physics_test/blob/main/doc/experiments/REPRODUCE.md)列出驱动程序、输入和检查项。
+
+<a id="related-repositories"></a>
+## 相关仓库
+
+| 仓库 | 用途 |
+| --- | --- |
+| [mujoco_web_viewer](https://github.com/ycpss91255-lab/mujoco_web_viewer) | MuJoCo 状态流的浏览器查看器。 |
+| [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) | 用于仿真时间、关节和传感器的 ROS 2 接口。 |
+| [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) | 可复现的 MuJoCo 物理实验。 |
 
 <a id="container-permissions"></a>
 ## 容器权限
