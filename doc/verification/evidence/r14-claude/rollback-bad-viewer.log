@@ -1,0 +1,13 @@
+[run]   GUI enabled : false
+[run]   network     : host  ipc=host  pid=private  privileged=false
+[run]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[run] Customize: just docker setup-tui  |  just docker run --setup  |  edit setup.toml
+[run] ────────────────────────────────────────────────────────────
+ Container mujoco-mujoco-96c6d219a6fb-stream-1  Creating
+ Container mujoco-mujoco-96c6d219a6fb-stream-1  Created
+ Container mujoco-mujoco-96c6d219a6fb-stream-1  Starting
+ Container mujoco-mujoco-96c6d219a6fb-stream-1  Started
+Error response from daemon: failed to resolve reference "ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.0.0-does-not-exist": ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.0.0-does-not-exist: not found
+[viewer] Could not pull ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.0.0-does-not-exist (pinned image: ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2). Set MJ_VIEWER_IMAGE to an available MuJoCo viewer image.
+error: Recipe `run` failed on line 93 with exit code 1
+after failure: docker ps -a --filter label=com.docker.compose.project=mujoco-mujoco-96c6d219a6fb -> mujoco-mujoco-96c6d219a6fb-stream-1 Exited (143) (stopped, not removed); a following default 'just docker run -t stream -d' succeeded (rc=0) and 'just docker stop' left nothing.
