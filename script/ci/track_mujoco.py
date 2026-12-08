@@ -104,8 +104,11 @@ def run(root, override, dry_run, fetch=fetch_json):
         changes = plan_changes(root, latest)
         body += "Files to update:\n\n" + "".join(f"- `{path.relative_to(root)}`\n" for path in changes)
         body += (
-            "\nVerify that the ROS vendor package, when used, provides the same version "
-            "and that the pinned viewer image ships matching MuJoCo WASM before merging.\n"
+            "\nBefore merging, verify the version claims in `doc/PROTOCOL.md` against "
+            "the installed `ros-jazzy-mujoco-vendor` package (when used) and the "
+            "`@mujoco/mujoco` WASM shipped in the pinned viewer image. This PR updates "
+            "the PyPI pin and documentation. Any required vendor or viewer upgrades "
+            "must be made separately.\n"
         )
     else:
         changes = {}
