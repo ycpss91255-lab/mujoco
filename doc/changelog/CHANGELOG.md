@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add scoped local checks and an opt-in pre-push hook.
+
 - Document host tool dependencies and hardware-accelerated WebGL for the 60 fps browser target.
 
 - Accept `--target=stream` in the run wrapper and include the pinned viewer image in pull failures.

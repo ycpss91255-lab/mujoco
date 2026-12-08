@@ -15,20 +15,26 @@ bash script/ci/ros_example.sh
 
 ## Local checks and pre-push
 
-Run `./script/test --all` to build the `devel-test` image (the `test`
-service) and run the pytest suite. The build runs ShellCheck, Hadolint,
-and Bats. Stage-specific smoke and visual checks run separately using the
-commands above.
+Run `./script/test --all` to build the `devel-test` image and run ShellCheck,
+Hadolint, Bats, baseline-checked pytest, headless and stream smoke, the pinned
+viewer manifest and browser motion checks, and the ROS example. The runtime
+checks use host Python and `curl`. The browser check also needs Chromium,
+Playwright 1.55.0, NumPy, and Pillow as in Main CI. Set `MJ_PYTHON` to
+the Python environment holding the browser dependencies.
 
 Run `./script/test --changed` to check whitespace and select checks from
-changes since the merge base with `origin/main`. It includes staged,
-unstaged, and untracked files. Markdown, reStructuredText, and LICENSE-only
-changes run the README parity test with host Python and pytest. Other
-changes run the full test-image checks. Set `MUJOCO_TEST_BASE` to override
-the comparison base.
+changes since the merge base with `origin/main`. It includes staged, unstaged,
+and untracked files. Documentation and repository metadata paths run README
+parity in a `python:3.12` container that installs pytest. Changes to tests and
+stage-specific CI scripts select their corresponding suites. Shared files and
+other paths select the full suite. Set `MUJOCO_TEST_BASE` to override the base.
+
+The unit scope uses the existing checkout isolation helper. It may add image
+and Compose project overrides to `setup.local.toml` in the checkout running
+the tests.
 
 Install the hook with `git config --local core.hooksPath .githooks`.
-It runs `script/test --changed` on each outgoing branch commit in a
+It runs `script/test --changed` on each outgoing branch tip in a
 temporary worktree. Existing branches compare with their remote tip.
 New branches compare with the remote-tracking main branch. Use
 `git push --no-verify` to skip the hook for one push.
