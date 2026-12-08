@@ -124,18 +124,18 @@ $ python3 ../ports.py
 
 ```text
 $ ./script/checkout_identity.sh isolate
-Checkout overrides are in /tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/setup.local.toml
+Checkout overrides are in <scratch>/codex/rc1-mujoco/repo/setup.local.toml
 [exit 0]
 
 $ just docker build -t stream
 ./script/build.sh "$@"
-{"timestamp":"2026-12-08T11:14:26.414223Z","severity_text":"INFO","severity_number":9,"body":"build_bootstrap","attributes":{"service.name":"build","service.lang":"bash","code.filepath":"/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/.base/dist/script/docker/wrapper/../lib/wrapper.sh","code.lineno":640,"thread.id":"27","display":"First run — bootstrapping..."}}
-{"timestamp":"2026-12-08T11:14:40.112848Z","severity_text":"WARN","severity_number":13,"body":"lifecycle_restart_invalid","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/compose_emit.sh","code.lineno":151,"thread.id":"108","display":"setup.toml:[lifecycle] restart is invalid (not one of no/always/unless-stopped/on-failure/on-failure:N), so the restart field is omitted (restart=)","restart":""}}
-{"timestamp":"2026-12-08T11:14:40.164022Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/deploy.sh","code.lineno":1018,"thread.id":"108","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
-{"timestamp":"2026-12-08T11:14:40.179683Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/deploy.sh","code.lineno":1033,"thread.id":"108","display":"[setup] these files sit directly under /tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/config/ and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
-{"timestamp":"2026-12-08T11:14:40.207650Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/setup_cmd.sh","code.lineno":2516,"thread.id":"108","display":".env / .env.generated / compose.yaml updated"}}
-[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-repo-b1be9b8e92df  WS=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo
-ERROR: failed to build: failed to update builder last activity time: open /home/cyc/.docker/buildx/activity/.tmp-rootless310996240: read-only file system
+{"timestamp":"2026-12-08T11:14:26.414223Z","severity_text":"INFO","severity_number":9,"body":"build_bootstrap","attributes":{"service.name":"build","service.lang":"bash","code.filepath":"<scratch>/codex/rc1-mujoco/repo/.base/dist/script/docker/wrapper/../lib/wrapper.sh","code.lineno":640,"thread.id":"27","display":"First run — bootstrapping..."}}
+{"timestamp":"2026-12-08T11:14:40.112848Z","severity_text":"WARN","severity_number":13,"body":"lifecycle_restart_invalid","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"<scratch>/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/compose_emit.sh","code.lineno":151,"thread.id":"108","display":"setup.toml:[lifecycle] restart is invalid (not one of no/always/unless-stopped/on-failure/on-failure:N), so the restart field is omitted (restart=)","restart":""}}
+{"timestamp":"2026-12-08T11:14:40.164022Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"<scratch>/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/deploy.sh","code.lineno":1018,"thread.id":"108","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
+{"timestamp":"2026-12-08T11:14:40.179683Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"<scratch>/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/deploy.sh","code.lineno":1033,"thread.id":"108","display":"[setup] these files sit directly under <scratch>/codex/rc1-mujoco/repo/config/ and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
+{"timestamp":"2026-12-08T11:14:40.207650Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"<scratch>/codex/rc1-mujoco/repo/.base/dist/script/docker/lib/setup_cmd.sh","code.lineno":2516,"thread.id":"108","display":".env / .env.generated / compose.yaml updated"}}
+[setup] USER=user (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-repo-b1be9b8e92df  WS=<scratch>/codex/rc1-mujoco/repo
+ERROR: failed to build: failed to update builder last activity time: open ~/.docker/buildx/activity/.tmp-rootless310996240: read-only file system
 error: recipe `build` failed on line 84 with exit code 1
 [exit 1]
 ```
@@ -146,9 +146,9 @@ error: recipe `build` failed on line 84 with exit code 1
 <summary>README build retry</summary>
 
 ```text
-$ env BUILDX_CONFIG=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/../buildx just docker build -t stream
+$ env BUILDX_CONFIG=<scratch>/codex/rc1-mujoco/repo/../buildx just docker build -t stream
 ./script/build.sh "$@"
- Image cyc/mujoco-repo-b1be9b8e92df:stream Building
+ Image local/mujoco-repo-b1be9b8e92df:stream Building
 
 
 
@@ -176,10 +176,10 @@ $ env BUILDX_CONFIG=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/
 
 
 #27 exporting manifest list sha256:b221f2e03fb0a220944169cf94d9d02f17a7071160d93b8b09d7842445141008 0.0s done
-#27 naming to docker.io/cyc/mujoco-repo-b1be9b8e92df:stream
-#27 naming to docker.io/cyc/mujoco-repo-b1be9b8e92df:stream done
+#27 naming to docker.io/local/mujoco-repo-b1be9b8e92df:stream
+#27 naming to docker.io/local/mujoco-repo-b1be9b8e92df:stream done
 
- Image cyc/mujoco-repo-b1be9b8e92df:stream Built
+ Image local/mujoco-repo-b1be9b8e92df:stream Built
 [exit 0]
 ```
 
@@ -245,8 +245,8 @@ e07d6f23389448957f9cc9040974ed8ee6e672678430bbbb9ca0f79975303c9e
 [exit 0]
 
 $ docker ps -a --filter label=com.docker.compose.project=mujoco-repo-b1be9b8e92df --format \{\{.Names\}\}\ \{\{.Image\}\}\ \{\{.Status\}\}
-cyc-mujoco-repo-b1be9b8e92df-mjv-mujoco-repo-b1be9b8e92df ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 Up Less than a second
-mujoco-repo-b1be9b8e92df-stream-1 cyc/mujoco-repo-b1be9b8e92df:stream Up 6 seconds
+user-mujoco-repo-b1be9b8e92df-mjv-mujoco-repo-b1be9b8e92df ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 Up Less than a second
+mujoco-repo-b1be9b8e92df-stream-1 local/mujoco-repo-b1be9b8e92df:stream Up 6 seconds
 [exit 0]
 
 $ docker image ls ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 --digests
@@ -275,7 +275,7 @@ $ just docker exec -t stream mj-up stream
 
 ```text
 $ python3 -m pip install --target ../python playwright numpy pillow imageio-ffmpeg
-WARNING: The directory '/home/cyc/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '~/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 Installing collected packages: pillow, numpy, imageio-ffmpeg, greenlet, playwright
 
 Successfully installed greenlet-3.5.6 imageio-ffmpeg-0.8.2 numpy-2.5.5 pillow-13.0.0 playwright-1.65.3
@@ -291,7 +291,7 @@ Successfully installed greenlet-3.5.6 imageio-ffmpeg-0.8.2 numpy-2.5.5 pillow-13
 $ curl -fsS http://127.0.0.1:50403/healthz
 ok[exit 0]
 
-$ env PYTHONPATH=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/../python:/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ pendulum
+$ env PYTHONPATH=<scratch>/codex/rc1-mujoco/repo/../python:<scratch>/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ pendulum
 playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, context or browser has been closed
 
 [pid=54][err] /tmp/mujoco-r2-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell: error while loading shared libraries: libnspr4.so: cannot open shared object file: No such file or directory
@@ -306,7 +306,7 @@ playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, con
 <summary>Pendulum browser retry</summary>
 
 ```text
-$ env LD_LIBRARY_PATH=/tmp/mj-parity-libs/usr/lib/x86_64-linux-gnu PYTHONPATH=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/../python:/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ pendulum
+$ env LD_LIBRARY_PATH=/tmp/mj-parity-libs/usr/lib/x86_64-linux-gnu PYTHONPATH=<scratch>/codex/rc1-mujoco/repo/../python:<scratch>/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ pendulum
 Chromium reached scene-ready and displayed the canvas
 Canvas change 1.59% across 2.39 seconds
 Chromium reached scene-ready and displayed the canvas
@@ -392,8 +392,8 @@ f2e5c1ccd80f4ce375430382025ecfd79f0cacdfc6363d4de52be28741bb5b8c
 [exit 0]
 
 $ docker ps -a --filter label=com.docker.compose.project=mujoco-repo-b1be9b8e92df --format \{\{.Names\}\}\ \{\{.Image\}\}\ \{\{.Status\}\}
-cyc-mujoco-repo-b1be9b8e92df-mjv-mujoco-repo-b1be9b8e92df ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 Up Less than a second
-mujoco-repo-b1be9b8e92df-stream-1 cyc/mujoco-repo-b1be9b8e92df:stream Up 1 second
+user-mujoco-repo-b1be9b8e92df-mjv-mujoco-repo-b1be9b8e92df ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 Up Less than a second
+mujoco-repo-b1be9b8e92df-stream-1 local/mujoco-repo-b1be9b8e92df:stream Up 1 second
 [exit 0]
 ```
 
@@ -416,7 +416,7 @@ $ env MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 $ curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:50403/model/manifest.json
 {"protocol": "mjviz.v1", "mujoco_version": "3.12.0", "entry": "scene.xml", "files": ["scene.xml"], "model_sha256": "f1c3a0bbf52b439b9a993edcc5cdcd58b29b0dcc9f8b8e8354f9e26eb6a34a79"}[exit 0]
 
-$ env LD_LIBRARY_PATH=/tmp/mj-parity-libs/usr/lib/x86_64-linux-gnu PYTHONPATH=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/../python:/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ camera
+$ env LD_LIBRARY_PATH=/tmp/mj-parity-libs/usr/lib/x86_64-linux-gnu PYTHONPATH=<scratch>/codex/rc1-mujoco/repo/../python:<scratch>/codex/rc1-mujoco/repo/script/ci PLAYWRIGHT_BROWSERS_PATH=/tmp/mujoco-r2-playwright python3 ../capture.py http://127.0.0.1:34599/ camera
 Chromium reached scene-ready and displayed the canvas
 [exit 0]
 
