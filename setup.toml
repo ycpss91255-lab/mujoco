@@ -51,6 +51,10 @@ shm_size = ""
 source = "${WS_PATH}"
 target = "/home/${USER_NAME}/work"
 
+[[volumes]]
+source = "${WS_PATH}/ros/log"
+target = "/home/${USER_NAME}/.ros/log"
+
 [logging]
 driver = "json-file"
 max_size = "10m"

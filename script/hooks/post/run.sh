@@ -1,30 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-target=devel
-detach=0
-while (( $# )); do
-  case "$1" in
-    -t|--target) target="$2"; shift 2 ;;
-    --target=*) target="${1#*=}"; shift ;;
-    -d|--detach) detach=1; shift ;;
-    -C|--chdir|--gui|--lang) shift 2 ;;
-    -s|--setup|--gui=*|--no-x11-cookie|--build|--no-rm|--dry-run|-v|--verbose|-vv|--very-verbose)
-      shift ;;
-    *) break ;;
-  esac
-done
-[[ "$target" == stream && "$detach" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
-
-repo_root="${FILE_PATH:-$(pwd -P)}"
 script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=/dev/null
+source "$script_root/run_options.sh"
+run_options "$@"
+[[ "${target:-}" == stream && "${detach:-}" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
+repo_root="${FILE_PATH:-$(pwd -P)}"
 # shellcheck source=/dev/null
 source "$script_root/viewer_lifecycle.sh"
 # shellcheck source=/dev/null
 source "$script_root/host_yaml.sh"
 viewer_identity "$repo_root"
 # Populated by viewer_identity.
-: "${stream_name:?}" "${viewer_name:?}"
+: "${viewer_name:?}" "${project:?}"
+if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]]; then
+  stream_name="$project-stream-1"
+else
+  stream_name="$(docker ps --quiet --filter "label=com.docker.compose.project=$project" \
+    --filter label=com.docker.compose.service=stream --filter label=com.docker.compose.oneoff=False)"
+  if [[ -z "$stream_name" || "$stream_name" == *$'\n'* ]]; then
+    printf "[viewer] Expected one running stream service for project %s\n" "$project" >&2
+    exit 1
+  fi
+fi
 host_yaml="$repo_root/config/host.yaml"
 image="${MJ_VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0}"
 

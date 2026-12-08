@@ -1,0 +1,17 @@
+# Copy to setup.local.toml and run script/checkout_identity.sh isolate.
+# Local volume arrays replace the repository array. Keep the workspace and ROS log mounts.
+[environment]
+env_10 = "MODEL_PATH=/home/${USER_NAME}/models/sim_asset"
+
+[[volumes]]
+source = "${WS_PATH}"
+target = "/home/${USER_NAME}/work"
+
+[[volumes]]
+source = "${WS_PATH}/ros/log"
+target = "/home/${USER_NAME}/.ros/log"
+
+[[volumes]]
+source = "${WS_PATH}/sim_asset"
+target = "/home/${USER_NAME}/models/sim_asset"
+mode = "ro"

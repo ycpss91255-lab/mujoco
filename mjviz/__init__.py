@@ -51,7 +51,9 @@ class Config:
 
         entry = Path(env.get("MJ_MODEL", "/opt/mujoco/example/models/pendulum/pendulum.xml"))
         if not entry.is_absolute() and not entry.is_file():
-            entry = Path("models") / entry
+            roots = [Path(root) for root in env.get("MODEL_PATH", "").split(os.pathsep) if root]
+            candidates = [Path("models") / entry, *(root / entry for root in roots)]
+            entry = next((candidate for candidate in candidates if candidate.is_file()), entry)
         if entry.suffix.lower() != ".xml" or not entry.is_file():
             raise ValueError("MJ_MODEL must name an existing MJCF .xml file")
         key = env.get("MJ_WS_AUTH_KEY", "")

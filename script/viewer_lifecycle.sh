@@ -2,7 +2,7 @@
 
 viewer_identity() {
   # Read generated values as data. Base supplies the same values to the hooks.
-  local repo_root="$1" default_project project suffix=""
+  local repo_root="$1" default_project suffix=""
   local key value
   if [[ -f "$repo_root/.env.generated" ]]; then
     while IFS='=' read -r key value; do
@@ -13,13 +13,12 @@ viewer_identity() {
     done < "$repo_root/.env.generated"
   fi
   default_project="${DOCKER_HUB_USER:-local}-${IMAGE_NAME:-mujoco}"
+  # shellcheck disable=SC2034 # Also read by the post-run hook.
   project="${PROJECT_NAME:-$default_project}"
   if [[ "$project" != "$default_project" ]]; then
     suffix="-${project#"$default_project"-}"
   fi
   viewer_name="${USER_NAME:-$(id -un)}-${IMAGE_NAME:-mujoco}-mjv$suffix"
-  # shellcheck disable=SC2034 # Used by the post-run hook.
-  stream_name="${USER_NAME:-$(id -un)}-${IMAGE_NAME:-mujoco}-stream"
 }
 
 viewer_docker() {
