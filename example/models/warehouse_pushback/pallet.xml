@@ -1,0 +1,10 @@
+<mujoco model="Blue pallet">
+  <worldbody>
+    <body name="pallet">
+      <geom type="box" pos="0 0 .024" size=".19 .084 .012" mass=".6" rgba=".15 .42 .83 1"/>
+      <geom type="box" pos="-.14 0 -.004" size=".035 .084 .016" mass=".2" rgba=".14 .34 .64 1"/>
+      <geom type="box" pos=".14 0 -.004" size=".035 .084 .016" mass=".2" rgba=".14 .34 .64 1"/>
+      <geom type="box" pos="0 0 -.004" size=".025 .084 .016" mass=".15" rgba=".14 .34 .64 1"/>
+    </body>
+  </worldbody>
+</mujoco>

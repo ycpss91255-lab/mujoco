@@ -11,7 +11,7 @@ def test_readme_heading_parity():
          ["run", "scenes-and-drivers", "python-output", "stream-configuration",
           "container-permissions", "smoke-tests", "testing-toolkit", "pr-checklist"]),
         ([ROOT / "example/README.md", *sorted((ROOT / "example").glob("README.*.md"))],
-         ["camera-bot", "pendulum"]),
+         ["camera-bot", "pendulum", "warehouse-pushback"]),
         ([ROOT / "example/ros2/README.md", *sorted((ROOT / "example/ros2").glob("README.*.md"))],
          ["topics", "prerequisites", "build", "lint-and-test", "run-with-mujoco",
           "make-it-yours", "license", "translations"]),

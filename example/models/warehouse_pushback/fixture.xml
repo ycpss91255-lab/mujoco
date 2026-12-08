@@ -1,0 +1,12 @@
+<mujoco model="Push-back fixture">
+  <worldbody>
+    <body name="rack">
+      <geom type="box" pos="-.31 .29 .53" size=".035 .035 .53" rgba=".81 .32 .12 1"/>
+      <geom type="box" pos=".31 .29 .53" size=".035 .035 .53" rgba=".81 .32 .12 1"/>
+      <geom type="box" pos="-.31 1.11 .53" size=".035 .035 .53" rgba=".81 .32 .12 1"/>
+      <geom type="box" pos=".31 1.11 .53" size=".035 .035 .53" rgba=".81 .32 .12 1"/>
+      <geom type="box" pos="0 .7 .715" size=".29 .43 .025" rgba=".32 .37 .42 1"/>
+      <geom type="box" pos=".25 .7 .82" size=".025 .43 .08" rgba=".81 .32 .12 1"/>
+    </body>
+  </worldbody>
+</mujoco>
