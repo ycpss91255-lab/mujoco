@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import ExitStack
+from dataclasses import replace
 
 
 class MjDriver:
@@ -74,16 +75,19 @@ class MjDriver:
 
         resolve_output_mode()
         env = dict(os.environ)
+        chassis = None
         if self.MODEL is not None:
             entry = Path(self.MODEL)
             if entry.suffix.lower() in {".yaml", ".yml"}:
-                from .scene import build_mjcf, load_scene
+                from .scene import build_mjcf, load_scene, scene_chassis
 
                 stage = cleanup.enter_context(TemporaryDirectory(prefix="mj-scene-"))
                 roots = [*env.get("MODEL_PATH", "").split(os.pathsep), entry.resolve().parent]
-                entry = build_mjcf(load_scene(entry), stage, roots)
+                scene = load_scene(entry)
+                entry = build_mjcf(scene, stage, roots)
+                chassis = scene_chassis(scene)
             env["MJ_MODEL"] = str(entry)
-        self.sim = Simulation(Config.from_env(env))
+        self.sim = Simulation(replace(Config.from_env(env), chassis=chassis))
         self.output = setup_output(model=self.sim.model, data=self.sim.data)
         self.sim.output = self.output
         cleanup.callback(self.output.close)
