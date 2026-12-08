@@ -1,0 +1,7 @@
+codec_name=h264
+width=960
+height=540
+r_frame_rate=120/1
+avg_frame_rate=50000000/416651
+duration=4.999812
+nb_read_frames=600
