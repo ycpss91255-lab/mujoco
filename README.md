@@ -23,7 +23,7 @@ just docker run -t stream -d
 just docker exec -t stream mj-up stream
 ```
 
-The stream image records the full Git commit SHA in the OCI label `org.opencontainers.image.revision` and the environment variable `MUJOCO_REVISION`. When building with `docker build --target stream` directly, pass `--build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)"`. The build fails if the revision is missing or malformed.
+The stream image records the full Git commit SHA in the OCI label `org.opencontainers.image.revision` and the environment variable `MUJOCO_REVISION`. When building with `docker build --target stream` directly, pass `--build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)"`. The build fails if the revision is missing or malformed. The label and environment variable record the commit at `HEAD` and do not reflect uncommitted changes.
 
 | Stage | Workload |
 | --- | --- |

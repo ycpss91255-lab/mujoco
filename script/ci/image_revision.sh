@@ -11,8 +11,8 @@ assert_revision() {
 }
 status=0
 assert_revision org.opencontainers.image.revision "$(docker image inspect --format '{{with index .Config.Labels "org.opencontainers.image.revision"}}{{.}}{{end}}' "$1")" || status=1
-assert_revision MUJOCO_REVISION "$(docker run --rm --label owner=mujoco-76 --entrypoint printenv "$1" MUJOCO_REVISION)" || status=1
-if output="$(docker build --label owner=mujoco-76 --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream . 2>&1)"; then
+assert_revision MUJOCO_REVISION "$(docker run --rm --label owner=mujoco-codex --entrypoint printenv "$1" MUJOCO_REVISION)" || status=1
+if output="$(docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream . 2>&1)"; then
   printf 'stream build unexpectedly succeeded without MUJOCO_REVISION\n' >&2
   exit 1
 fi
