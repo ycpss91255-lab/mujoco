@@ -75,6 +75,9 @@ if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]] || ! docker image inspect "$image" >/dev/n
     status=$?
     printf '[viewer] Could not pull %s (pinned image: %s). Set MJ_VIEWER_IMAGE to an available MuJoCo viewer image.\n' \
       "$image" "$pinned_image" >&2
+    if ! viewer_docker stop "$stream_name" >/dev/null; then
+      printf '[viewer] Could not stop the stream service for project %s. Run just docker stop.\n' "$project" >&2
+    fi
     exit "$status"
   }
 fi

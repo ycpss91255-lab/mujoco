@@ -72,7 +72,7 @@ YAML
   [[ "$output" == *'docker run --rm -d --name demo-mujoco-mjv-side'* ]]
 }
 
-@test "viewer pull failure names the pinned image and override" {
+@test "viewer pull failure stops only the stream and names the image and override" {
   unset POST_RUN_DRYRUN MJ_VIEWER_IMAGE
   export PATH="$BATS_TEST_TMPDIR:$PATH"
   cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
@@ -82,6 +82,7 @@ case "$1" in
   cp) exit 0 ;;
   exec|image) exit 1 ;;
   pull) echo 'stub: registry unavailable' >&2; exit 42 ;;
+  stop) [[ "$#" == 2 && "$2" == compose-stream-id ]] || exit 99; echo 'stopped compose-stream-id' >&2 ;;
   *) echo "unexpected Docker command: $*" >&2; exit 99 ;;
 esac
 STUB
@@ -92,6 +93,7 @@ STUB
   [[ "$output" == *'stub: registry unavailable'* ]]
   [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1'* ]]
   [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
+  [[ "$output" == *'stopped compose-stream-id'* ]]
   [[ "$output" != *'unexpected Docker command'* ]]
 
   run env MJ_VIEWER_IMAGE=mujoco-viewer:test bash "$REPO/script/hooks/post/run.sh" -t stream -d
@@ -99,5 +101,6 @@ STUB
   [[ "$output" == *'mujoco-viewer:test'* ]]
   [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1'* ]]
   [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
+  [[ "$output" == *'stopped compose-stream-id'* ]]
   [[ "$output" != *'unexpected Docker command'* ]]
 }
