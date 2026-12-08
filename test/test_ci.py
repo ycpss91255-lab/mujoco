@@ -201,3 +201,27 @@ def test_visual_job_uses_ubuntu_supported_by_playwright():
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
     visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
     assert "runs-on: ubuntu-24.04" in visual
+
+
+def test_scene_stage_and_deprecated_alias(tmp_path):
+    import shutil
+
+    script = tmp_path / "script"
+    script.mkdir()
+    launcher = shutil.copy(ROOT / "script/run_scene.sh", script)
+    stub = script / "exec.sh"
+    stub.write_text('#!/bin/bash\nprintf "%s\\n" "$@"\n')
+    stub.chmod(0o755)
+    for overrides, stage, warning in [
+        ({}, "headless", False),
+        ({"MJ_SCENE_TARGET": "stream"}, "stream", True),
+        ({"MJ_SCENE_STAGE": "stream"}, "stream", False),
+        ({"MJ_SCENE_STAGE": "headless", "MJ_SCENE_TARGET": "stream"}, "headless", True),
+    ]:
+        result = subprocess.run([launcher, "scene with spaces.xml", "--driver", "driver.py"],
+                                env={"PATH": os.environ["PATH"], **overrides},
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True)
+        assert result.stdout.splitlines() == [
+            "-T", "-t", stage, "mj-up", "scene", "scene with spaces.xml", "--driver", "driver.py",
+        ]
+        assert ("MJ_SCENE_TARGET is deprecated; use MJ_SCENE_STAGE" in result.stderr) == warning
