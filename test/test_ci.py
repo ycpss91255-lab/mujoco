@@ -152,3 +152,25 @@ def test_unit_rejects_collection_below_baseline(tmp_path):
                             capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 1
     assert "below baseline" in result.stderr
+
+
+def test_recorder_can_capture_an_already_running_viewer(tmp_path):
+    import shutil
+
+    scripts = tmp_path / "script/ci"
+    scripts.mkdir(parents=True)
+    for name in ("record_demo.sh", "record_viewer.sh"):
+        shutil.copy(ROOT / "script/ci" / name, scripts)
+    browser = tmp_path / "browser"
+    browser.write_text('#!/bin/bash\nprintf "%s" "$2" > viewer-url\ntouch "$3/demo.webm"\n')
+    browser.chmod(0o755)
+    ffmpeg = tmp_path / "ffmpeg"
+    ffmpeg.write_text('#!/bin/bash\nprintf video > "${@: -1}"\n')
+    ffmpeg.chmod(0o755)
+    url = "http://127.0.0.1:15174/"
+    environment = os.environ | {
+        "RUNNING_VIEWER_URL": url, "MJ_PYTHON": str(browser), "FFMPEG": str(ffmpeg),
+    }
+    subprocess.run(["bash", scripts / "record_demo.sh"], env=environment, check=True)
+    assert (tmp_path / "viewer-url").read_text() == url
+    assert (tmp_path / ".demo-artifacts/mode").read_text() == "browser\n"

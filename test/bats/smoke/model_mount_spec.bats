@@ -8,6 +8,7 @@ setup() {
   printf 'WS_PATH=%s\nIMAGE_NAME=mujoco-test\nPROJECT_NAME=mujoco-test\n' "$FILE_PATH" > "$FILE_PATH/.env.generated"
   cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
 #!/usr/bin/env bash
+[[ " $* " == *" --profile * "* ]] || exit 21
 cat "$COMPOSE_FIXTURE"
 STUB
   chmod +x "$BATS_TEST_TMPDIR/docker"
