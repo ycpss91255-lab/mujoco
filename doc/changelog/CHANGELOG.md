@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Breaking change for ROS users. The `devel`, `gui`, `headless`, and `stream` stages now use `ubuntu:24.04` without ROS. Use `stream-ros-legacy` for `MJ_ROS=1` or `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
+
 - Document host tool dependencies and hardware-accelerated WebGL for the 60 fps browser target.
 
 - Accept `--target=stream` in the run wrapper and include the pinned viewer image in pull failures.

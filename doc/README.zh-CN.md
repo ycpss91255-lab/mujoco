@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-此开发容器使用 ROS 2 Jazzy 和 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
+此开发容器使用 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
 
 <a id="prerequisites"></a>
 ## 前置条件
@@ -44,7 +44,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 输出
 
-`MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。附带的 `mjviz.ros:setup_ros` 发布时钟与关节状态，并支持 [Jazzy 相机机器人](../example/ros2/README.zh-CN.md)。`MJ_ROS=1` 是已弃用的别名。
+`MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。附带的 `mjviz.ros:setup_ros` 发布时钟与关节状态，并支持 [Jazzy 相机机器人](../example/ros2/README.zh-CN.md)。`MJ_ROS=1` 是已弃用的别名。在 [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) 将 ROS I/O 移出模拟器之前，这两种设置都需要构建并运行 `stream-ros-legacy`。
 
 <a id="stream-configuration"></a>
 ## 流配置
@@ -60,15 +60,15 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_WS_PORT` | `9010` | HTTP 和 WebSocket 端口 |
 | `MJ_WS_RATE_HZ` | `60` | 每个客户端的最高帧率（1–1000 的整数） |
 | `MJ_WS_AUTH_KEY` | 空 | 可选的 WebSocket 首条消息认证密钥 |
-| `MJ_IO_PLUGIN` | 空 | 可选的 Python IO 插件 |
-| `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 |
+| `MJ_IO_PLUGIN` | 空 | 可选的 Python IO 插件。`mjviz.ros:setup_ros` 需要 `stream-ros-legacy`。 |
+| `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 (`stream-ros-legacy`) |
 | `MJ_WS_HOST` | `127.0.0.1` | 未设置 `network.public_ip` 时供浏览器连接的模拟器主机 |
 | `SERVE_PORT` | `5174` | 查看器的 HTTP 端口 |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 覆盖运行钩子使用的查看器镜像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 设为 `1` 可跳过后台流启动后的钩子 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 设为 `1` 可关闭工作副本的标识检查 |
 
-`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
+在 `stream-ros-legacy` 中，`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
 
 参阅[协议](PROTOCOL.md)、[测试](test/TEST.md)、[更新日志](changelog/CHANGELOG.md)和[组织设置](ORG_SETUP.md)。
 
@@ -90,7 +90,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒烟测试
 
-串流测试检查 WebSocket 状态、模型资产、认证和 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
+串流测试检查 WebSocket 状态、模型资产和认证。`script/ci/ros_example.sh` 使用 `stream-ros-legacy` 检查 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
 
 ```bash
 bash script/ci/stream_smoke.sh

@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](doc/README.zh-TW.md) · [简体中文](doc/README.zh-CN.md) · [日本語](doc/README.ja.md)
 
-MuJoCo 3.12.0 development container on ROS 2 Jazzy. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
+MuJoCo 3.12.0 development container. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
 
 <a id="prerequisites"></a>
 ## Prerequisites
@@ -94,8 +94,8 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
-| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin |
-| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin |
+| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin. `mjviz.ros:setup_ros` requires `stream-ros-legacy`. |
+| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin, available in `stream-ros-legacy` |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | Viewer image override for the run hook |
@@ -130,9 +130,10 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## Smoke tests
 
-Run the stream smoke test for WebSocket motion, model assets, authentication,
-and ROS topics. The headless smoke test checks that simulation time advances
-and Ctrl-C stops the workload.
+The stream smoke test checks WebSocket motion, model assets, and authentication.
+`script/ci/ros_example.sh` checks ROS topics using `stream-ros-legacy`. The
+headless smoke test checks that simulation time advances and Ctrl-C stops the
+workload.
 
 ```bash
 bash script/ci/stream_smoke.sh

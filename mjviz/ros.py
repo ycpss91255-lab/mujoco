@@ -20,7 +20,13 @@ def joint_state(model, data, *, efforts=False):
 
 class RosPublisher:
     def __init__(self):
-        import rclpy
+        try:
+            import rclpy
+        except ImportError as exc:
+            raise ImportError(
+                "The bundled MuJoCo ROS I/O plugin needs rclpy. "
+                "Build and run the stream-ros-legacy stage until #43 moves ROS I/O out of the simulator."
+            ) from exc
         from rosgraph_msgs.msg import Clock
         from sensor_msgs.msg import JointState
 
