@@ -84,25 +84,33 @@ esac
 
 
 @pytest.mark.parametrize(
-    ("display", "glx", "frames", "frozen", "status", "diagnostic"),
+    ("display", "glx", "frames", "decimated", "interval", "frozen", "status", "diagnostic"),
     [
-        (None, "enabled", 60, False, 1, "unable to open display"),
-        (":wrong", "enabled", 60, False, 1, "unable to open display"),
-        (":test", "disabled", 60, False, 1, "does not advertise GLX"),
-        (":test", "no-context", 60, False, 1, "OpenGL version string"),
-        (":test", "enabled", 1, True, 1, "Distinct source SHA-256 hashes: 1"),
-        (":test", "enabled", 2, False, 1, "Distinct source SHA-256 hashes: 2"),
-        (":test", "enabled", 60, False, 0, "Distinct source SHA-256 hashes: 60"),
+        (None, "enabled", 60, 60, 20000, False, 1, "unable to open display"),
+        (":wrong", "enabled", 60, 60, 20000, False, 1, "unable to open display"),
+        (":test", "disabled", 60, 60, 20000, False, 1, "does not advertise GLX"),
+        (":test", "no-context", 60, 60, 20000, False, 1, "OpenGL version string"),
+        (":test", "enabled", 1, 1, 20000, True, 1, "Distinct source SHA-256 hashes: 1"),
+        (":test", "enabled", 2, 2, 20000, False, 1, "Distinct source SHA-256 hashes: 2"),
+        (":test", "enabled", 60, 60, 25000, False, 1, "Source sampling below 45 fps"),
+        (":test", "enabled", 30, 30, 20000, False, 1, "Distinct source frames below 10 fps"),
+        (":test", "enabled", 60, 30, 20000, False, 1, "Decimated source frames below 10 fps"),
+        (":test", "enabled", 60, 60, 20000, False, 0, "Distinct source SHA-256 hashes: 60"),
     ],
-    ids=["unset-display", "wrong-display", "no-glx", "no-context", "frozen", "one-redraw", "moving"],
+    ids=["unset-display", "wrong-display", "no-glx", "no-context", "frozen", "one-redraw",
+         "slow-sampling", "slow-motion", "slow-decimated-motion", "moving"],
 )
-def test_probe_requires_display_gl_and_motion(commands, monkeypatch, display, glx, frames, frozen, status, diagnostic):
+def test_probe_requires_display_gl_and_motion(
+    commands, monkeypatch, display, glx, frames, decimated, interval, frozen, status, diagnostic,
+):
     if display is None:
         monkeypatch.delenv("DISPLAY", raising=False)
     else:
         monkeypatch.setenv("DISPLAY", display)
     monkeypatch.setenv("GLX", glx)
     monkeypatch.setenv("FRAMES", str(frames))
+    monkeypatch.setenv("DECIMATED", str(decimated))
+    monkeypatch.setenv("INTERVAL", str(interval))
     monkeypatch.setenv("FROZEN", str(int(frozen)))
     stub(commands, "xdpyinfo", """
 if [[ "${DISPLAY:-}" != :test ]]; then
@@ -125,10 +133,10 @@ exec /bin/sleep 3600
     stub(commands, "ffmpeg", """
 if [[ "$FROZEN" == 1 ]]; then kill -STOP "$(cat "$STATE/viewer")"; fi
 for ((i = 0; i < 180; i++)); do
-  timestamp=$((i * 25000))
-  printf '0, %d, %d, 25000, 4, %064x\\n' "$timestamp" "$timestamp" "$((i % FRAMES))"
+  timestamp=$((i * INTERVAL))
+  printf '0, %d, %d, 0, 4, %064x\\n' "$timestamp" "$timestamp" "$((i % FRAMES))"
 done > source.sha256
-head -n "$FRAMES" source.sha256 > decimated.sha256
+head -n "$DECIMATED" source.sha256 > decimated.sha256
 """)
     stub(commands, "ffprobe", """
 printf '%s\\n' r_frame_rate=60/1 avg_frame_rate=60/1 nb_read_frames=180
@@ -148,8 +156,9 @@ printf '%s\\n' r_frame_rate=60/1 avg_frame_rate=60/1 nb_read_frames=180
     assert process.returncode == status, output
     assert diagnostic in output
     if status == 0:
-        assert "Measured source sampling: 40.00 fps" in output
-        assert "Measured distinct source frames: 13.33 fps" in output
+        assert "Measured source sampling: 50.00 fps" in output
+        assert "Measured distinct source frames: 16.67 fps" in output
+        assert "Measured decimated source frames: 16.67 fps" in output
     viewer = commands / "viewer"
     if viewer.exists():
         assert not Path(f"/proc/{viewer.read_text().strip()}").exists()
