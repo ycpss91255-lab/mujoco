@@ -15,6 +15,7 @@ MuJoCo 端的橋接 wiring；你的應用邏輯寫在這邊的標準 ROS 2 套�
 兩種範本都「精簡但真實」：可被 colcon 建置、`ament_lint` 乾淨。複製一份、
 改名、把節點內容換成你自己的邏輯即可。
 
+<a id="topics"></a>
 ## Topic
 
 下表列出節點的預設值。若場景使用其他相機命名空間，請將 `camera_topic` 設為對應的影像 topic，例如 Jetbot 整合測試場景的 `/jetbot/camera/color/image_raw`。
@@ -24,11 +25,13 @@ MuJoCo 端的橋接 wiring；你的應用邏輯寫在這邊的標準 ROS 2 套�
 | MuJoCo -> 應用（inbound） | `/camera_bot/camera/color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
 | 應用 -> MuJoCo（outbound） | `/cmd_vel` | `geometry_msgs/Twist` | `cmd_vel_topic` |
 
+<a id="prerequisites"></a>
 ## 前置需求
 
 - Docker（範例都在官方 `ros:jazzy` image 內執行，host 不需要裝
   ROS 2）。
 
+<a id="build"></a>
 ## 建置
 
 在本目錄（`example/ros2/`）執行：
@@ -41,6 +44,7 @@ docker run --rm -v "$PWD":/ws -w /ws ros:jazzy \
 `colcon` 會在 `src/` 下找到兩個套件並建置。產物落在 `build/`、`install/`、
 `log/`（皆已 gitignore）。
 
+<a id="lint-and-test"></a>
 ## Lint 與測試
 
 `ament_lint` 透過 `colcon test` 執行（標準 ROS 2 流程）：
@@ -56,12 +60,25 @@ docker run --rm -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 乾淨的執行會回報 `0 errors, 0 failures`（C++ 的 `cppcheck` linter 會被
 skip，因為 base image 沒有那個選用工具 -- 那是 skip，不是 failure）。
 
+<a id="run-with-mujoco"></a>
 ## 連接 MuJoCo 場景
+
+```bash
+# .env.local for the MuJoCo container
+MJ_IO_PLUGIN=mjviz.ros:setup_ros
+ROS_DOMAIN_ID=37
+```
+
+```bash
+# From the MuJoCo repository root, after building the stream stage
+just docker run -t stream -d
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+```
 
 在與節點相同的 DDS domain 啟動會發布相機影像並訂閱速度指令的場景。若使用預設 topic，請執行：
 
 ```bash
-docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
@@ -71,7 +88,7 @@ docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 運動指令：
 
 ```bash
-docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'
@@ -83,6 +100,7 @@ docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 
 CI 在 hosted ROS 容器內以 `colcon build` 與 `ament_lint` 驗證這些範本。
 
+<a id="make-it-yours"></a>
 ## 改成你自己的
 
 1. 把 `src/example_app_py` 或 `src/example_app_cpp` 複製成你自己的名字。
@@ -92,13 +110,12 @@ CI 在 hosted ROS 容器內以 `colcon build` 與 `ament_lint` 驗證這些範�
 3. 將 `camera_topic` 和 `cmd_vel_topic` 設為場景使用的 topic。
 4. 把節點內容換成你的應用邏輯。
 
+<a id="license"></a>
 ## 授權
 
 Apache-2.0。見 [LICENSE](../../LICENSE)。
 
+<a id="translations"></a>
 ## 翻譯
 
-- [English](README.md)
-- [繁體中文](README.zh-TW.md)
-- [简体中文](README.zh-CN.md)
-- [日本語](README.ja.md)
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)

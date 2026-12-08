@@ -17,6 +17,7 @@
 です。1 つコピーして名前を変え、ノードの中身を自分のロジックに置き換えて
 ください。
 
+<a id="topics"></a>
 ## トピック
 
 次の表はノードのデフォルト値です。シーンのカメラが別の名前空間を使う場合は、`camera_topic` にその画像トピックを指定してください。例えば Jetbot の統合テスト用シーンでは `/jetbot/camera/color/image_raw` を使います。
@@ -26,11 +27,13 @@
 | MuJoCo -> アプリ（inbound） | `/camera_bot/camera/color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
 | アプリ -> MuJoCo（outbound） | `/cmd_vel` | `geometry_msgs/Twist` | `cmd_vel_topic` |
 
+<a id="prerequisites"></a>
 ## 前提条件
 
 - Docker（サンプルは公式 `ros:jazzy` イメージ内で実行するので、ホストに
   ROS 2 をインストールする必要はありません）。
 
+<a id="build"></a>
 ## ビルド
 
 このディレクトリ（`example/ros2/`）で実行します。
@@ -43,6 +46,7 @@ docker run --rm -v "$PWD":/ws -w /ws ros:jazzy \
 `colcon` は `src/` 配下の 2 パッケージを検出してビルドします。成果物は
 `build/`、`install/`、`log/`（いずれも gitignore 済み）に出力されます。
 
+<a id="lint-and-test"></a>
 ## Lint とテスト
 
 `ament_lint` は `colcon test`（標準 ROS 2 の流れ）で実行します。
@@ -59,12 +63,25 @@ docker run --rm -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 linter は base イメージにオプションツールが無いため skip されます -- これは
 skip であり failure ではありません）。
 
+<a id="run-with-mujoco"></a>
 ## MuJoCo シーンに接続する
+
+```bash
+# .env.local for the MuJoCo container
+MJ_IO_PLUGIN=mjviz.ros:setup_ros
+ROS_DOMAIN_ID=37
+```
+
+```bash
+# From the MuJoCo repository root, after building the stream stage
+just docker run -t stream -d
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+```
 
 ノードと同じ DDS ドメインで、カメラ画像を配信して速度指令を購読するシーンを起動します。デフォルトのトピックを使う場合は次を実行します。
 
 ```bash
-docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
@@ -74,7 +91,7 @@ docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 コンテナで動作指令を配信します。
 
 ```bash
-docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'
@@ -86,6 +103,7 @@ docker run --rm --net=host -v "$PWD":/ws -w /ws ros:jazzy bash -c '
 
 CI はホスト上の ROS コンテナで `colcon build` と `ament_lint` を実行してテンプレートを検証します。
 
+<a id="make-it-yours"></a>
 ## 自分用にする
 
 1. `src/example_app_py` または `src/example_app_cpp` を自分の名前にコピー
@@ -96,13 +114,12 @@ CI はホスト上の ROS コンテナで `colcon build` と `ament_lint` を実
 3. `camera_topic` と `cmd_vel_topic` にシーンで使うトピックを指定します。
 4. ノードの中身を自分のアプリロジックに置き換えます。
 
+<a id="license"></a>
 ## ライセンス
 
 Apache-2.0。[LICENSE](../../LICENSE) を参照してください。
 
+<a id="translations"></a>
 ## 翻訳
 
-- [English](README.md)
-- [繁體中文](README.zh-TW.md)
-- [简体中文](README.zh-CN.md)
-- [日本語](README.ja.md)
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)

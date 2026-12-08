@@ -1,9 +1,10 @@
 # MuJoCo
 
-[繁體中文](doc/README.zh-TW.md) · [简体中文](doc/README.zh-CN.md) · [日本語](doc/README.ja.md)
+[English](README.md) · [繁體中文](doc/README.zh-TW.md) · [简体中文](doc/README.zh-CN.md) · [日本語](doc/README.ja.md)
 
 MuJoCo 3.12.0 development container on ROS 2 Jazzy. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
 
+<a id="run"></a>
 ## Run
 
 Use the repository's base wrappers to configure, build, and start a stage.
@@ -45,6 +46,26 @@ before isolating the checkout, or merge its settings into your existing
 file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
 `ros/log/` as the host user and reports missing bind sources.
 
+<a id="scenes-and-drivers"></a>
+## Scenes and drivers
+
+```bash
+just docker run -t headless -d
+just run scene example/models/pendulum/pendulum.xml
+# With a detached stream container:
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+```
+
+Build the matching stage before running these commands. A custom driver supplied with `--driver path.py` defines one `MjDriver` subclass. Its `MODEL` overrides the command-line path. Implement `setup(model, data)`, `main()` and `shutdown()` as needed. A custom streaming loop must yield to the event loop. SIGINT and SIGTERM set `_should_quit`.
+
+Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside the YAML, and `package://pkg/path.xml` under those roots. Poses use meters and roll/pitch/yaw degrees. Objects support `count`, `spacing` and `mobility: static|dynamic`. A `variant` selects a sibling `model.<variant>.xml`. Author sensors in MJCF. The runner puts the assembled MJCF and dependencies in a temporary directory for the lifetime of the workload.
+
+<a id="python-output"></a>
+## Python output
+
+`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias.
+
+<a id="stream-configuration"></a>
 ## Stream configuration
 
 | Variable | Default | Meaning |
@@ -53,7 +74,8 @@ file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
-| `MJ_ROS` | `0` | Set to `1` for ROS `/clock` and `/joint_states` |
+| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin |
+| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | Viewer image override for the run hook |
@@ -70,8 +92,22 @@ starting `mj-up stream`. MuJoCo uses the solver and integrator configured
 in MJCF. The browser viewer owns its UI.
 
 See the [protocol](doc/PROTOCOL.md), [test guide](doc/test/TEST.md),
-[changelog](doc/changelog/CHANGELOG.md), and [organization setup](doc/ORG_SETUP.md).
+[changelog](doc/changelog/CHANGELOG.md), and [organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
 
+<a id="container-permissions"></a>
+## Container permissions
+
+The container runs as a non-root user with the host UID. Privileged mode is disabled by default. Add only the device mappings and capabilities your workload requires in `setup.local.toml`. If the workload explicitly requires privileged mode, the setting is `privileged = true` under `[security]`.
+
+```toml
+[[devices.bindings]]
+path = "/dev/video0:/dev/video0"
+
+[[security.cap_add]]
+cap = "NET_ADMIN"
+```
+
+<a id="pr-checklist"></a>
 ## PR checklist
 
 Record the result locally with `bash script/ci/record_demo.sh`. Attach the MP4 to the pull request with `gh pr create --attach .demo-artifacts/demo.mp4` when opening it or `gh pr edit --attach .demo-artifacts/demo.mp4` when updating it. Include `./demo.mp4` in the PR body. See the [recording instructions](doc/test/TEST.md).

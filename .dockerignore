@@ -23,3 +23,7 @@ log/
 .demo-artifacts/
 
 /config/host.yaml
+
+/example/ros2/build/
+/example/ros2/install/
+/example/ros2/log/
