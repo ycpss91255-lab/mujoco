@@ -8,7 +8,7 @@ LANGUAGES = ("English", "繁體中文", "简体中文", "日本語")
 def test_readme_heading_parity():
     groups = [
         ([ROOT / "README.md", *sorted((ROOT / "doc").glob("README.*.md"))],
-         ["run", "scenes-and-drivers", "python-output", "stream-configuration",
+         ["prerequisites", "run", "scenes-and-drivers", "python-output", "stream-configuration",
           "container-permissions", "smoke-tests", "testing-toolkit", "pr-checklist"]),
         ([ROOT / "example/README.md", *sorted((ROOT / "example").glob("README.*.md"))],
          ["camera-bot", "pendulum", "warehouse-pushback"]),

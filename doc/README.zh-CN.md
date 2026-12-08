@@ -4,6 +4,13 @@
 
 此开发容器使用 ROS 2 Jazzy 和 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
 
+<a id="prerequisites"></a>
+## 前置条件
+
+请在主机安装 Git、Bash、Python 3、`just`、带 Compose 插件的 Docker Engine，以及 `curl`。流传输和检出冒烟测试、浏览器视觉测试及查看器录制均使用主机上的 `curl`。
+
+若要达到 60 fps，请使用启用硬件加速 WebGL 的浏览器。软件 WebGL 的画面刷新率可能较低。
+
 <a id="run"></a>
 ## 运行
 
