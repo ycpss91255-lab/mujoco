@@ -113,6 +113,32 @@ in MJCF. The browser viewer owns its UI.
 See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
 [organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
 
+<a id="upstream-distribution"></a>
+## Differences from the official MuJoCo distribution
+
+The official MuJoCo 3.12.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a ROS 2 Jazzy container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage launches upstream `simulate`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+<a id="stopping-a-workload"></a>
+## Stopping a workload
+
+Press Ctrl-C in the interactive terminal that started `just run scene`. The terminal supervisor forwards SIGTERM to the driver. The default loop exits and runs cleanup, leaving the detached container available for another scene. Custom loops must check `_should_quit` and return. If a workload was started without an interactive terminal or you need to stop the entire checkout, run `just docker stop` from that checkout. It removes the checkout's containers, including its viewer.
+
+<a id="caches"></a>
+## Caches
+
+| Cache | Location | How to clear |
+| --- | --- | --- |
+| Docker build layers | Docker builder storage on the host | Prune the cache of a dedicated builder when it is idle. This affects all builds using that builder. |
+| Python bytecode | `__pycache__/` next to imported modules, including modules in bind mounts | Remove generated `__pycache__/` directories in the checkout after stopping the workload. |
+| pytest state | `.pytest_cache/` at the pytest root, typically the checkout | Run pytest with `--cache-clear` or remove that directory. |
+
+The image builds install Python packages with `--no-cache-dir`. Scene YAML staging uses an `mj-scene-*` temporary directory that is removed during normal driver shutdown.
+
+<a id="physics"></a>
+## Physics
+
+See the [physics context](doc/CONTEXT.md) for terminology and decisions on model options and runtime timing.
+
 <a id="container-permissions"></a>
 ## Container permissions
 

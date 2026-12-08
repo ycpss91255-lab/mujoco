@@ -74,6 +74,32 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `config/host.yaml.example` を `config/host.yaml` にコピーし、ブラウザ接続先、ポート、更新頻度、認証キーを設定します。`.env.local` でシミュレーションの設定を上書きできます。`MJ_VIEWER_IMAGE` でローカルのビューアイメージを指定し、`MJ_SKIP_STREAM_POST_RUN=1` でビューアの起動を省略できます。
 
+<a id="upstream-distribution"></a>
+## MuJoCo 公式配布版との違い
+
+MuJoCo 3.12.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを ROS 2 Jazzy コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは上流の `simulate` を起動します。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+<a id="stopping-a-workload"></a>
+## ワークロードの停止
+
+`just run scene` を起動した対話端末で Ctrl-C を押します。端末の監視プロセスがドライバーに SIGTERM を転送します。標準ループは終了してリソースを解放し、バックグラウンドのコンテナは次のシーンに使えます。カスタムループは `_should_quit` を確認して戻る必要があります。非対話端末からワークロードを起動した場合やチェックアウト全体を停止する場合は、そのチェックアウトで `just docker stop` を実行します。ビューアーを含むコンテナが削除されます。
+
+<a id="caches"></a>
+## キャッシュ
+
+| キャッシュ | 保存先 | 消去方法 |
+| --- | --- | --- |
+| Docker ビルドレイヤー | ホスト上の Docker builder のストレージ | 専用 builder がアイドルのときにキャッシュを削除します。その builder の全ビルドに影響します。 |
+| Python バイトコード | インポートしたモジュールと同じ場所の `__pycache__/`。バインドマウント内のモジュールも含みます。 | ワークロードを停止してから、チェックアウト内に生成された `__pycache__/` ディレクトリを削除します。 |
+| pytest の状態 | pytest のルートにある `.pytest_cache/`。通常はチェックアウト内です。 | pytest に `--cache-clear` を指定するか、このディレクトリを削除します。 |
+
+イメージのビルド時、Python パッケージは `--no-cache-dir` でインストールされます。シーン YAML の組み立てに使う一時ディレクトリ `mj-scene-*` はドライバーの正常終了時に削除されます。
+
+<a id="physics"></a>
+## 物理シミュレーション
+
+[物理シミュレーションの背景](CONTEXT.ja.md)に用語とモデル設定、実行タイミングに関する決定をまとめています。
+
 <a id="container-permissions"></a>
 ## コンテナの権限
 

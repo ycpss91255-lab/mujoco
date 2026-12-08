@@ -74,6 +74,32 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 复制 `config/host.yaml.example` 到 `config/host.yaml` 可配置浏览器连接主机、端口、更新速率和认证密钥。可在 `.env.local` 覆盖仿真参数。用 `MJ_VIEWER_IMAGE` 指定本地查看器镜像，或用 `MJ_SKIP_STREAM_POST_RUN=1` 跳过查看器启动。
 
+<a id="upstream-distribution"></a>
+## 与 MuJoCo 官方发行版的差异
+
+MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 ROS 2 Jazzy 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动上游的 `simulate`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+<a id="stopping-a-workload"></a>
+## 停止工作负载
+
+在启动 `just run scene` 的交互式终端按 Ctrl-C。终端监督进程会把 SIGTERM 传给驱动程序，默认循环会退出并清理资源，后台容器可继续运行其他场景。自定义循环必须检查 `_should_quit` 并返回。如果工作负载在非交互式终端启动，或需要停止整个 checkout，请在该 checkout 执行 `just docker stop`，以移除其容器和查看器。
+
+<a id="caches"></a>
+## 缓存
+
+| 缓存 | 位置 | 清除方式 |
+| --- | --- | --- |
+| Docker 构建层 | 主机上的 Docker builder 存储空间 | 在专用 builder 空闲时清除其缓存。这会影响该 builder 的所有构建。 |
+| Python 字节码 | 导入模块旁的 `__pycache__/`，包括绑定挂载中的模块 | 停止工作负载后，删除 checkout 中生成的 `__pycache__/` 目录。 |
+| pytest 状态 | pytest 根目录的 `.pytest_cache/`，通常位于 checkout | 运行 pytest 时加上 `--cache-clear`，或删除该目录。 |
+
+构建镜像时，Python 软件包以 `--no-cache-dir` 安装。场景 YAML 组装使用 `mj-scene-*` 临时目录，驱动程序正常关闭时会移除。
+
+<a id="physics"></a>
+## 物理仿真
+
+[物理仿真背景](CONTEXT.zh-CN.md)说明术语，以及模型选项和运行时序的决策。
+
 <a id="container-permissions"></a>
 ## 容器权限
 

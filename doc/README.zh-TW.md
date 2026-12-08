@@ -74,6 +74,32 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 複製 `config/host.yaml.example` 至 `config/host.yaml` 以設定瀏覽器連線主機、連接埠、更新速率及驗證金鑰。可在 `.env.local` 覆寫模擬參數。用 `MJ_VIEWER_IMAGE` 指定本機檢視器映像，或用 `MJ_SKIP_STREAM_POST_RUN=1` 跳過檢視器啟動。
 
+<a id="upstream-distribution"></a>
+## 與 MuJoCo 官方發行版的差異
+
+MuJoCo 3.12.0 官方發行版提供物理引擎與原生工具，上游也發布 Python 繫結。此儲存庫在 ROS 2 Jazzy 容器中安裝固定版本的上游 Python 套件，並提供 `mj-up` 啟動器、場景組裝與驅動程式生命週期，以及透過 HTTP/WebSocket 傳送狀態的串流與獨立的瀏覽器檢視器。GUI 階段啟動上游的 `simulate`。[官方發行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+<a id="stopping-a-workload"></a>
+## 停止工作負載
+
+在啟動 `just run scene` 的互動式終端機按 Ctrl-C。終端監督程序會將 SIGTERM 傳給驅動程式，預設迴圈會退出並清理資源，背景容器可繼續執行其他場景。自訂迴圈必須檢查 `_should_quit` 並返回。如果工作負載在非互動式終端機啟動，或需要停止整個 checkout，請在該 checkout 執行 `just docker stop`，以移除其容器及檢視器。
+
+<a id="caches"></a>
+## 快取
+
+| 快取 | 位置 | 清除方式 |
+| --- | --- | --- |
+| Docker 建置層 | 主機上的 Docker builder 儲存空間 | 在專用 builder 閒置時清除其快取。這會影響該 builder 的所有建置。 |
+| Python 位元組碼 | 匯入模組旁的 `__pycache__/`，也包含綁定掛載中的模組 | 停止工作負載後，刪除 checkout 中產生的 `__pycache__/` 目錄。 |
+| pytest 狀態 | pytest 根目錄的 `.pytest_cache/`，通常位於 checkout | 執行 pytest 時加上 `--cache-clear`，或刪除該目錄。 |
+
+建置映像時，Python 套件以 `--no-cache-dir` 安裝。場景 YAML 組裝使用 `mj-scene-*` 暫存目錄，驅動程式正常關閉時會移除。
+
+<a id="physics"></a>
+## 物理模擬
+
+[物理模擬背景](CONTEXT.zh-TW.md)說明術語，以及模型選項和執行時序的決策。
+
 <a id="container-permissions"></a>
 ## 容器權限
 
