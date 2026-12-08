@@ -20,13 +20,13 @@ just docker build -t test
 just docker run -t test -- bash script/ci/unit.sh
 ```
 
-Run the stream, headless, browser visual, or ROS checks from the test guide when changing those paths. For lab runs, report the NUC used as `core.cyc-nuc-00X` with the actual host digit. Use a dedicated checkout and label every test container with `owner=<task-id>`. Leave other containers alone and clean up your own. Use external lab models from `~/isaac_test_models` and keep them out of Git. File vendored base fixes in the base repository and bring them in through a subtree update.
+Run the stream, headless, browser visual, or ROS checks from the test guide when changing those paths. For lab runs, report the NUC used as `core.cyc-nuc-00X` with the actual host digit. Use a dedicated checkout and label every test container with `owner=<task-id>`. Leave other containers alone and clean up your own. Keep external lab models out of Git. File vendored base fixes in the base repository and bring them in through a subtree update.
 
 Before pushing, review the diff against `origin/main` for private absolute paths, real names, personal email addresses, and hostnames outside the lab NUC naming scheme.
 
 ## Verify on-screen changes
 
-Manually verify native viewer and browser stream changes. Capture a 60 fps recording that shows the viewer running the affected scene and exercising the changed behavior. Include screenshots or charts when they help show the result. Record the scene, launch and recording commands, host, GPU model, and driver version. Use the [viewer recording instructions](doc/test/TEST.md#measure-browser-frame-and-stream-rates) for the browser workflow.
+Manually verify native viewer and browser stream changes. Capture a 60 fps recording that shows the viewer running the affected scene and exercising the changed behavior. Include screenshots or charts when they help show the result. Record the scene, launch and recording commands, host, GPU model, and driver version. Follow the [PR video checklist](doc/test/TEST.md#pr-video-checklist) to record the demo and use the [browser frame and stream rate instructions](doc/test/TEST.md#measure-browser-frame-and-stream-rates) for browser measurements.
 
 Run the following checks on the actual video attached to the pull request.
 

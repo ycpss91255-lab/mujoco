@@ -1,9 +1,15 @@
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = ("English", "繁體中文", "简体中文", "日本語")
+
+
+def heading_ids(text):
+    return re.findall(r'^<a id="([^"]+)"></a>\s*\n## ', text, re.M)
 
 
 def test_readme_heading_parity():
@@ -21,7 +27,7 @@ def test_readme_heading_parity():
         assert len(files) == 4
         for file in files:
             text = file.read_text()
-            assert re.findall(r'^<a id="([^"]+)"></a>\s*\n## ', text, re.M) == expected, file
+            assert heading_ids(text) == expected, file
             assert len(re.findall(r"^## ", text, re.M)) == len(expected), file
             for language in LANGUAGES:
                 link = re.search(rf"\[{language}\]\(([^)]+)\)", text)
@@ -31,3 +37,35 @@ def test_readme_heading_parity():
 @pytest.mark.parametrize("path", ("CONTRIBUTING.md", ".github/pull_request_template.md"))
 def test_contribution_file_exists(path):
     assert (ROOT / path).is_file(), path
+
+
+def test_contributing_links():
+    guide = ROOT / "CONTRIBUTING.md"
+    links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", guide.read_text())
+    for link in links:
+        url = urlsplit(link)
+        if url.scheme or url.netloc or url.path.startswith("/"):
+            continue
+        target = guide.parent / unquote(url.path) if url.path else guide
+        assert target.exists(), link
+        if url.fragment:
+            text = target.read_text()
+            anchors = set(heading_ids(text))
+            anchors.update(
+                re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+                for heading in re.findall(r"^#{1,6} (.+)$", text, re.M)
+            )
+            assert unquote(url.fragment) in anchors, link
+
+    assert {
+        "doc/test/TEST.md",
+        "doc/test/TEST.md#measure-browser-frame-and-stream-rates",
+        ".github/workflows/base-version-monitor.yaml",
+    } <= set(links)
+
+
+@pytest.mark.parametrize("script", ("script/checkout_identity.sh", "script/ci/unit.sh"))
+def test_contributing_command_scripts(script):
+    guide = (ROOT / "CONTRIBUTING.md").read_text()
+    assert re.search(rf"(?:^|\s)(?:\./)?{re.escape(script)}(?:\s|$)", guide), script
+    assert (ROOT / script).is_file(), script
