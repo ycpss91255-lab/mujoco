@@ -1,6 +1,7 @@
 <mujoco model="Free pendulum">
   <compiler meshdir="meshes"/>
   <option timestep="0.002"/>
+  <statistic center="0 0 1.35" extent="2.15"/>
   <visual><global offwidth="640" offheight="480"/></visual>
   <asset>
     <mesh name="bob" file="bob.obj" scale=".17 .17 .17"/>
@@ -10,7 +11,7 @@
   </asset>
   <worldbody>
     <light pos="0 -3 5" dir="0 .5 -1"/>
-    <camera name="demo" pos="0 -4.3 1.6" xyaxes="1 0 0 0 0 1" fovy="43"/>
+    <camera name="demo" pos="0 -2.85 1.62" xyaxes="1 0 0 0 0 1" fovy="40"/>
     <geom type="plane" size="4 4 .1" material="floor"/>
     <geom type="capsule" fromto="0 .22 .05 0 .22 2.1" size=".045" rgba=".37 .5 .6 1"/>
     <geom type="capsule" fromto="0 .22 2.1 0 0 2.1" size=".045" rgba=".37 .5 .6 1"/>
