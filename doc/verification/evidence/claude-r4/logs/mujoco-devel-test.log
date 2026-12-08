@@ -42,7 +42,7 @@
 #12 [devel  3/15] RUN python3 -m venv --system-site-packages /opt/mujoco-venv     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
 #12 CACHED
 
-#13 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#13 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "user" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "user";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "user" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "user";     fi &&     echo "user ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 #13 CACHED
 
 #14 [devel  2/15] COPY requirements.txt /opt/mujoco/requirements.txt
@@ -80,18 +80,18 @@
 #23 [devel 11/15] COPY --chmod=0755 .base/dist/script/docker/runtime/ /usr/local/lib/base/
 #23 DONE 0.0s
 
-#24 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#24 [devel 12/15] COPY --chown=user:user --chmod=0755 .base/dist/config [local path not retained]
 #24 DONE 0.1s
 
-#25 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#25 [devel 13/15] COPY --chown=user:user --chmod=0755 config [local path not retained]
 #25 DONE 0.1s
 
-#26 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#26 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "user":"user" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "user":"user" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
 #26 0.335 + cat [local path not retained]
-#26 0.340 + chown cyc:cyc [local path not retained]
+#26 0.340 + chown user:user [local path not retained]
 #26 0.341 + mkdir -p [local path not retained]
 #26 0.344 + cp -n [local path not retained] [local path not retained] [local path not retained]
-#26 0.348 + chown -R cyc:cyc [local path not retained]
+#26 0.348 + chown -R user:user [local path not retained]
 #26 0.349 + [local path not retained]
 #26 0.360 + [local path not retained]
 #26 0.376 Cloning into '[local path not retained]'...
