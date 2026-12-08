@@ -22,11 +22,13 @@ fi
 docker run -d --init --name "$container" --label owner=mujoco-codex --network host \
   -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY -e MJ_ROS=1 \
   -e "ROS_DOMAIN_ID=$domain" -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST "$image"
-docker top "$container" -eo args | awk 'NR > 1 && /sleep infinity$/ { found = 1 } END { exit !found }'
+docker top "$container" -eo pid,args | awk 'NR > 1 && /sleep infinity$/ { found = 1 } END { exit !found }'
 [[ "$(docker exec "$container" pgrep -c -f mjviz || [[ "$?" == 1 ]])" == 0 ]]
-docker exec -d "$container" /usr/local/lib/base/entrypoint.sh mj-up stream
+docker exec "$container" mj-up stream &
+workload=$!
 base="http://127.0.0.1:$port"
 for ((attempt=0; attempt<60; attempt++)); do
+  if ! kill -0 "$workload" 2>/dev/null; then wait "$workload"; exit 1; fi
   if curl -fsS "$base/healthz" >/dev/null 2>&1; then break; fi
   sleep .5
 done
