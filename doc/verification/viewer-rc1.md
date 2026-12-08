@@ -148,7 +148,7 @@ error: recipe `build` failed on line 84 with exit code 1
 ```text
 $ env BUILDX_CONFIG=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/repo/../buildx just docker build -t stream
 ./script/build.sh "$@"
- Image cyc/mujoco-repo-b1be9b8e92df:stream Building 
+ Image cyc/mujoco-repo-b1be9b8e92df:stream Building
 
 
 
@@ -179,7 +179,7 @@ $ env BUILDX_CONFIG=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/
 #27 naming to docker.io/cyc/mujoco-repo-b1be9b8e92df:stream
 #27 naming to docker.io/cyc/mujoco-repo-b1be9b8e92df:stream done
 
- Image cyc/mujoco-repo-b1be9b8e92df:stream Built 
+ Image cyc/mujoco-repo-b1be9b8e92df:stream Built
 [exit 0]
 ```
 
@@ -191,10 +191,10 @@ $ env BUILDX_CONFIG=/tmp/claude-1000/s/679669791909/scratchpad/codex/rc1-mujoco/
 ```text
 $ just docker run -t stream -d
 ./script/run.sh "$@"
- Container mujoco-repo-b1be9b8e92df-stream-1 Creating 
- Container mujoco-repo-b1be9b8e92df-stream-1 Created 
- Container mujoco-repo-b1be9b8e92df-stream-1 Starting 
- Container mujoco-repo-b1be9b8e92df-stream-1 Started 
+ Container mujoco-repo-b1be9b8e92df-stream-1 Creating
+ Container mujoco-repo-b1be9b8e92df-stream-1 Created
+ Container mujoco-repo-b1be9b8e92df-stream-1 Starting
+ Container mujoco-repo-b1be9b8e92df-stream-1 Started
 0.1.0-rc1: Pulling from ycpss91255-lab/mujoco_web_viewer
 dc8718f417b5: Pulling fs layer
 6cf912a7a325: Pulling fs layer
@@ -348,7 +348,7 @@ Output #0, null, to 'pipe:':
       encoder         : Lavc63.1.102 wrapped_avframe
       handler_name    : VideoHandler
 [out#0/null @ 0x62e7e034e1c0] video:104KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
-frame=  250 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 197x elapsed=0:00:00.05    
+frame=  250 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 197x elapsed=0:00:00.05
 [exit 0]
 
 $ wc -c ../demo.mp4 doc/verification/evidence/rc1/pendulum-1.png doc/verification/evidence/rc1/pendulum-2.png
@@ -370,10 +370,10 @@ $ docker exec mujoco-repo-b1be9b8e92df-stream-1 kill -TERM 41
 
 $ just docker stop
 ./script/stop.sh "$@"
- Container mujoco-repo-b1be9b8e92df-stream-1 Stopping 
- Container mujoco-repo-b1be9b8e92df-stream-1 Stopped 
- Container mujoco-repo-b1be9b8e92df-stream-1 Removing 
- Container mujoco-repo-b1be9b8e92df-stream-1 Removed 
+ Container mujoco-repo-b1be9b8e92df-stream-1 Stopping
+ Container mujoco-repo-b1be9b8e92df-stream-1 Stopped
+ Container mujoco-repo-b1be9b8e92df-stream-1 Removing
+ Container mujoco-repo-b1be9b8e92df-stream-1 Removed
 [reclaim] scoped reclaim: 17 labelled network(s); keeping 15 whose checkout still exists, 0 with a container attached, 0 inside the 6h grace window; left alone 0 that record no readable checkout path and 0 whose age could not be read.
 [reclaim] scoped reclaim: 0 labelled build image(s); keeping 0 whose checkout still exists and 0 inside the grace window; left alone 0 that record no readable checkout path.
 [reclaim] removing 2 orphaned network(s) whose checkout no longer exists.
@@ -384,10 +384,10 @@ $ docker ps -a --filter label=com.docker.compose.project=mujoco-repo-b1be9b8e92d
 
 $ env MJ_VIEWER_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1 just docker run -t stream -d
 ./script/run.sh "$@"
- Container mujoco-repo-b1be9b8e92df-stream-1 Creating 
- Container mujoco-repo-b1be9b8e92df-stream-1 Created 
- Container mujoco-repo-b1be9b8e92df-stream-1 Starting 
- Container mujoco-repo-b1be9b8e92df-stream-1 Started 
+ Container mujoco-repo-b1be9b8e92df-stream-1 Creating
+ Container mujoco-repo-b1be9b8e92df-stream-1 Created
+ Container mujoco-repo-b1be9b8e92df-stream-1 Starting
+ Container mujoco-repo-b1be9b8e92df-stream-1 Started
 f2e5c1ccd80f4ce375430382025ecfd79f0cacdfc6363d4de52be28741bb5b8c
 [exit 0]
 
@@ -461,10 +461,10 @@ $ docker exec mujoco-repo-b1be9b8e92df-stream-1 kill -TERM 41
 
 $ just docker stop
 ./script/stop.sh "$@"
- Container mujoco-repo-b1be9b8e92df-stream-1 Stopping 
- Container mujoco-repo-b1be9b8e92df-stream-1 Stopped 
- Container mujoco-repo-b1be9b8e92df-stream-1 Removing 
- Container mujoco-repo-b1be9b8e92df-stream-1 Removed 
+ Container mujoco-repo-b1be9b8e92df-stream-1 Stopping
+ Container mujoco-repo-b1be9b8e92df-stream-1 Stopped
+ Container mujoco-repo-b1be9b8e92df-stream-1 Removing
+ Container mujoco-repo-b1be9b8e92df-stream-1 Removed
 [reclaim] scoped reclaim: 15 labelled network(s); keeping 15 whose checkout still exists, 0 with a container attached, 0 inside the 6h grace window; left alone 0 that record no readable checkout path and 0 whose age could not be read.
 [reclaim] scoped reclaim: 0 labelled build image(s); keeping 0 whose checkout still exists and 0 inside the grace window; left alone 0 that record no readable checkout path.
 [exit 0]
