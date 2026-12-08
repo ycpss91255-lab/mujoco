@@ -118,6 +118,7 @@ class Simulation:
             "files": sorted(assets), "model_sha256": digest.hexdigest(),
         }
         self.ready = False
+        self.physics_step = 0
         self.generation += 1
         for peer in self.peers:
             peer.offer((self.generation, None))
@@ -148,6 +149,7 @@ class Simulation:
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
                 mujoco.mj_step(self.model, self.data)
+                self.physics_step += 1
                 self.ready = True
                 if report_progress and self.data.time >= marker:
                     print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
@@ -156,7 +158,7 @@ class Simulation:
             if now >= frame_at:
                 frame_at = now + period
                 if self.output:
-                    self.output.step(self.data.time)
+                    self.output.step(self.data.time, physics_step=self.physics_step, synchronized=True)
                 if self.publisher:
                     self.publisher.publish(self.model, self.data)
                 if self.peers:

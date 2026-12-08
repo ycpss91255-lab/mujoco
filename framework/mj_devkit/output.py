@@ -8,11 +8,19 @@ from typing import NamedTuple
 KINDS = {"rgb", "depth", "joint_state", "imu", "lidar_2d", "lidar_3d"}
 
 
-class Frame(NamedTuple):
+class _FrameFields(NamedTuple):
     name: str
     kind: str
     stamp: float
     data: object
+
+
+class Frame(_FrameFields):
+    def __new__(cls, name, kind, stamp, data, *, physics_step=None, stamp_estimated=True):
+        frame = super().__new__(cls, name, kind, stamp, data)
+        frame.physics_step = physics_step
+        frame.stamp_estimated = stamp_estimated
+        return frame
 
 
 def resolve_output_mode(environ=None):
@@ -26,10 +34,12 @@ def resolve_output_mode(environ=None):
 class OutputHub:
     mode = "python"
 
-    def __init__(self, sources, close):
+    def __init__(self, sources, close, native_count=0, refresh=None):
         self.sources = sources
         self.close = close
         self.subscribers = []
+        self.native_count = native_count
+        self.refresh = refresh
 
     def register(self, callback, kinds=None):
         kinds = KINDS if kinds is None else frozenset(kinds)
@@ -40,12 +50,18 @@ class OutputHub:
     def unregister(self, callback):
         self.subscribers = [(cb, kinds) for cb, kinds in self.subscribers if cb != callback]
 
-    def step(self, stamp):
+    def step(self, stamp, *, physics_step=None, synchronized=False):
         subscribers = tuple(self.subscribers)
-        for name, kind, read in self.sources:
+        refreshed = False
+        for index, (name, kind, read) in enumerate(self.sources):
             callbacks = [cb for cb, kinds in subscribers if kind in kinds]
             if callbacks:
-                frame = Frame(name, kind, stamp, read())
+                exact = synchronized and index < self.native_count
+                if exact and not refreshed:
+                    self.refresh()
+                    refreshed = True
+                frame = Frame(name, kind, stamp, read(), physics_step=physics_step,
+                              stamp_estimated=not exact)
                 for callback in callbacks:
                     callback(frame)
 
@@ -56,6 +72,8 @@ def setup_output(environ=None, *, model=None, data=None, cameras=None, joint=Tru
     resolve_output_mode(environ)
     if model is None:
         return OutputHub(tuple(sources), lambda: None)
+    import mujoco
+
     readers = SensorReaders(model, data)
     names = range(model.ncam) if cameras is None else cameras
     discovered = []
@@ -66,7 +84,8 @@ def setup_output(environ=None, *, model=None, data=None, cameras=None, joint=Tru
     if joint:
         discovered.append(("joint_state", "joint_state", readers.joints))
     discovered.extend(readers.sensors(imu, lidars))
-    return OutputHub((*discovered, *sources), readers.close)
+    return OutputHub((*discovered, *sources), readers.close, len(discovered),
+                     partial(mujoco.mj_forward, model, data))
 
 
 class SensorReaders:

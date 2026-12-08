@@ -26,7 +26,7 @@ def test_output_mode_and_dispatch():
     output.register(frames.append, ("rgb",))
     output.step(2)
     assert reads == ["rgb"]
-    assert (frames[0].name, frames[0].kind, frames[0].stamp, frames[0].data) == ("camera", "rgb", 2, 7)
+    assert tuple(frames[0]) == ("camera", "rgb", 2, 7)
     assert frames[0].physics_step is None
     assert frames[0].stamp_estimated is True
     output.step(3, physics_step=20)
