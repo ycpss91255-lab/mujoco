@@ -43,6 +43,26 @@ bats test/bats/smoke/model_mount_spec.bats test/bats/smoke/post_run_hook_spec.ba
 The specs use a Docker stub to exercise operator volume warnings, missing
 bind-source errors, detached viewer selection, and viewer pull diagnostics.
 
+## Measure browser frame and stream rates
+
+Start the bundled pendulum with the [README stream flow](../../README.md#run)
+and set `MJ_VIEWER_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1` for
+the detached run. Use a dedicated 640×480 X11 display with Playwright Chromium
+and FFmpeg with the `x11grab` input device installed.
+
+```sh
+DISPLAY=:81 python3 script/ci/measure_viewer_fps.py \
+  http://127.0.0.1:5174/ .demo-artifacts/viewer.mp4
+ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate,nb_frames \
+  .demo-artifacts/viewer.mp4
+ffmpeg -i .demo-artifacts/viewer.mp4 -vf mpdecimate,showinfo -an -f null -
+```
+
+Start the measurement while the pendulum is swinging. The probe reports viewer
+animation callbacks and incoming WebSocket messages on the same ten-second
+browser clock. It writes the Chromium GPU report next to the clip. Use
+`--gpu` on a display with accelerated graphics.
+
 ## PR video checklist
 
 Build the viewer runtime from the viewer repository and tag it locally.
