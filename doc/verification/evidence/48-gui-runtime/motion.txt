@@ -1,3 +1,0 @@
-Source frames: 180
-Distinct source SHA-256 hashes: 61
-Source frames after mpdecimate hi=0:lo=0:frac=0: 61
