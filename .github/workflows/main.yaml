@@ -72,7 +72,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: bash script/ci/headless_smoke.sh
+      - run: bash .base/script/ci/install-just.sh "$(.base/dist/script/base/just-version.sh)"
+      - run: bash script/ci/headless_smoke.sh --check-frozen
 
   stream-visual-e2e:
     runs-on: ubuntu-24.04
@@ -89,7 +90,7 @@ jobs:
           "$RUNNER_TEMP/viewer-python/bin/pip" install playwright==1.55.0 numpy pillow
           "$RUNNER_TEMP/viewer-python/bin/playwright" install --with-deps chromium
           echo "MJ_PYTHON=$RUNNER_TEMP/viewer-python/bin/python" >> "$GITHUB_ENV"
-      - run: bash script/ci/stream_visual_e2e.sh
+      - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
   ci-rollup:
