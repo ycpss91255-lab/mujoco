@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document host tool dependencies and hardware-accelerated WebGL for the 60 fps browser target.
+
 - Accept `--target=stream` in the run wrapper and include the pinned viewer image in pull failures.
 - Add the Apache-2.0 license and document all environment variables in the translated READMEs.
 - Report viewer pull failures with the image reference and `MJ_VIEWER_IMAGE` override.

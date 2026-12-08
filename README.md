@@ -4,6 +4,13 @@
 
 MuJoCo 3.12.0 development container on ROS 2 Jazzy. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
 
+<a id="prerequisites"></a>
+## Prerequisites
+
+Install Git, Bash, Python 3, `just`, Docker Engine with the Compose plugin, and `curl` on the host. The stream and checkout smoke tests, browser visual test, and viewer recorder use host `curl`.
+
+For a target of 60 fps, use a browser with hardware-accelerated WebGL. Software WebGL can render the scene at a lower frame rate.
+
 <a id="run"></a>
 ## Run
 

@@ -1,5 +1,8 @@
 # Tests
 
+Install `curl` on the host before running the stream and checkout smoke tests,
+the browser visual test, or the viewer recorder.
+
 ```bash
 ./script/checkout_identity.sh isolate
 just docker build -t test
