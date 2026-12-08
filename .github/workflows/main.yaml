@@ -84,6 +84,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Check pinned viewer image on GHCR
+        run: bash script/ci/stream_visual_e2e.sh --check-viewer-image
       - name: Install Chromium and image analysis dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/viewer-python"
