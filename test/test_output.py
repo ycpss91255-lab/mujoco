@@ -72,3 +72,39 @@ class Driver(MjDriver):
 sys.exit(Driver(sys.argv[1]).run())
 """, str(ROOT / "example/camera_bot.yaml")], env={**os.environ, "MUJOCO_GL": "egl",
                        "PYTHONPATH": str(ROOT / "framework") + os.pathsep + str(ROOT)}, check=True)
+
+
+def test_native_imu_frame():
+    import mujoco
+    import numpy as np
+
+    from mj_devkit.output import setup_output
+
+    model = mujoco.MjModel.from_xml_string("""
+    <mujoco>
+      <worldbody>
+        <body><freejoint/><geom size=".1"/>
+          <site name="imu" quat=".7071067812 0 0 .7071067812"/>
+        </body>
+      </worldbody>
+      <sensor>
+        <accelerometer site="imu"/>
+        <gyro site="imu"/>
+        <framequat objtype="site" objname="imu"/>
+      </sensor>
+    </mujoco>
+    """)
+    data = mujoco.MjData(model)
+    data.qvel[3:6] = [1, 0, 0]
+    mujoco.mj_forward(model, data)
+    frames = []
+    output = setup_output(model=model, data=data, joint=False)
+    output.register(frames.append)
+    output.step(.25)
+    assert len(frames) == 1
+    frame, = frames
+    assert frame[:3] == ("imu", "imu", .25)
+    assert frame.data.keys() == {"lin_acc", "ang_vel", "orientation"}
+    np.testing.assert_allclose(frame.data["lin_acc"], [0, 0, 0], atol=1e-7)
+    np.testing.assert_allclose(frame.data["ang_vel"], [0, -1, 0], atol=1e-7)
+    np.testing.assert_allclose(frame.data["orientation"], [2**-.5, 0, 0, 2**-.5])
