@@ -344,6 +344,7 @@ RUN python3 -m venv --system-site-packages /opt/mujoco-venv \
     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
 
 COPY mjviz /opt/mujoco/mjviz
+COPY framework /opt/mujoco/framework
 COPY example /opt/mujoco/example
 COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
@@ -564,6 +565,7 @@ HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 
 FROM devel AS stream
+ENV MJ_STREAM=1
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 

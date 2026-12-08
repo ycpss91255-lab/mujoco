@@ -126,12 +126,12 @@ class Simulation:
         return header + b"".join(array.astype("<f8", copy=False).tobytes()
                                  for array in (data.qpos, data.mocap_pos, data.mocap_quat))
 
-    async def run(self):
+    async def run(self, should_quit=lambda: False):
         loop = asyncio.get_running_loop()
         generation = self.generation
         step_at = frame_at = loop.time()
         period = 1 / self.config.rate
-        while True:
+        while not should_quit():
             now = loop.time()
             if generation != self.generation:
                 generation = self.generation
@@ -140,7 +140,9 @@ class Simulation:
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
                 mujoco.mj_step(self.model, self.data)
-                self.ready = True
+                if not self.ready:
+                    self.ready = True
+                    print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
                 step_at += self.model.opt.timestep
             if now >= frame_at:
                 frame_at = now + period
@@ -261,10 +263,11 @@ async def run_physics(app):
         await asyncio.gather(task, return_exceptions=True)
 
 
-def create_app(sim):
+def create_app(sim, *, run_simulation=True):
     app = web.Application(middlewares=[http_policy])
     app[SIMULATION] = sim
-    app.cleanup_ctx.append(run_physics)
+    if run_simulation:
+        app.cleanup_ctx.append(run_physics)
     app.router.add_get("/healthz", health)
     app.router.add_get("/model/manifest.json", manifest)
     app.router.add_get("/model/{path:.*}", asset)
