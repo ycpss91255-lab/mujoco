@@ -36,6 +36,21 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: bash .base/script/ci/check_commit_attribution.sh
 
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build and run the MuJoCo test image
+        run: |
+          ./script/checkout_identity.sh isolate
+          ./script/build.sh --no-prune -t test
+          ./script/run.sh -t test -- bash script/ci/unit.sh
+
   stream-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -45,18 +60,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Run protocol, launcher, and CI tests
-        run: |
-          python3 -m venv "$RUNNER_TEMP/mj-tests"
-          "$RUNNER_TEMP/mj-tests/bin/pip" install -r requirements.txt pytest
-          "$RUNNER_TEMP/mj-tests/bin/python" -m pytest -q test
       - name: Check MuJoCo WebSocket motion, assets, and ROS topics
         run: bash script/ci/stream_smoke.sh
 
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, stream-smoke]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -64,10 +74,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, and stream checks
+      - name: Require build, attribution, unit, and stream checks
         env:
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
+          UNIT: ${{ needs.unit.result }}
           STREAM: ${{ needs.stream-smoke.result }}
         run: bash script/ci/rollup.sh
 

@@ -139,7 +139,7 @@ def test_unit_job_uses_devel_test_and_runs_all_tests():
     assert "bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/" in docker
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
     unit = workflow.split("\n  unit:\n", 1)[1].split("\n  stream-smoke:\n", 1)[0]
-    assert "build.sh -t test" in unit
+    assert "build.sh --no-prune -t test" in unit
     assert "run.sh -t test --" in unit
     assert "script/ci/unit.sh" in unit
 
