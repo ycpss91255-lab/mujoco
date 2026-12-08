@@ -10,7 +10,20 @@ on:
   workflow_dispatch:
 
 jobs:
+  tag-format:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check release tag format
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: bash script/ci/check_release_tag.sh "$GITHUB_REF_NAME"
+
   call-docker-build:
+    needs: tag-format
     permissions:
       contents: read
     uses: ycpss91255-lab/base/.github/workflows/build-worker.yaml@v0.43.0-rc9
@@ -37,6 +50,7 @@ jobs:
         run: bash .base/script/ci/check_commit_attribution.sh
 
   unit:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -52,6 +66,7 @@ jobs:
           ./script/run.sh -t test -- bash script/ci/unit.sh
 
   stream-smoke:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -64,6 +79,7 @@ jobs:
         run: bash script/ci/stream_smoke.sh
 
   headless-smoke:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -76,6 +92,7 @@ jobs:
       - run: bash script/ci/headless_smoke.sh --check-frozen
 
   stream-visual-e2e:
+    needs: tag-format
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -98,7 +115,7 @@ jobs:
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
+    needs: [tag-format, commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -106,8 +123,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, and every test job
+      - name: Require tag format, build, attribution, and every test job
         env:
+          TAG_FORMAT: ${{ needs.tag-format.result }}
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
           UNIT: ${{ needs.unit.result }}

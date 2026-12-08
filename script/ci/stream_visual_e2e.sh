@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2}"
+source script/viewer_image.sh
+viewer_image="${VIEWER_IMAGE:-$pinned_image}"
 if [[ "${1:-}" == --check-viewer-image ]]; then
+  tag="${viewer_image##*/}"
+  if [[ "$viewer_image" == *@* || "$tag" != *:* ]] ||
+     ! bash script/ci/check_release_tag.sh "v${tag#*:}" 2>/dev/null; then
+    printf 'error: unsupported viewer image tag in %s: expected X.Y.Z or X.Y.Z-rcN\n' "$viewer_image" >&2
+    exit 2
+  fi
   docker manifest inspect "$viewer_image" >/dev/null || {
     status=$?
     printf 'Could not resolve viewer image %s on GHCR.\n' "$viewer_image" >&2
