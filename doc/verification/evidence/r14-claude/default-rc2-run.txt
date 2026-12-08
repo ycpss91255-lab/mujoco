@@ -1,0 +1,14 @@
+host: core.cyc-nuc-002, mujoco main 334778f, isolated checkout (project mujoco-mujoco-96c6d219a6fb)
+$ docker image inspect ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2   -> exit 1 (absent before run)
+$ env | grep VIEWER_IMAGE -> none; .env/.env.local/setup.local.toml contain no MJ_VIEWER_IMAGE
+$ env -u MJ_VIEWER_IMAGE -u GZ_VIEWER_IMAGE just docker build -t stream   -> rc=0 (layer cache)
+$ env -u MJ_VIEWER_IMAGE -u GZ_VIEWER_IMAGE just docker run -t stream -d  -> rc=0
+  ... Pull complete
+  Digest: sha256:46232ddd2914f98119831e0b2734b88be0c0b32990847cb70a216c4e07eb7f73
+  Status: Downloaded newer image for ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2
+containers (label com.docker.compose.project=mujoco-mujoco-96c6d219a6fb):
+  USER-mujoco-mujoco-96c6d219a6fb-mjv-...  ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2  Up  owner=mujoco-viewer (label hard-coded by post-run hook)
+  mujoco-mujoco-96c6d219a6fb-stream-1      <local>/mujoco-mujoco-96c6d219a6fb:stream           Up  owner=claude-r14-mujoco
+rc2 image: RepoDigest sha256:46232ddd...7eb7f73 (matches mujoco#33), org.opencontainers.image.revision=2d1aee5 (mujoco_web_viewer main), created 2026-12-08T14:57:10Z
+$ just docker exec -T -t stream mj-up stream   -> /healthz 200 ok; manifest pendulum.xml; viewer :5174 HTTP 200
+$ just docker stop -> rc=0; stream and viewer removed; no container with the project label left

@@ -1,0 +1,1 @@
+{"pub_start_s": 4.04, "pub_end_s": 12.5, "first_motion_s": 5.64, "last_motion_s": 11.14, "moving_frames_frac": 0.307, "robot_x0": 0.00106, "robot_x1": 2.84788, "robot_dx_m": 2.8468, "floor_pallet_x0": 1.45, "floor_pallet_x1": 3.42459, "floor_pallet_dx_m": 1.9746, "rack_pallet_y": [0.5, 0.5], "simt": [25.863999999996544, 43.85200000000763]}
