@@ -27,7 +27,8 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$sim_image" .
+  docker build --label owner=mujoco-76 --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
+    --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$sim_image" .
 fi
 read -r sim_port viewer_port < <(python3 - <<'PY'
 import socket

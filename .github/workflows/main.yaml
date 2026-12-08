@@ -17,6 +17,7 @@ jobs:
     with:
       image_name: mujoco
       extra_stages: gui,headless,stream
+      build_args: MUJOCO_REVISION=${{ github.sha }}
       merge_group_same_repo: 'true'
 
   commit-attribution:

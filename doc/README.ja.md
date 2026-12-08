@@ -21,6 +21,8 @@ just docker run -t stream -d
 just docker exec -t stream mj-up stream
 ```
 
+ストリームイメージは完全な Git コミット SHA を OCI ラベル `org.opencontainers.image.revision` と環境変数 `MUJOCO_REVISION` に記録します。`docker build --target stream` を直接使う場合は、`--build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)"` を渡してください。SHA が未指定または無効な形式の場合、ビルドは失敗します。
+
 `devel` は開発用シェル、`gui` は X11 経由の MuJoCo simulate、`headless` は画面表示なしの物理演算、`stream` はアセットと状態の配信を提供します。
 
 `gui`、`headless`、`stream` のコンテナは起動後に待機します。上の exec コマンドでシミュレーションを開始し、`http://127.0.0.1:5174/` を開きます。`just docker stop` でコンテナとビューアを削除します。
