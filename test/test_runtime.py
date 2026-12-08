@@ -80,3 +80,18 @@ def test_ros_probe_accepts_jazzy_init_returning_none(monkeypatch):
     monkeypatch.setitem(sys.modules, "sensor_msgs.msg", SimpleNamespace(JointState=object))
     runpy.run_path(str(ROOT / "script/ci/ros_probe.py"))
     assert events == ["destroy", "shutdown"]
+
+
+def test_launcher_prints_stream_config_and_environment_overrides(tmp_path):
+    stream_env = tmp_path / "stream.env"
+    stream_env.write_text("MJ_WS_PORT=19010\nMJ_WS_RATE_HZ=45\nMJ_WS_AUTH_KEY=test-secret\n")
+    environment = os.environ | {
+        "MJ_PYTHON": sys.executable, "MJ_STREAM_ENV_FILE": str(stream_env),
+        "MJ_WS_PORT": "19011",
+    }
+    result = subprocess.run([ROOT / "script/mj-up", "--print-config"], env=environment,
+                            capture_output=True, text=True, check=True)
+    assert "MJ_WS_PORT=19011" in result.stdout
+    assert "MJ_WS_RATE_HZ=45" in result.stdout
+    assert "MJ_WS_AUTH_KEY=set" in result.stdout
+    assert "test-secret" not in result.stdout
