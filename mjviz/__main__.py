@@ -4,9 +4,7 @@ import logging
 import os
 import signal
 import time
-from contextlib import ExitStack
 
-from mj_devkit.io import attach_io
 from mj_devkit.output import resolve_output_mode
 
 import mujoco
@@ -38,14 +36,13 @@ def main():
             os.execlp("simulate", "simulate", str(config.entry))
         sim = Simulation(config)
         if args.mode == "headless":
-            with ExitStack() as cleanup:
-                attach_io(sim, cleanup.callback)
+            with sim.open_io():
                 deadline = time.monotonic()
                 steps = 0
                 while args.steps is None or steps < args.steps:
                     sim.advance()
-                    sim.publish_io()
                     steps += 1
+                    sim.publish_io(physics_step=steps)
                     deadline = max(deadline + sim.model.opt.timestep, time.monotonic())
                     time.sleep(max(0, deadline - time.monotonic()))
             return
@@ -57,16 +54,11 @@ def main():
     async def setup(app):
         loop = asyncio.get_running_loop()
 
-        with ExitStack() as cleanup:
-            attach_io(sim, cleanup.callback)
+        with sim.open_io():
 
             def reload_model():
                 try:
                     sim.reload()
-                    cleanup.close()
-                    with ExitStack() as reloaded:
-                        attach_io(sim, reloaded.callback)
-                        cleanup.enter_context(reloaded.pop_all())
                 except Exception:
                     logging.exception("MJCF reload failed")
 

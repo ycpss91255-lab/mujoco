@@ -1,7 +1,6 @@
 """Resolve the optional simulation IO plugin."""
 
 import importlib
-import inspect
 import math
 import os
 import re
@@ -103,30 +102,17 @@ def attach_io(sim, cleanup):
     hook = load_io_plugin(sim.config.ros)
     if hook is None:
         return
-    if sim.output is None:
-        from .output import setup_output
-
-        sim.output = setup_output(model=sim.model, data=sim.data)
-        cleanup(sim.output.close)
-        cleanup(setattr, sim, "output", None)
-
-    args = (sim.model, sim.data, sim.config)
-    kwargs = {"output_hub": sim.output}
-    try:
-        signature = inspect.signature(hook)
-    except (TypeError, ValueError):
-        signature = None
-    if signature is not None:
-        try:
-            signature.bind(*args, **kwargs)
-        except TypeError:
-            signature.bind(*args)
-            kwargs = {}
-    plugin = hook(*args, **kwargs)
-    close = getattr(plugin, "close", None)
-    if close is not None:
+    publisher = hook(sim.model, sim.data, sim.config)
+    close = getattr(publisher, "close", None)
+    if callable(close):
         cleanup(close)
-    sim.publisher = plugin
+    register_output = getattr(publisher, "register_output", None)
+    output = getattr(sim, "output", None)
+    if output is not None and callable(register_output):
+        register_output(output)
+    sim.publisher = publisher
     cleanup(setattr, sim, "publisher", None)
-    sim.apply_io_commands = _command_step(sim.model, sim.data, sim.config.chassis, plugin)
+    sim.apply_io_commands = _command_step(
+        sim.model, sim.data, getattr(sim.config, "chassis", None), publisher
+    )
     cleanup(setattr, sim, "apply_io_commands", None)

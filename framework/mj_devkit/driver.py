@@ -70,8 +70,7 @@ class MjDriver:
     def _prepare(self, cleanup):
         from mjviz import Config, Simulation
 
-        from .io import attach_io
-        from .output import resolve_output_mode, setup_output
+        from .output import resolve_output_mode
 
         resolve_output_mode()
         env = dict(os.environ)
@@ -88,7 +87,8 @@ class MjDriver:
                 chassis = scene_chassis(scene)
             env["MJ_MODEL"] = str(entry)
         self.sim = Simulation(replace(Config.from_env(env), chassis=chassis))
-        self.output = setup_output(model=self.sim.model, data=self.sim.data)
-        self.sim.output = self.output
-        cleanup.callback(self.output.close)
-        attach_io(self.sim, cleanup.callback)
+        cleanup.enter_context(self.sim.open_io())
+
+    @property
+    def output(self):
+        return self.sim.output
