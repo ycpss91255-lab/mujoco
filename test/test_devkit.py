@@ -49,3 +49,22 @@ def test_setup_error_and_signals(capsys):
     assert driver.closed
     assert signal.getsignal(signal.SIGINT) == previous
     assert "Traceback" in capsys.readouterr().err
+
+
+def test_driver_rejects_frozen_timestep():
+    result = subprocess.run(
+        [sys.executable, "-c", """
+import sys
+from mj_devkit import MjDriver
+
+class Frozen(MjDriver):
+    def setup(self, model, data):
+        model.opt.timestep = 0
+
+sys.exit(Frozen(sys.argv[1]).run())
+""", str(ROOT / "example/models/pendulum/pendulum.xml")],
+        cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "framework")},
+        capture_output=True, text=True, timeout=4,
+    )
+    assert result.returncode == 1
+    assert "positive timestep" in result.stderr
