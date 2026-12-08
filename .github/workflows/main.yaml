@@ -95,10 +95,25 @@ jobs:
       - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
+  no-ros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check streaming and Python output with ROS imports blocked
+        run: |
+          ./script/checkout_identity.sh isolate
+          ./script/build.sh --no-prune -t test
+          ./script/run.sh -t test -- /opt/mujoco-venv/bin/python -m pytest -q test/integration/no_ros
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, no-ros]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,6 +129,7 @@ jobs:
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
+          NO_ROS: ${{ needs.no-ros.result }}
         run: bash script/ci/rollup.sh
 
   call-release:
