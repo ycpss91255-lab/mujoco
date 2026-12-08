@@ -39,7 +39,8 @@ setup() {
 printf '%s ' "$@" >> "$DOCKER_LOG"
 printf '\n' >> "$DOCKER_LOG"
 case "$1 $2" in
-  "exec demo-mujoco-stream") test "${*:3}" = "printenv MJ_WS_PORT" && echo "$MJ_WS_PORT" ;;
+  "ps --quiet") echo compose-stream-id ;;
+  "exec compose-stream-id") test "${*:3}" = "printenv MJ_WS_PORT" && echo "$MJ_WS_PORT" ;;
   "image inspect") exit 1 ;;
   cp*) [[ "$3" != */stream.env ]] || cp "$2" "$STREAM_ENV" ;;
 esac
@@ -59,7 +60,7 @@ YAML
   [ "$status" -eq 0 ]
   grep -Fx 'MJ_WS_PORT=19010' "$STREAM_ENV"
   grep -Fx 'MJ_WS_RATE_HZ=42' "$STREAM_ENV"
-  grep -F "cp $FILE_PATH/config/host.yaml demo-mujoco-stream:/etc/host.yaml" "$DOCKER_LOG"
+  grep -F "cp $FILE_PATH/config/host.yaml compose-stream-id:/etc/host.yaml" "$DOCKER_LOG"
   grep -F "$FILE_PATH/config/host.yaml:/etc/host.yaml:ro" "$DOCKER_LOG"
   grep -F 'MJ_WS_HOST=demo.example.org -e MJ_WS_PORT=19011 -e SERVE_PORT=15174 -e MJ_WS_AUTH_KEY=demo-key mujoco-viewer:test' "$DOCKER_LOG"
 }

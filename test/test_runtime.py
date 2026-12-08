@@ -95,3 +95,16 @@ def test_launcher_prints_stream_config_and_environment_overrides(tmp_path):
     assert "MJ_WS_RATE_HZ=45" in result.stdout
     assert "MJ_WS_AUTH_KEY=set" in result.stdout
     assert "test-secret" not in result.stdout
+
+
+def test_launcher_loads_relative_mjcf_from_model_path(tmp_path):
+    import shutil
+
+    assets = tmp_path / "sim_asset"
+    shutil.copytree(PENDULUM.parent, assets / "parity-example")
+    environment = os.environ | {
+        "MJ_PYTHON": sys.executable, "MJ_MODEL": "parity-example/pendulum.xml",
+        "MODEL_PATH": f"{tmp_path / 'missing'}:{assets}",
+    }
+    subprocess.run([ROOT / "script/mj-up", "headless", "--steps", "1"], check=True,
+                   env=environment, cwd=tmp_path)
