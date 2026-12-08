@@ -31,6 +31,18 @@ publishes velocity for two seconds and checks base displacement and
 a 640×480 image. The README test checks the heading anchors and language
 links across the root and both example README sets.
 
+## Run-hook smoke tests
+
+The test image build runs the wrapper hook specs. With Bats and Python 3.11+
+installed on the host, you can also run the relevant specs directly.
+
+```bash
+bats test/bats/smoke/model_mount_spec.bats test/bats/smoke/post_run_hook_spec.bats
+```
+
+The specs use a Docker stub to exercise operator volume warnings, missing
+bind-source errors, detached viewer selection, and viewer pull diagnostics.
+
 ## PR video checklist
 
 Build the viewer runtime from the viewer repository and tag it locally.

@@ -36,7 +36,7 @@ MuJoCo owns physics and the mjviz.v1 HTTP/WebSocket transport. The browser sidec
 | 3.11 | USD model introspection and joint drive | N/A. MJCF assets and the upstream conversion layer own joint physics and gains. |
 | 3.12 | Model conversion (SW→URDF→USD, L1 pipeline, URDF/USD ingestion fidelity ADR-0020) | N/A. Asset conversion is maintained in the shared upstream layer. |
 | 4.1 | Mounting local models | Present. `setup.mujoco_sample.toml` and `test/test_runtime.py` |
-| 4.2 | Pre-run bind-source check (refuses missing sources so docker does not create them root-owned) | Present. `script/hooks/pre/run.sh` and `test/bats/smoke/model_mount_spec.bats` |
+| 4.2 | Pre-run operator-volume coverage warning and bind-source check | Present. `script/hooks/pre/run.sh` and `test/bats/smoke/model_mount_spec.bats` |
 | 4.3 | Cache layout and `init_*_dirs.sh` | Present. `script/init_mujoco_dirs.sh` and model-mount Bats tests cover ROS logs. Engine caches are N/A because MuJoCo does not need persistent Kit caches. |
 | 4.4 | Container user | Present. `Dockerfile` and `README.md#container-permissions` |
 | 4.5 | Container permissions doc | Present. `README.md#container-permissions` and `test/test_docs.py` |
