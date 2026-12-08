@@ -95,10 +95,39 @@ jobs:
       - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
+  uid-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - uid: 1000
+            gid: 1000
+          - uid: 1234
+            gid: 1234
+          - uid: 50000
+            gid: 50000
+          - uid: 50000
+            gid: 1234
+          - uid: 50000
+            gid: 1000
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify identity, directory writes, bind mount ownership, and MuJoCo workload
+        env:
+          MATRIX_UID: ${{ matrix.uid }}
+          MATRIX_GID: ${{ matrix.gid }}
+        run: bash script/ci/uid_matrix.sh "$MATRIX_UID" "$MATRIX_GID"
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, uid-matrix]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,6 +143,7 @@ jobs:
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
+          UID_MATRIX: ${{ needs.uid-matrix.result }}
         run: bash script/ci/rollup.sh
 
   call-release:
