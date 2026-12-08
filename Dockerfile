@@ -207,10 +207,11 @@ ARG BASE_IMAGE="osrf/ros:jazzy-desktop-full"
 # rather than silently reusing a stale, wrong-version local image.
 ARG TEST_TOOLS_IMAGE
 
-############################## sys ##############################
+############################## base ##############################
 FROM ${BASE_IMAGE} AS base
 RUN id -u > /tmp/base-uid && id -g > /tmp/base-gid
 
+############################## sys ##############################
 FROM base AS sys
 # hadolint ignore=DL3002
 USER 0
@@ -307,15 +308,23 @@ RUN if getent group "${USER_GID}" >/dev/null; then \
     else \
         groupadd -g "${USER_GID}" "${USER_GROUP}"; \
     fi && \
-    if getent passwd "${USER_UID}" >/dev/null; then \
-        usermod -l "${USER_NAME}" -d "/home/${USER_NAME}" -g "${USER_GID}" \
-            "$(getent passwd "${USER_UID}" | cut -d: -f1)" && \
-        install -d -o "${USER_UID}" -g "${USER_GID}" "/home/${USER_NAME}" && \
+    if account="$(getent passwd "${USER_UID}")"; then \
+        old_home="$(printf '%s\n' "${account}" | cut -d: -f6)" && \
+        new_home="/home/${USER_NAME}" && \
+        set -- && \
+        if [ "${old_home#/home/}" != "${old_home}" ] && [ "${old_home}" != "${new_home}" ] && \
+            [ -d "${old_home}" ] && [ ! -L "${old_home}" ] && [ ! -e "${new_home}" ] && \
+            [ "$(getent passwd | awk -F: -v home="${old_home}" '$6 == home { n++ } END { print n+0 }')" = 1 ]; then \
+            set -- -m; \
+        fi && \
+        usermod -l "${USER_NAME}" -d "${new_home}" -g "${USER_GID}" "$@" "${account%%:*}" && \
+        mkdir -p "${new_home}" && chown "${USER_UID}:${USER_GID}" "${new_home}" && \
         if [ "$(id -nu "${USER_UID}")" != "${USER_NAME}" ]; then \
             awk -F: -v uid="${USER_UID}" -v entry="$(getent passwd "${USER_NAME}")" \
                 '$3 == uid && !seen++ { print entry } $0 != entry' /etc/passwd > /tmp/host-passwd && \
             cat /tmp/host-passwd > /etc/passwd && rm /tmp/host-passwd; \
-        fi; \
+        fi && \
+        runuser -u "${USER_NAME}" -- cp -rnT /etc/skel "${new_home}"; \
     else \
         useradd -m -l -s /bin/bash -u "${USER_UID}" -g "${USER_GID}" "${USER_NAME}"; \
     fi && \
