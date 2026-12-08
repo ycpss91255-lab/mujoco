@@ -46,6 +46,8 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。
 
+ROS 2 のデフォルトはドメイン 37 およびローカルホスト内の探索です。同じホスト上の ROS Jazzy クライアントには `ROS_DOMAIN_ID=37` と `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` を設定します。サブネット探索を使うには、`.env.local` に `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` を設定してシミュレーターのコンテナを再作成し、各クライアントに同じ探索範囲とドメインを設定します。直接起動する場合はプロセスの環境変数として設定します。現在、倉庫シーンのロボットを操作するには `MJ_IO_PLUGIN=mjviz.ros:setup_ros` が必要です。
+
 <a id="stream-configuration"></a>
 ## 配信設定
 

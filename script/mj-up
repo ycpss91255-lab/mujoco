@@ -8,6 +8,8 @@ if [[ -f /entrypoint.sh && ( "${1:-}" == gui || "${MJ_ROS:-0}" == 1 || -n "${MJ_
   # shellcheck source=/dev/null
   source /entrypoint.sh
 fi
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-37}"
+export ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-LOCALHOST}"
 if [[ "${1:-}" == scene ]]; then
   shift
   exec "${MJ_PYTHON:-python3}" -m mj_devkit.run_scene "$@"

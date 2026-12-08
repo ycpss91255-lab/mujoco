@@ -46,6 +46,8 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。附带的 `mjviz.ros:setup_ros` 发布时钟与关节状态，并支持 [Jazzy 相机机器人](../example/ros2/README.zh-CN.md)。`MJ_ROS=1` 是已弃用的别名。
 
+ROS 2 默认使用域 37，且仅在本机发现节点。同一主机上的 ROS Jazzy 客户端需设置 `ROS_DOMAIN_ID=37` 和 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`。如需启用子网发现，请在 `.env.local` 设置 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新创建仿真容器，并让各客户端使用相同的发现范围和域。直接启动时，请在进程环境中设置这些变量。目前要驾驶仓库场景中的机器人，必须设置 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+
 <a id="stream-configuration"></a>
 ## 流配置
 
