@@ -93,4 +93,11 @@ STUB
   [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0'* ]]
   [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
   [[ "$output" != *'unexpected Docker command'* ]]
+
+  run env MJ_VIEWER_IMAGE=mujoco-viewer:test bash "$REPO/script/hooks/post/run.sh" -t stream -d
+  [ "$status" -eq 42 ]
+  [[ "$output" == *'mujoco-viewer:test'* ]]
+  [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0'* ]]
+  [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
+  [[ "$output" != *'unexpected Docker command'* ]]
 }
