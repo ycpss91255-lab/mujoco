@@ -3,7 +3,10 @@ import re
 import subprocess
 import sys
 
-FAKE_ACCOUNTS = {"alice", "bob", "example", "root", "runner", "user", "ubuntu", "nobody"}
+FAKE_ACCOUNTS = {
+    "alice", "bob", "demo", "demo.user", "example", "root", "runner", "user", "ubuntu", "nobody",
+}
+SYSTEM_GROUPS = {"adm", "audio", "dialout", "dip", "cdrom", "floppy", "plugdev", "sudo", "video"}
 IMAGE_NAMESPACES = {
     "local", "ycpss91255-lab", "library", "ros", "osrf", "nvidia", "my",
     "claude-r4verify", "claude-verify", "codex-r5", "codex-r5sim-679669",
@@ -18,11 +21,26 @@ ACCOUNT = r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
 SCRATCH = re.compile(re.escape("/tmp/" + "claude-"))
 HOME = re.compile(r"/home/(" + ACCOUNT + r")(?![\w.-])")
 IDENTITY = re.compile(
-    r"""(?ix)(?:\b(user|username|group|docker_hub_user|hub|owner)=\s*["']?|
+    r"""(?ix)(?:\b(user|username|user_name|user_group|group|docker_hub_user|hub|owner)=\s*["']?|
     "user"\s*:\s*"|\b(?:uid|gid)=\d+\(|
     \]\s+user\s*:\s+|\$\{USER_(?:NAME|GROUP)\}\s*=\s*)
     (""" + ACCOUNT + r""")(?=$|[\s"'\x60,;)\]])"""
 )
+ACCOUNT_VALUE = r"(?:\$\{USER_(?:NAME|GROUP)\}|" + ACCOUNT + r")"
+QUOTED_ACCOUNT = r"""["']?(""" + ACCOUNT_VALUE + r""")["']?"""
+PROMPT = re.compile(r"(?<![\w.@-])(" + ACCOUNT + r")@[\w.-]+:[^\s`]*[#$](?=\s|$)")
+CHOWN = re.compile(
+    r"(?:\bCOPY\b[^\n]*?\s--chown=|\bchown\s+(?:-R\s+)?)"
+    + QUOTED_ACCOUNT + ":" + QUOTED_ACCOUNT + r"(?=\s|$)"
+)
+ACCOUNT_COMMANDS = (
+    re.compile(r"\b(?:groupmod\s+-n|usermod\s+-l)\s+" + QUOTED_ACCOUNT + r"(?=\s|$)"),
+    re.compile(r"\b(?:groupadd|useradd)\s+(?:[^;&|]*?\s)?" + QUOTED_ACCOUNT + r"(?=\s*(?:[;&|]|$))"),
+    re.compile(r"\becho\s+" + QUOTED_ACCOUNT + r"\s+ALL=\(ALL\)"),
+)
+GROUP_ENTRY = re.compile(r"\d+\((" + ACCOUNT + r")\)")
+GROUP_ITEM = r"\d+\(" + ACCOUNT + r"\)"
+GROUP_LIST = re.compile(r"\bgroups=(" + GROUP_ITEM + r"(?:," + GROUP_ITEM + r")*)")
 OWNERS = re.compile(r"^\s*[-dlcbps][rwxstST-]{9}[.+@]?\s+\d+\s+(\S+)\s+(\S+)")
 PROCESS_OWNER = re.compile(
     r"^\s*(" + ACCOUNT + r")\s+\d+\s+(?:"
@@ -33,25 +51,39 @@ IMAGE = re.compile(
     r"(?<![\w./:@-])((?:[a-z0-9][a-z0-9._-]*(?::\d+)?/)+)"
     r"([a-z0-9][a-z0-9._-]*):([\w][\w.-]*)"
 )
+BUILD_IMAGE = re.compile(
+    r"(?:\bimage\s*/\s*tag\s*:\s*|\b(?:Image|naming to|unpacking to)\s+)"
+    r"((?:[a-z0-9][a-z0-9._-]*(?::\d+)?/)+)[a-z0-9][a-z0-9._-]*(?=\s|$)"
+)
 SOURCE_LOCATION = re.compile(r"(?:\d+(?:-\d+)?|L\d+(?:-L\d+)?)\.?$")
 SOURCE_SUFFIXES = {".sh", ".bash", ".py", ".mjs", ".js", ".ts", ".yaml", ".yml", ".md", ".run", ".toml", ".cpp", ".xml", ".example"}
+
+
+def allowed_image_namespace(prefix, allowed):
+    namespace, *rest = prefix.rstrip("/").split("/")
+    if namespace in REGISTRIES:
+        return not rest or rest[0] in allowed
+    return namespace in allowed
 
 
 def unexpected_images(line):
     for match in IMAGE.finditer(line):
         prefix, image, tag = match.groups()
-        namespaces = prefix.rstrip("/").split("/")
-        if namespaces[0] in REGISTRIES:
-            if len(namespaces) == 1:
-                continue
-            namespaces = namespaces[1:]
-        if namespaces[0] in IMAGE_NAMESPACES:
+        if allowed_image_namespace(prefix, IMAGE_NAMESPACES):
             continue
         if Path(image).suffix in SOURCE_SUFFIXES and SOURCE_LOCATION.fullmatch(tag):
             continue
         if match.group() == "no/always/unless-stopped/on-failure/on-failure:N":
             continue
         yield match
+
+
+def build_accounts(line):
+    yield from PROMPT.findall(line)
+    for owners in CHOWN.findall(line):
+        yield from owners
+    for pattern in ACCOUNT_COMMANDS:
+        yield from pattern.findall(line)
 
 
 def violations(line):
@@ -61,6 +93,17 @@ def violations(line):
         yield "home path"
     if any(unexpected_images(line)):
         yield "image namespace"
+    elif any(not allowed_image_namespace(prefix, IMAGE_NAMESPACES | FAKE_ACCOUNTS)
+             for prefix in BUILD_IMAGE.findall(line)):
+        yield "image namespace"
+    if unexpected_identity(line):
+        yield "user identity"
+    owners = OWNERS.match(line) or PROCESS_OWNER.match(line)
+    if owners and any(name not in FAKE_ACCOUNTS and not name.isdecimal() for name in owners.groups()):
+        yield "file ownership"
+
+
+def unexpected_identity(line):
     for field, name in IDENTITY.findall(line):
         allowed = FAKE_ACCOUNTS
         if field.lower() in {"docker_hub_user", "hub"}:
@@ -68,11 +111,12 @@ def violations(line):
         elif field.lower() == "owner":
             allowed = allowed | RESOURCE_OWNERS
         if name.lower() not in allowed:
-            yield "user identity"
-            break
-    owners = OWNERS.match(line) or PROCESS_OWNER.match(line)
-    if owners and any(name not in FAKE_ACCOUNTS and not name.isdecimal() for name in owners.groups()):
-        yield "file ownership"
+            return True
+    allowed_build_accounts = FAKE_ACCOUNTS | {"${USER_NAME}", "${USER_GROUP}"}
+    if any(name not in allowed_build_accounts and not name.isdecimal() for name in build_accounts(line)):
+        return True
+    return any(name not in FAKE_ACCOUNTS | SYSTEM_GROUPS
+               for groups in GROUP_LIST.findall(line) for name in GROUP_ENTRY.findall(groups))
 
 
 def main():
