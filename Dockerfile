@@ -199,7 +199,7 @@
 # is the consumer-facing decision the block above states in full. Declared
 # so the watch NAMES it on every run rather than letting two builds of one
 # template tag differ in silence; there is no version here to compare.
-ARG BASE_IMAGE="osrf/ros:jazzy-desktop-full"
+ARG BASE_IMAGE="ubuntu:24.04"
 # No bare-tag default (was `test-tools:local`): build.sh (local) passes a
 # version-scoped `test-tools:<base-version>` and CI passes
 # `ghcr.io/ycpss91255-lab/test-tools:<version>`, both explicitly. An
@@ -335,13 +335,33 @@ RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install
 FROM devel-base AS devel
 
 RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
-      ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri \
+      python3-venv python3-numpy procps libglfw3 libegl1 libgl1 libgl1-mesa-dri \
     && apt-get clean && rm -rf /var/lib/apt/lists/* \
     && dpkg-query -W > /usr/local/share/base/packages.txt
 
 COPY requirements.txt /opt/mujoco/requirements.txt
 RUN python3 -m venv --system-site-packages /opt/mujoco-venv \
     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
+
+ARG TARGETARCH
+RUN case "${TARGETARCH}" in \
+      amd64) arch=x86_64; digest=a9367911e6d5eaeade17c2197304687421c1fc932cdf7bcd4cb8cfaf0374dcb2 ;; \
+      arm64) arch=aarch64; digest=08fd5627a2ef7d5a42580c40e014ab2c1a644f082010c584ca361a3ed8cad838 ;; \
+      *) exit 1 ;; \
+    esac \
+    && version="$(/opt/mujoco-venv/bin/python -c 'import mujoco; print(mujoco.__version__)')" \
+    && library="$(/opt/mujoco-venv/bin/python -c 'import mujoco; from pathlib import Path; print(Path(mujoco.__file__).parent)')" \
+    && curl -fsSL --retry 3 -o /tmp/mujoco.tar.gz \
+      "https://github.com/google-deepmind/mujoco/releases/download/${version}/mujoco-${version}-linux-${arch}.tar.gz" \
+    && echo "${digest}  /tmp/mujoco.tar.gz" > /tmp/mujoco.sha256 \
+    && sha256sum --check /tmp/mujoco.sha256 \
+    && mkdir -p /opt/mujoco-native/bin \
+    && tar -xzf /tmp/mujoco.tar.gz -C /opt/mujoco-native --strip-components=1 \
+      "mujoco-${version}/bin/simulate" "mujoco-${version}/LICENSE" "mujoco-${version}/THIRD_PARTY_NOTICES" \
+    && ln -s "${library}" /opt/mujoco-native/lib \
+    && ln -s "${library}/plugin" /opt/mujoco-native/bin/mujoco_plugin \
+    && ln -s /opt/mujoco-native/bin/simulate /usr/local/bin/simulate \
+    && rm /tmp/mujoco.tar.gz /tmp/mujoco.sha256
 
 COPY mjviz /opt/mujoco/mjviz
 COPY framework /opt/mujoco/framework
@@ -553,6 +573,7 @@ EXPOSE 22
 # the subtree rather than being frozen in a copy this repo owns.
 ENTRYPOINT ["/usr/local/lib/base/entrypoint.sh"]
 CMD ["bash"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 ############################## devel-test ##############################
 # Resolves to test-tools:<base-version> (local build.sh) or ghcr.io/.../test-tools:vX.Y.Z (CI).
@@ -560,15 +581,28 @@ CMD ["bash"]
 FROM devel AS gui
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 FROM devel AS headless
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 FROM devel AS stream
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 ENV MJ_STREAM=1
+
+FROM stream AS stream-ros-legacy
+USER 0
+COPY --from=ros:jazzy /etc/apt/sources.list.d/ros2.sources /etc/apt/sources.list.d/ros2.sources
+RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
+      ros-jazzy-ros-base ros-jazzy-rosgraph-msgs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* \
+    && dpkg-query -W > /usr/local/share/base/packages.txt
+ARG USER
+USER "${USER}"
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 
@@ -632,6 +666,7 @@ ENV BATS_LIB_PATH="/usr/lib/bats"
 COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
 COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
 COPY test/bats/smoke/shared/                /smoke_test/
+COPY test/assert_ros_free.sh                /smoke_test/
 
 COPY .base/dist/script/docker/lib /opt/mujoco-test/.base/dist/script/docker/lib
 COPY .base/dockerfile/toml_bridge.py /opt/mujoco-test/.base/dockerfile/toml_bridge.py

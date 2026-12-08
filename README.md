@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](doc/README.zh-TW.md) · [简体中文](doc/README.zh-CN.md) · [日本語](doc/README.ja.md)
 
-MuJoCo 3.12.0 development container on ROS 2 Jazzy. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
+MuJoCo 3.12.0 development container. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
 
 <a id="prerequisites"></a>
 ## Prerequisites
@@ -25,11 +25,12 @@ just docker exec -t stream mj-up stream
 
 | Stage | Workload |
 | --- | --- |
-| devel | Interactive Jazzy development shell |
+| devel | Interactive MuJoCo development shell |
 | test | Bats, lint tools, and pytest |
 | gui | Native MuJoCo simulate with X11 |
 | headless | Real-time physics loop |
 | stream | Physics, HTTP manifest and assets, and WebSocket state |
+| stream-ros-legacy | Stream image with the optional Jazzy runtime for the bundled ROS plugin |
 
 Open the viewer at `http://127.0.0.1:5174/`. The detached run starts an idle
 MuJoCo container and the viewer. The exec starts the bundled pendulum.
@@ -73,7 +74,9 @@ Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside 
 <a id="python-output"></a>
 ## Python output
 
-`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias.
+The ROS desktop base previously exposed Pillow (`PIL`) 10.2.0, SciPy 1.11.4, OpenCV (`cv2`) 4.6.0, and Matplotlib 3.6.3 through the simulator venv’s system site-packages. The ROS-free stages no longer include these packages. Install any that your driver or plugin imports into the Python environment used to run it.
+
+`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias. Build and run `stream-ros-legacy` for either setting until [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) moves ROS I/O out of the simulator.
 
 Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The default loop reports the completed physics step for built-in sensor readings after refreshing the state at that step. Custom readers use the supplied readout time and are marked estimated. For a manual `output.step(stamp)` call the step is unknown unless you pass `physics_step=step`.
 
@@ -93,8 +96,8 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
-| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin |
-| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin |
+| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin. `mjviz.ros:setup_ros` requires `stream-ros-legacy`. |
+| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin, available in `stream-ros-legacy` |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | Viewer image override for the run hook |
@@ -129,9 +132,10 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## Smoke tests
 
-Run the stream smoke test for WebSocket motion, model assets, authentication,
-and ROS topics. The headless smoke test checks that simulation time advances
-and Ctrl-C stops the workload.
+The stream smoke test checks WebSocket motion, model assets, and authentication.
+`script/ci/ros_example.sh` checks ROS topics using `stream-ros-legacy`. The
+headless smoke test checks that simulation time advances and Ctrl-C stops the
+workload.
 
 ```bash
 bash script/ci/stream_smoke.sh

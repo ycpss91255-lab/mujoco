@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sourced by the base entrypoint before it starts the workload.
-set +u
-# shellcheck disable=SC1091
-source /opt/ros/jazzy/setup.bash --
-set -u
-export PATH="/opt/ros/jazzy/opt/mujoco_vendor/bin:$PATH"
+if [[ -r /opt/ros/jazzy/setup.bash ]]; then
+  case $- in
+    *u*) set +u; source /opt/ros/jazzy/setup.bash --; set -u ;;
+    *) source /opt/ros/jazzy/setup.bash -- ;;
+  esac
+fi

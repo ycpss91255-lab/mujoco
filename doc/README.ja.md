@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-ROS 2 Jazzy と MuJoCo 3.12.0 の開発コンテナです。stream ステージは物理演算を行い、同じ HTTP/WebSocket ポートでモデルのアセットと状態を配信します。ブラウザ側のビューアは WASM で同じ MJCF を読み込み、受信した状態を描画します。
+MuJoCo 3.12.0 の開発コンテナです。stream ステージは物理演算を行い、同じ HTTP/WebSocket ポートでモデルのアセットと状態を配信します。ブラウザ側のビューアは WASM で同じ MJCF を読み込み、受信した状態を描画します。
 
 <a id="prerequisites"></a>
 ## 前提条件
@@ -44,7 +44,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 出力
 
-`MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。
+`MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。どちらの設定も、[#43](https://github.com/ycpss91255-lab/mujoco/issues/43) で ROS I/O がシミュレーターの外に移るまでは `stream-ros-legacy` をビルドして実行してください。
 
 <a id="stream-configuration"></a>
 ## 配信設定
@@ -60,15 +60,15 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_WS_PORT` | `9010` | HTTP と WebSocket のポート |
 | `MJ_WS_RATE_HZ` | `60` | クライアントごとの最大フレームレート（1–1000 の整数） |
 | `MJ_WS_AUTH_KEY` | 空 | WebSocket の最初のメッセージで使う認証キー（任意） |
-| `MJ_IO_PLUGIN` | 空 | Python IO プラグイン（任意） |
-| `MJ_ROS` | `0` | 同梱の ROS IO プラグインの非推奨エイリアス |
+| `MJ_IO_PLUGIN` | 空 | Python IO プラグイン（任意）。`mjviz.ros:setup_ros` には `stream-ros-legacy` が必要です。 |
+| `MJ_ROS` | `0` | 同梱の ROS IO プラグインの非推奨エイリアス (`stream-ros-legacy`) |
 | `MJ_WS_HOST` | `127.0.0.1` | `network.public_ip` が未設定の場合にブラウザーが接続するシミュレーターのホスト |
 | `SERVE_PORT` | `5174` | ビューアの HTTP ポート |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 実行フックで使うビューアイメージを上書き |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | `1` にするとバックグラウンド配信の起動後フックを省略 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | `1` にするとチェックアウトの識別チェックを無効化 |
 
-`MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
+`stream-ros-legacy` で `MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
 
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
 
@@ -90,7 +90,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## スモークテスト
 
-ストリームのテストでは WebSocket の状態、モデル資産、認証、ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
+ストリームのテストでは WebSocket の状態、モデル資産、認証を確認します。`script/ci/ros_example.sh` は `stream-ros-legacy` で ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
 
 ```bash
 bash script/ci/stream_smoke.sh

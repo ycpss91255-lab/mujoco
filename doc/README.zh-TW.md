@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-此開發容器使用 ROS 2 Jazzy 與 MuJoCo 3.12.0。stream 階段運行物理模擬，並透過同一個 HTTP/WebSocket 連接埠提供模型資產及狀態。瀏覽器檢視器以 WASM 載入相同的 MJCF 並繪製接收到的狀態。
+此開發容器使用 MuJoCo 3.12.0。stream 階段運行物理模擬，並透過同一個 HTTP/WebSocket 連接埠提供模型資產及狀態。瀏覽器檢視器以 WASM 載入相同的 MJCF 並繪製接收到的狀態。
 
 <a id="prerequisites"></a>
 ## 先決條件
@@ -44,7 +44,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 輸出
 
-`MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。內附的 `mjviz.ros:setup_ros` 發布時鐘與關節狀態，並支援 [Jazzy 相機機器人](../example/ros2/README.zh-TW.md)。`MJ_ROS=1` 是已棄用的別名。
+`MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。內附的 `mjviz.ros:setup_ros` 發布時鐘與關節狀態，並支援 [Jazzy 相機機器人](../example/ros2/README.zh-TW.md)。`MJ_ROS=1` 是已棄用的別名。在 [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) 將 ROS I/O 移出模擬器前，這兩種設定都需要建置並執行 `stream-ros-legacy`。
 
 <a id="stream-configuration"></a>
 ## 串流設定
@@ -60,15 +60,15 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_WS_PORT` | `9010` | HTTP 與 WebSocket 連接埠 |
 | `MJ_WS_RATE_HZ` | `60` | 每個用戶端的最高影格率（1–1000 的整數） |
 | `MJ_WS_AUTH_KEY` | 空白 | 選用的 WebSocket 首則訊息驗證金鑰 |
-| `MJ_IO_PLUGIN` | 空白 | 選用的 Python IO 外掛 |
-| `MJ_ROS` | `0` | 內附 ROS IO 外掛的已棄用別名 |
+| `MJ_IO_PLUGIN` | 空白 | 選用的 Python IO 外掛。`mjviz.ros:setup_ros` 需要 `stream-ros-legacy`。 |
+| `MJ_ROS` | `0` | 內附 ROS IO 外掛的已棄用別名 (`stream-ros-legacy`) |
 | `MJ_WS_HOST` | `127.0.0.1` | 未設定 `network.public_ip` 時，供瀏覽器連線的模擬器主機 |
 | `SERVE_PORT` | `5174` | 檢視器的 HTTP 連接埠 |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 覆寫執行掛鉤使用的檢視器映像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 設為 `1` 可略過背景串流啟動後的掛鉤 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 設為 `1` 可停用工作副本的識別檢查 |
 
-`MJ_ROS=1` 啟用 `/clock` 和 `/joint_states`。檢視器連線至 `ws://SIM_HOST:9010/ws`。
+在 `stream-ros-legacy` 中，`MJ_ROS=1` 啟用 `/clock` 和 `/joint_states`。檢視器連線至 `ws://SIM_HOST:9010/ws`。
 
 參考[通訊協定](PROTOCOL.md)、[測試](test/TEST.md)、[更新記錄](changelog/CHANGELOG.md)及[組織設定](ORG_SETUP.md)。
 
@@ -90,7 +90,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒煙測試
 
-串流測試檢查 WebSocket 狀態、模型資產、驗證和 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
+串流測試檢查 WebSocket 狀態、模型資產和驗證。`script/ci/ros_example.sh` 使用 `stream-ros-legacy` 檢查 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
 
 ```bash
 bash script/ci/stream_smoke.sh
