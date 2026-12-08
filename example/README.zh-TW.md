@@ -17,3 +17,10 @@
 擺錘展示鉸鏈運動與網格資源。
 
 `just run scene example/models/pendulum/pendulum.xml`
+
+<a id="warehouse-pushback"></a>
+## 後推式倉儲場景
+
+這個基本幾何場景包含移動底座、後推式貨架和三個藍色棧板。機器人模型配有前向相機、三射線光達、加速度計及陀螺儀。
+
+`MJ_SCENE_STAGE=stream just run scene example/warehouse_pushback.yaml`

@@ -17,3 +17,10 @@
 振り子はヒンジの運動とメッシュアセットを示します。
 
 `just run scene example/models/pendulum/pendulum.xml`
+
+<a id="warehouse-pushback"></a>
+## プッシュバック式の倉庫シーン
+
+基本形状で構成した移動台車、プッシュバック式ラック、青いパレット三枚を配置します。ロボットには前方カメラ、三方向の LiDAR、加速度計、ジャイロを搭載しています。
+
+`MJ_SCENE_STAGE=stream just run scene example/warehouse_pushback.yaml`
