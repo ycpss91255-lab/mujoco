@@ -5,6 +5,8 @@ import inspect
 import os
 import signal
 import traceback
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from contextlib import ExitStack
 
 
@@ -66,4 +68,14 @@ class MjDriver:
     def _prepare(self, cleanup):
         from mjviz import Config, Simulation
 
-        self.sim = Simulation(Config.from_env({**os.environ, "MJ_MODEL": str(self.MODEL)}))
+        env = dict(os.environ)
+        if self.MODEL is not None:
+            entry = Path(self.MODEL)
+            if entry.suffix.lower() in {".yaml", ".yml"}:
+                from .scene import build_mjcf, load_scene
+
+                stage = cleanup.enter_context(TemporaryDirectory(prefix="mj-scene-"))
+                roots = [*env.get("MODEL_PATH", "").split(os.pathsep), entry.resolve().parent]
+                entry = build_mjcf(load_scene(entry), stage, roots)
+            env["MJ_MODEL"] = str(entry)
+        self.sim = Simulation(Config.from_env(env))
