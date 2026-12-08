@@ -46,7 +46,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。內附的 `mjviz.ros:setup_ros` 發布時鐘與關節狀態，並支援 [Jazzy 相機機器人](../example/ros2/README.zh-TW.md)。`MJ_ROS=1` 是已棄用的別名。
 
-ROS 2 預設使用網域 37，且僅在本機探索。同一主機上的 ROS Jazzy 用戶端需設定 `ROS_DOMAIN_ID=37` 與 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`。若要啟用子網路探索，請在 `.env.local` 設定 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新建立模擬容器，並讓各用戶端使用相同的探索範圍與網域。直接啟動時，請在程序環境中設定這些變數。目前要駕駛倉庫場景中的機器人，必須設定 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+ROS 2 預設使用網域 37，且僅在本機探索。同一主機上的 ROS Jazzy 用戶端需設定 `ROS_DOMAIN_ID=37` 與 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`。若要啟用子網路探索，請在 `.env.local` 設定 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新建立模擬容器，並讓各用戶端使用相同的探索範圍與網域。在映像檔外直接啟動時，請先匯出所需的環境變數，再載入 Jazzy 的 `setup.bash`。若未設定探索範圍，Jazzy 會設為 `SUBNET`。目前要駕駛倉庫場景中的機器人，必須設定 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
 
 <a id="stream-configuration"></a>
 ## 串流設定

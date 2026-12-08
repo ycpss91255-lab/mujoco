@@ -44,6 +44,37 @@ class TestRosIsolation(unittest.TestCase):
                     self.assertEqual(process.stdout.splitlines(), list((override or DEFAULTS).values()))
                     self.assertEqual(process.returncode, 0, process.stderr)
 
+    def test_mj_up_sets_discovery_before_jazzy_setup(self):
+        launcher_source = (ROOT / "script/mj-up").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            entrypoint = Path(directory) / "entrypoint.sh"
+            entrypoint.write_text(
+                'export ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"\n'
+                'export ROS_SETUP_SOURCED=yes\n'
+            )
+            probe = Path(directory) / "probe"
+            probe.write_text("#!/bin/sh\nprintenv ROS_SETUP_SOURCED ROS_DOMAIN_ID ROS_AUTOMATIC_DISCOVERY_RANGE\n")
+            probe.chmod(0o700)
+            launcher = Path(directory) / "mj-up"
+            launcher.write_text(launcher_source.replace("/entrypoint.sh", str(entrypoint)))
+            for args, route in (
+                (["scene", "warehouse.yaml"], {"MJ_IO_PLUGIN": "mjviz.ros:setup_ros"}),
+                (["stream"], {"MJ_ROS": "1"}),
+            ):
+                for override in ({}, OVERRIDE):
+                    with self.subTest(route=route, override=override):
+                        process = subprocess.run(
+                            ["bash", launcher, *args],
+                            env={
+                                "PATH": os.environ["PATH"], "MJ_PYTHON": str(probe),
+                                **route, **override,
+                            },
+                            capture_output=True, text=True, check=True,
+                        )
+                        self.assertEqual(
+                            process.stdout.splitlines(), ["yes", *(override or DEFAULTS).values()]
+                        )
+
     def test_direct_ros_plugin_and_legacy_alias(self):
         for route in ("direct", "plugin", "legacy"):
             for override in ({}, OVERRIDE):

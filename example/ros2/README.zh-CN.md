@@ -65,6 +65,8 @@ skip，因为 base image 没有那个可选工具 -- 那是 skip，不是 failur
 
 仿真器默认使用域 37，且仅在本机发现节点。请在仿真器所在的主机上使用 host 网络运行客户端。如需启用子网发现，请在 `.env.local` 设置 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新创建仿真容器，并让客户端使用相同的发现范围和域。
 
+目前要驾驶仓库场景中的机器人，必须设置 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+
 ```bash
 # .env.local for the MuJoCo container
 MJ_IO_PLUGIN=mjviz.ros:setup_ros

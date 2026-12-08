@@ -65,6 +65,8 @@ skip, not a failure).
 
 The simulator defaults to domain 37 and localhost-only discovery. Run the clients on the simulator host with host networking. For intentional subnet discovery, set `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` in `.env.local`, recreate the simulator container, and pass the same setting and domain to the clients.
 
+Driving the warehouse scene currently requires `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
+
 ```bash
 # .env.local for the MuJoCo container
 MJ_IO_PLUGIN=mjviz.ros:setup_ros

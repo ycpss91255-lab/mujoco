@@ -65,6 +65,8 @@ skip，因為 base image 沒有那個選用工具 -- 那是 skip，不是 failur
 
 模擬器預設使用網域 37，且僅在本機探索。請在模擬器所在的主機使用 host 網路執行用戶端。若要啟用子網路探索，請在 `.env.local` 設定 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新建立模擬容器，並讓用戶端使用相同的探索範圍與網域。
 
+目前要駕駛倉庫場景中的機器人，必須設定 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+
 ```bash
 # .env.local for the MuJoCo container
 MJ_IO_PLUGIN=mjviz.ros:setup_ros

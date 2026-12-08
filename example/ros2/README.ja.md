@@ -68,6 +68,8 @@ skip であり failure ではありません）。
 
 シミュレーターのデフォルトはドメイン 37 およびローカルホスト内の探索です。クライアントはシミュレーターと同じホスト上でホストネットワークを使って実行します。サブネット探索を有効にするには、`.env.local` に `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` を設定してシミュレーターのコンテナを再作成し、クライアントにも同じ探索範囲とドメインを設定します。
 
+現在、倉庫シーンのロボットを操作するには `MJ_IO_PLUGIN=mjviz.ros:setup_ros` が必要です。
+
 ```bash
 # .env.local for the MuJoCo container
 MJ_IO_PLUGIN=mjviz.ros:setup_ros
