@@ -1,5 +1,9 @@
 # Contributing to MuJoCo
 
+## No code comments
+
+Keep new and modified MuJoCo code free of comments. Explain why the change is needed in the commit message.
+
 ## Start with an issue
 
 Open or find an issue before starting work. Keep each pull request scoped to that issue and use `Closes #N` in the description. Rebase on the latest `origin/main` before opening the pull request.

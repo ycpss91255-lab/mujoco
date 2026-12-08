@@ -39,9 +39,11 @@ def test_contribution_file_exists(path):
     assert (ROOT / path).is_file(), path
 
 
-def test_contributing_links():
+def test_contributing_guide():
     guide = ROOT / "CONTRIBUTING.md"
-    links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", guide.read_text())
+    text = guide.read_text()
+    assert re.search(r"^## No code comments$", text, re.M)
+    links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
     for link in links:
         url = urlsplit(link)
         if url.scheme or url.netloc or url.path.startswith("/"):
