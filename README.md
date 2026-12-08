@@ -113,6 +113,51 @@ in MJCF. The browser viewer owns its UI.
 See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
 [organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
 
+<a id="upstream-distribution"></a>
+## Differences from the official MuJoCo distribution
+
+The official MuJoCo 3.12.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a ROS 2 Jazzy container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage runs `simulate` from the ROS Jazzy `ros-jazzy-mujoco-vendor` package. The Python stages use the pip package `mujoco==3.12.0`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+Build and package definitions ([Dockerfile](Dockerfile), [requirements.txt](requirements.txt)).
+
+<a id="stopping-a-workload"></a>
+## Stopping a workload
+
+For a workload started with `just docker exec -t stream mj-up stream`, press Ctrl-C in that same terminal. The TTY interrupts `mj-up` and leaves the container running. Use the same procedure for the `headless` and `gui` variants.
+
+Press Ctrl-C in the interactive terminal that started `just run scene`. The terminal supervisor forwards SIGTERM to the driver. The default loop exits and runs cleanup, leaving the detached container available for another scene. Custom loops must check `_should_quit` and return. If a workload was started without an interactive terminal or you need to stop the entire checkout, run `just docker stop` from that checkout. It removes the checkout's containers, including its viewer.
+
+<a id="caches"></a>
+## Caches
+
+| Cache | Location | How to clear |
+| --- | --- | --- |
+| Docker build layers | Docker builder storage on the host | Run `just docker prune --builder` to remove unused build cache eligible under the default `until=24h` filter. This applies across the Docker daemon, including cache from other checkouts. Preview with `just docker prune --builder --dry-run`. |
+| Python bytecode | `__pycache__/` next to imported modules, including modules in bind mounts | Remove generated `__pycache__/` directories in the checkout after stopping the workload. |
+| pytest state | `.pytest_cache/` at the pytest root, typically the checkout | Run pytest with `--cache-clear` or remove that directory. |
+
+The image builds install Python packages with `--no-cache-dir`. Scene YAML staging uses an `mj-scene-*` temporary directory that is removed during normal driver shutdown.
+
+| Persistent mount | Host | Container | Purpose and cleanup |
+| --- | --- | --- | --- |
+| ROS logs (persistent bind mount) | `${WS_PATH}/ros/log` | `~/.ros/log` | ROS node logs persist on the host after container removal. Clear old log files from the host directory when the workload is stopped. |
+
+<a id="physics"></a>
+## Physics
+
+See the [physics context](doc/CONTEXT.md) for terminology and decisions on model options and runtime timing.
+
+See [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) for physics experiments and the [reproduction guide](https://github.com/ycpss91255-lab/mujoco_physics_test/blob/main/doc/experiments/REPRODUCE.md) for drivers, inputs, and checks.
+
+<a id="related-repositories"></a>
+## Related repositories
+
+| Repository | Purpose |
+| --- | --- |
+| [mujoco_web_viewer](https://github.com/ycpss91255-lab/mujoco_web_viewer) | Browser viewer for MuJoCo state streams. |
+| [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) | ROS 2 interfaces for simulation time, joints, and sensors. |
+| [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) | Reproducible MuJoCo physics experiments. |
+
 <a id="container-permissions"></a>
 ## Container permissions
 
