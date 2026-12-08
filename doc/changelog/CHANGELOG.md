@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Report viewer pull failures with the image reference and `MJ_VIEWER_IMAGE` override.
+- Warn when `setup.local.toml` drops repository mounts.
+- Document the smoke tests, test image, and scene environment variables.
+
 - Stop the scene workload when Ctrl-C interrupts `just run scene`.
 - Use `MJ_SCENE_STAGE` with a warning for the deprecated `MJ_SCENE_TARGET` alias.
 - Discover native IMU channels and honor the portable `visible` spawn override.

@@ -633,6 +633,8 @@ COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
 COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
 COPY test/bats/smoke/shared/                /smoke_test/
 
+COPY .base/dist/script/docker/lib /opt/mujoco-test/.base/dist/script/docker/lib
+COPY .base/dockerfile/toml_bridge.py /opt/mujoco-test/.base/dockerfile/toml_bridge.py
 COPY script /opt/mujoco-test/script
 COPY test/bats/smoke/*.bats /opt/mujoco-test/test/bats/smoke/
 ENV MUJOCO_TEST_ROOT=/opt/mujoco-test

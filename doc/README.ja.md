@@ -63,6 +63,27 @@ path = "/dev/video0:/dev/video0"
 cap = "NET_ADMIN"
 ```
 
+<a id="smoke-tests"></a>
+## スモークテスト
+
+ストリームのテストでは WebSocket の状態、モデル資産、認証、ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
+
+```bash
+bash script/ci/stream_smoke.sh
+bash script/ci/headless_smoke.sh --check-frozen
+```
+
+<a id="testing-toolkit"></a>
+## テストツール
+
+テストイメージのビルド時に ShellCheck、Hadolint、Bats が実行されます。pytest はイメージ内の MuJoCo と Python 環境で実行します。ブラウザーと ROS のテストについては[テストガイド](test/TEST.md)を参照してください。
+
+```bash
+./script/checkout_identity.sh isolate
+just docker build -t test
+just docker run -t test -- bash script/ci/unit.sh
+```
+
 <a id="pr-checklist"></a>
 ## PR チェックリスト
 

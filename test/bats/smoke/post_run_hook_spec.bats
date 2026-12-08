@@ -65,3 +65,32 @@ YAML
   grep -F "$FILE_PATH/config/host.yaml:/etc/host.yaml:ro" "$DOCKER_LOG"
   grep -F 'MJ_WS_HOST=demo.example.org -e MJ_WS_PORT=19011 -e SERVE_PORT=15174 -e MJ_WS_AUTH_KEY=demo-key mujoco-viewer:test' "$DOCKER_LOG"
 }
+
+@test "equals-form stream target launches the detached viewer" {
+  run bash "$REPO/script/hooks/post/run.sh" --target=stream --detach
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'docker run --rm -d --name demo-mujoco-mjv-side'* ]]
+}
+
+@test "viewer pull failure names the pinned image and override" {
+  unset POST_RUN_DRYRUN MJ_VIEWER_IMAGE
+  export PATH="$BATS_TEST_TMPDIR:$PATH"
+  cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
+#!/usr/bin/env bash
+case "$1" in
+  ps) echo compose-stream-id ;;
+  cp) exit 0 ;;
+  exec|image) exit 1 ;;
+  pull) echo 'stub: registry unavailable' >&2; exit 42 ;;
+  *) echo "unexpected Docker command: $*" >&2; exit 99 ;;
+esac
+STUB
+  chmod +x "$BATS_TEST_TMPDIR/docker"
+
+  run bash "$REPO/script/hooks/post/run.sh" -t stream -d
+  [ "$status" -eq 42 ]
+  [[ "$output" == *'stub: registry unavailable'* ]]
+  [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0'* ]]
+  [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
+  [[ "$output" != *'unexpected Docker command'* ]]
+}

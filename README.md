@@ -44,7 +44,10 @@ Keep model dependencies inside the entry file's directory. To mount
 converted assets, copy `setup.mujoco_sample.toml` to `setup.local.toml`
 before isolating the checkout, or merge its settings into your existing
 file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
-`ros/log/` as the host user and reports missing bind sources.
+`ros/log/` as the host user and reports missing bind sources. The local
+volume list replaces the repository list when specified. Keep the workspace
+and ROS log mounts in your local list. The pre-run hook warns about any
+repository mounts that the local list drops.
 
 <a id="scenes-and-drivers"></a>
 ## Scenes and drivers
@@ -73,6 +76,9 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MJ_MODEL` | Bundled pendulum | MJCF entry file |
+| `MODEL_PATH` | Empty | Colon-separated search roots for MJCF and Scene YAML assets |
+| `MJ_STREAM` | `1` in the stream stage, otherwise `0` | Set to `1` to serve state from `just run scene` |
+| `MJ_OUTPUT_MODE` | `python` | Python callback output mode. The supported value is `python`. |
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
@@ -93,8 +99,8 @@ settings with the key redacted. Check `/healthz` on the stream port after
 starting `mj-up stream`. MuJoCo uses the solver and integrator configured
 in MJCF. The browser viewer owns its UI.
 
-See the [protocol](doc/PROTOCOL.md), [test guide](doc/test/TEST.md),
-[changelog](doc/changelog/CHANGELOG.md), and [organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
+See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
+[organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
 
 <a id="container-permissions"></a>
 ## Container permissions
@@ -108,6 +114,33 @@ path = "/dev/video0:/dev/video0"
 [[security.cap_add]]
 cap = "NET_ADMIN"
 ```
+
+<a id="smoke-tests"></a>
+## Smoke tests
+
+Run the stream smoke test for WebSocket motion, model assets, authentication,
+and ROS topics. The headless smoke test checks that simulation time advances
+and Ctrl-C stops the workload.
+
+```bash
+bash script/ci/stream_smoke.sh
+bash script/ci/headless_smoke.sh --check-frozen
+```
+
+<a id="testing-toolkit"></a>
+## Testing toolkit
+
+The test image runs ShellCheck, Hadolint, and Bats during the build. Run the
+pytest suite in the image to use its MuJoCo and Python dependencies.
+
+```bash
+./script/checkout_identity.sh isolate
+just docker build -t test
+just docker run -t test -- bash script/ci/unit.sh
+```
+
+The test guide covers the Chromium motion check, native sensor fixtures, and
+ROS example tests. [Test guide](doc/test/TEST.md)
 
 <a id="pr-checklist"></a>
 ## PR checklist

@@ -63,6 +63,27 @@ path = "/dev/video0:/dev/video0"
 cap = "NET_ADMIN"
 ```
 
+<a id="smoke-tests"></a>
+## 冒烟测试
+
+串流测试检查 WebSocket 状态、模型资产、认证和 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
+
+```bash
+bash script/ci/stream_smoke.sh
+bash script/ci/headless_smoke.sh --check-frozen
+```
+
+<a id="testing-toolkit"></a>
+## 测试工具
+
+构建测试镜像时会运行 ShellCheck、Hadolint 和 Bats。使用镜像中的 MuJoCo 和 Python 环境运行 pytest。浏览器与 ROS 测试请参阅[测试指南](test/TEST.md)。
+
+```bash
+./script/checkout_identity.sh isolate
+just docker build -t test
+just docker run -t test -- bash script/ci/unit.sh
+```
+
 <a id="pr-checklist"></a>
 ## PR 检查清单
 

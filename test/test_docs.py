@@ -9,7 +9,7 @@ def test_readme_heading_parity():
     groups = [
         ([ROOT / "README.md", *sorted((ROOT / "doc").glob("README.*.md"))],
          ["run", "scenes-and-drivers", "python-output", "stream-configuration",
-          "container-permissions", "pr-checklist"]),
+          "container-permissions", "smoke-tests", "testing-toolkit", "pr-checklist"]),
         ([ROOT / "example/README.md", *sorted((ROOT / "example").glob("README.*.md"))],
          ["camera-bot", "pendulum"]),
         ([ROOT / "example/ros2/README.md", *sorted((ROOT / "example/ros2").glob("README.*.md"))],
