@@ -5,15 +5,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_workflow_requires_simulation_smoke_and_browser():
+def test_workflow_requires_simulation_smoke_gui_and_browser():
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
     assert "\n  demo-video:" not in workflow
     assert "DEMO_VIDEO_TOKEN" not in workflow
     rollup, release = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)
-    assert "needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]" in rollup
+    assert "needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, gui-runtime]" in rollup
     assert "needs.demo-video" not in rollup
     assert "UNIT: ${{ needs.unit.result }}" in rollup
     assert "HEADLESS: ${{ needs.headless-smoke.result }}" in rollup
+    assert "GUI: ${{ needs.gui-runtime.result }}" in rollup
+    gui = workflow.split("\n  gui-runtime:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
+    assert "run: bash script/ci/gui_runtime.sh" in gui
     assert "VISUAL: ${{ needs.stream-visual-e2e.result }}" in rollup
     assert "run: bash script/ci/headless_smoke.sh" in workflow
     assert "run: bash script/ci/stream_visual_e2e.sh" in workflow
@@ -24,7 +27,7 @@ def test_workflow_requires_simulation_smoke_and_browser():
 def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
     checks = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success",
-              "HEADLESS": "success", "VISUAL": "success"}
+              "HEADLESS": "success", "VISUAL": "success", "GUI": "success"}
     result = subprocess.run(["bash", rollup], env=checks, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     for check in checks:
@@ -199,7 +202,7 @@ def test_visual_probe_accepts_hidden_scene_ready_status():
 
 def test_visual_job_uses_ubuntu_supported_by_playwright():
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
-    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
+    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  gui-runtime:\n", 1)[0]
     assert "runs-on: ubuntu-24.04" in visual
 
 
@@ -230,7 +233,7 @@ def test_scene_stage_and_deprecated_alias(tmp_path):
 def test_ci_exercises_real_scene_recipe_and_frozen_gates():
     workflow = (ROOT / ".github/workflows/main.yaml").read_text()
     headless = workflow.split("\n  headless-smoke:\n", 1)[1].split("\n  stream-visual-e2e:\n", 1)[0]
-    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  ci-rollup:\n", 1)[0]
+    visual = workflow.split("\n  stream-visual-e2e:\n", 1)[1].split("\n  gui-runtime:\n", 1)[0]
     assert "script/ci/headless_smoke.sh --check-frozen" in headless
     assert "script/ci/stream_visual_e2e.sh --check-frozen" in visual
     assert "scene_terminal.py" in (ROOT / "script/ci/headless_smoke.sh").read_text()

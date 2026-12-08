@@ -1,0 +1,5 @@
+[04:24:04.164] Command line: weston --backend=headless-backend.so --use-gl --width=1440 --height=810 --socket=wayland-48 --xwayland --idle-time=0 --no-config
+[04:24:04.164] Loading module '/usr/lib/x86_64-linux-gnu/libweston-13/headless-backend.so'
+[04:24:04.201] GL renderer: Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)
+[04:24:04.217] Output 'headless' enabled with head(s) headless
+[04:24:04.218] xserver listening on display :0

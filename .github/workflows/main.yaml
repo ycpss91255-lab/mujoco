@@ -95,10 +95,26 @@ jobs:
       - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
+  gui-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash script/ci/gui_runtime.sh "$RUNNER_TEMP/gui-runtime"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gui-runtime
+          path: ${{ runner.temp }}/gui-runtime/
+          if-no-files-found: error
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, gui-runtime]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,6 +130,7 @@ jobs:
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
+          GUI: ${{ needs.gui-runtime.result }}
         run: bash script/ci/rollup.sh
 
   call-release:
