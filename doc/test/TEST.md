@@ -46,8 +46,7 @@ bind-source errors, detached viewer selection, and viewer pull diagnostics.
 ## Measure browser frame and stream rates
 
 Start the bundled pendulum with the [README stream flow](../../README.md#run)
-and set `MJ_VIEWER_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1` for
-the detached run. Use a dedicated 640×480 X11 display with Playwright Chromium
+with the default viewer image. Use a dedicated 640×480 X11 display with Playwright Chromium
 and FFmpeg with the `x11grab` input device installed.
 
 ```sh
