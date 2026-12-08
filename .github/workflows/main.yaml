@@ -95,10 +95,28 @@ jobs:
       - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
+  release-tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: github.ref_type == 'tag'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the formal tag against the validated RC
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: script/ci/check_release_tree.sh "$GITHUB_REF_NAME"
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]
+    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, release-tree]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -106,7 +124,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, and every test job
+      - name: Require build, attribution, every test job, and the release-tree check
         env:
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
@@ -114,6 +132,7 @@ jobs:
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
+          RELEASE_TREE: ${{ needs.release-tree.result }}
         run: bash script/ci/rollup.sh
 
   call-release:
