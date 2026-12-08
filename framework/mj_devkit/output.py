@@ -112,7 +112,7 @@ class SensorReaders:
         imus = defaultdict(dict)
         scans = defaultdict(list)
         for i in range(self.model.nsensor):
-            kind = self.model.sensor_type[i]
+            kind = types(int(self.model.sensor_type[i]))
             obj = self.model.sensor_objid[i]
             if self.model.sensor_objtype[i] != mujoco.mjtObj.mjOBJ_SITE:
                 continue
