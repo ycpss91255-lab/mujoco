@@ -27,6 +27,26 @@ def test_output_mode_and_dispatch():
     output.step(2)
     assert reads == ["rgb"]
     assert tuple(frames[0]) == ("camera", "rgb", 2, 7)
+    assert frames[0].physics_step is None
+    assert frames[0].stamp_estimated is True
+    output.step(3, physics_step=20)
+    assert frames[-1].physics_step == 20
+    assert frames[-1].stamp_estimated is True
+
+
+def test_default_driver_reports_completed_physics_step():
+    class Driver(MjDriver):
+        def setup(self, model, data):
+            self.dt = model.opt.timestep
+            self.output.register(self.check, ("joint_state",))
+
+        def check(self, frame):
+            assert frame.physics_step >= 1
+            assert frame.stamp == pytest.approx(frame.physics_step * self.dt)
+            assert frame.stamp_estimated is False
+            self._should_quit = True
+
+    assert Driver(MODEL).run() == 0
 
 
 def test_plugin_runs_before_setup(monkeypatch, tmp_path, capsys):

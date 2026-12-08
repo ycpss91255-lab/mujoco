@@ -75,6 +75,10 @@ Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside 
 
 `MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias.
 
+Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The default loop reports the completed physics step for built-in sensor readings after refreshing the state at that step. Custom readers use the supplied readout time and are marked estimated. For a manual `output.step(stamp)` call the step is unknown unless you pass `physics_step=step`.
+
+Isaac exposes these fields in its [Python output API](https://github.com/ycpss91255-lab/isaac/blob/fd987abfd2e0e0e8052edf4e7de42125ddcb5034/README.md#L303-L313). Its browser viewer's [stream entry point](https://github.com/ycpss91255-lab/omniverse_web_viewer/blob/364b39af9ab3d3aef08a42364c202cf1cfeb9547/apps/stream-only/src/main.ts#L19-L24) connects a WebRTC video element. Isaac's Python callback fields have no counterpart there, so browser wire metadata parity for these fields is N/A.
+
 Depth uses contiguous `float32` images in meters, with `+inf` for background pixels. IMU orientation uses `(w, x, y, z)`. A lidar site casts along local +Z. The 2D scan returns paired `float32` ranges in meters and world XY azimuths in radians, in MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of world XYZ hit positions in meters.
 
 <a id="stream-configuration"></a>
