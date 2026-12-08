@@ -57,7 +57,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 |
 | `MJ_WS_HOST` | `127.0.0.1` | 未设置 `network.public_ip` 时供浏览器连接的模拟器主机 |
 | `SERVE_PORT` | `5174` | 查看器的 HTTP 端口 |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | 覆盖运行钩子使用的查看器镜像 |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1` | 覆盖运行钩子使用的查看器镜像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 设为 `1` 可跳过后台流启动后的钩子 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 设为 `1` 可关闭工作副本的标识检查 |
 

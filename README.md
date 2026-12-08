@@ -86,7 +86,7 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 | `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | Viewer image override for the run hook |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1` | Viewer image override for the run hook |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | Set to `1` to skip the detached stream post-run hook |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | Set to `1` to opt out of the checkout identity guard |
 

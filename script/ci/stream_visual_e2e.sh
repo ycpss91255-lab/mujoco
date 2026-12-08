@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 work="$(mktemp -d)"
 name="mujoco-visual-${work##*.}"
 sim_image="${STREAM_IMAGE:-mujoco-visual:${name,,}}"
-viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0}"
+viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1}"
 built_viewer=""
 cleanup() {
   docker rm -f "$name-sim" "$name-viewer" >/dev/null 2>&1 || true
