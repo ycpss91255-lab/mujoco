@@ -1,11 +1,19 @@
 <mujoco model="Warehouse base">
   <worldbody>
-    <body name="chassis" pos="0 0 .16">
+    <body name="chassis" pos="0 0 .17">
       <freejoint/>
       <geom type="box" size=".33 .23 .12" mass="20" rgba=".98 .65 .13 1"/>
-      <geom type="box" size=".12 .16 .025" pos=".35 0 -.03" mass="2" rgba=".17 .21 .24 1"/>
-      <geom type="cylinder" size=".09 .04" pos="-.15 .24 -.07" euler="1.5707963 0 0" mass="1" rgba=".1 .12 .14 1"/>
-      <geom type="cylinder" size=".09 .04" pos="-.15 -.24 -.07" euler="1.5707963 0 0" mass="1" rgba=".1 .12 .14 1"/>
+      <geom type="box" size=".12 .16 .025" pos=".35 0 -.105" mass="2" rgba=".17 .21 .24 1"/>
+      <geom name="front_caster" size=".023" pos=".25 0 -.145" priority="1" friction=".03 .001 .0001" mass=".1"/>
+      <geom name="rear_caster" size=".023" pos="-.25 0 -.145" priority="1" friction=".03 .001 .0001" mass=".1"/>
+      <body name="left_wheel" pos="0 .26 -.09">
+        <joint name="left_wheel_joint" type="hinge" axis="0 1 0" damping=".05"/>
+        <geom type="cylinder" size=".08 .035" euler="90 0 0" mass="1" rgba=".1 .12 .14 1"/>
+      </body>
+      <body name="right_wheel" pos="0 -.26 -.09">
+        <joint name="right_wheel_joint" type="hinge" axis="0 1 0" damping=".05"/>
+        <geom type="cylinder" size=".08 .035" euler="90 0 0" mass="1" rgba=".1 .12 .14 1"/>
+      </body>
       <geom type="box" size=".035 .07 .035" pos=".14 0 .28" mass=".1" rgba=".19 .26 .3 1"/>
       <camera name="camera" pos=".179 0 .28" xyaxes="0 -1 0 0 0 1" fovy="58"/>
       <site name="imu" size=".007"/>
@@ -14,6 +22,10 @@
       <site name="scan_right" pos=".11 0 .345" zaxis="1 -.22 0" size=".008"/>
     </body>
   </worldbody>
+  <actuator>
+    <velocity name="left_wheel_drive" joint="left_wheel_joint" kv="2" ctrlrange="-18 18"/>
+    <velocity name="right_wheel_drive" joint="right_wheel_joint" kv="2" ctrlrange="-18 18"/>
+  </actuator>
   <sensor>
     <rangefinder name="lidar_center" site="scan_center"/>
     <rangefinder name="lidar_left" site="scan_left"/>

@@ -10,6 +10,9 @@ objects:
     count: 3
     spacing: [0, 0.2, 0]
     mobility: dynamic
+  - model: models/warehouse_pushback/pallet.xml
+    pose: {xyz: [1.45, 0, 0.02], rpy: [0, 0, 0]}
+    mobility: dynamic
 environment:
   ground_plane: true
   light: true
