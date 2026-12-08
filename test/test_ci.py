@@ -189,3 +189,9 @@ def test_headless_progress_requires_advancing_time(tmp_path):
     assert subprocess.run(command).returncode != 0
     log.write_text("MuJoCo stepping: time=0.002000\nMuJoCo stepping: time=0.102000\n")
     assert subprocess.run(command).returncode == 0
+
+
+def test_visual_probe_accepts_hidden_scene_ready_status():
+    script = (ROOT / "script/ci/record_viewer.py").read_text()
+    assert """page.locator('[data-status="scene-ready"]').wait_for(state="attached",""" in script
+    assert 'canvas.wait_for(state="visible")' in script
