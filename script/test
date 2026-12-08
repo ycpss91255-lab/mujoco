@@ -15,12 +15,14 @@ select_scopes() {
       *.md|*.rst|doc/*|*/doc/*|LICENSE|.github/CODEOWNERS|dependabot.yml|.github/dependabot.yml|.github/workflows/base-version-monitor.yaml)
         printf 'docs\n' ;;
       script/ci/headless_*|script/ci/scene_terminal.py)
-        printf 'headless\n' ;;
+        printf 'unit\nheadless\n' ;;
       script/ci/stream_smoke.sh|script/ci/checkout_smoke.sh|script/ci/ros_probe.py)
-        printf 'stream\n' ;;
+        printf 'unit\nstream\n' ;;
       script/ci/stream_visual_e2e.sh|script/ci/record_viewer*)
-        printf 'visual\n' ;;
-      script/ci/ros_example.sh|script/ci/ros_motion_probe.py|example/ros2/*)
+        printf 'unit\nvisual\n' ;;
+      script/ci/ros_example.sh|script/ci/ros_motion_probe.py)
+        printf 'unit\nros\n' ;;
+      example/ros2/*)
         printf 'ros\n' ;;
       test/fixtures/*)
         printf 'unit\nheadless\nvisual\n' ;;
@@ -31,6 +33,25 @@ select_scopes() {
     esac
   done
 }
+
+cleanup_test_image() {
+  local image tag
+  image="$(docker image ls --filter "reference=*/$snapshot_slug:test" --format '{{.Repository}}:{{.Tag}}')" || return
+  while IFS= read -r tag; do
+    [[ -n $tag ]] || continue
+    docker image rm "$tag" || return
+  done <<< "$image"
+}
+
+run_unit() (
+  if [[ ${MUJOCO_TEST_SNAPSHOT:-0} == 1 ]]; then
+    snapshot_slug="$(./script/checkout_identity.sh slug)"
+    trap 'cleanup_test_image || exit 1' EXIT
+  fi
+  ./script/checkout_identity.sh isolate
+  just docker build --no-prune -t test
+  just docker run -t test -- bash script/ci/unit.sh
+)
 
 scopes=all
 if [[ $1 == --changed ]]; then
@@ -52,11 +73,7 @@ for scope in unit docs headless stream visual ros; do
   if [[ $scope == docs && $'\n'"$scopes"$'\n' == *$'\nunit\n'* ]]; then continue; fi
   printf 'Local checks: %s\n' "$scope"
   case "$scope" in
-    unit)
-      ./script/checkout_identity.sh isolate
-      just docker build --no-prune -t test
-      just docker run -t test -- bash script/ci/unit.sh
-      ;;
+    unit) run_unit ;;
     docs)
       docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
         --mount "type=bind,source=$PWD,target=/w,readonly" -w /w python:3.12 \

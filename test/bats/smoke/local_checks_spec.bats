@@ -6,7 +6,7 @@ setup() {
   git init -q -b main "$repo"
   cd "$repo"
   git config user.name Fixture
-  git config user.email 54975526+ycpss91255@users.noreply.github.com
+  git config user.email fixture@example.invalid
   mkdir -p script .githooks "$BATS_TEST_TMPDIR/bin"
   cp "$source_root/script/test" script/
   cp "$source_root/.githooks/pre-push" .githooks/
@@ -16,7 +16,13 @@ setup() {
     cat > "$BATS_TEST_TMPDIR/bin/$command" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$CHECK_LOG"
-if [[ ${0##*/} == docker && ${FAIL_DOCS:-0} == 1 ]]; then
+if [[ ${0##*/} == docker && $1 == image && $2 == ls ]]; then
+  printf 'local/%s:test\n' "$(./script/checkout_identity.sh slug)"
+fi
+if [[ ${0##*/} == just && $2 == run && ${FAIL_UNIT:-0} == 1 ]]; then
+  exit 1
+fi
+if [[ ${0##*/} == docker && $1 == run && ${FAIL_DOCS:-0} == 1 ]]; then
   printf 'documentation check failed\n' >&2
   exit 1
 fi
@@ -25,7 +31,11 @@ MOCK
   done
   cat > script/checkout_identity.sh <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >> "$CHECK_LOG"
+if [[ $1 == slug ]]; then
+  printf 'mujoco-%s\n' "${PWD##*/}"
+else
+  printf '%s\n' "$*" >> "$CHECK_LOG"
+fi
 MOCK
   chmod +x script/checkout_identity.sh
   mkdir -p script/ci
@@ -122,11 +132,49 @@ MOCK
   [ -z "$(git ls-remote origin refs/heads/topic)" ]
 }
 
+@test "changed CI scripts run unit and their runtime scopes" {
+  for entry in headless_progress.py:headless_smoke.sh scene_terminal.py:headless_smoke.sh \
+    stream_smoke.sh:stream_smoke.sh checkout_smoke.sh:stream_smoke.sh ros_probe.py:stream_smoke.sh \
+    stream_visual_e2e.sh:stream_visual_e2e.sh record_viewer.py:stream_visual_e2e.sh \
+    ros_motion_probe.py:ros_example.sh; do
+    path="script/ci/${entry%:*}"
+    : > "$CHECK_LOG"
+    printf ':\n' >> "$path"
+    run bash script/test --changed
+    [ "$status" -eq 0 ]
+    grep -Fx 'just docker build --no-prune -t test' "$CHECK_LOG"
+    grep -F "${entry#*:} " "$CHECK_LOG"
+    if git ls-files --error-unmatch "$path" >/dev/null 2>&1; then
+      git restore "$path"
+    else
+      rm "$path"
+    fi
+  done
+}
+
+@test "hook removes the snapshot test image after unit success and failure" {
+  git switch -qc topic
+  mkdir test
+  touch test/test_unit.py
+  git add test
+  git commit -qm topic
+  git switch -q main
+  git config --local core.hooksPath .githooks
+  for FAIL_UNIT in 0 1; do
+    export FAIL_UNIT
+    : > "$CHECK_LOG"
+    run git push --dry-run origin topic
+    [ "$status" -eq "$FAIL_UNIT" ]
+    grep -Eq '^docker image rm local/mujoco-.+:test$' "$CHECK_LOG"
+  done
+}
+
 @test "changed runtime scopes compose without running unrelated runtime checks" {
   touch script/ci/headless_progress.py script/ci/ros_motion_probe.py
   run bash script/test --changed
   [ "$status" -eq 0 ]
   grep -Fx 'headless_smoke.sh --check-frozen' "$CHECK_LOG"
   grep -Fx 'ros_example.sh ' "$CHECK_LOG"
-  ! grep -Eq '^(just|stream_smoke.sh|stream_visual_e2e.sh) ' "$CHECK_LOG"
+  grep -Fx 'just docker build --no-prune -t test' "$CHECK_LOG"
+  ! grep -Eq '^(stream_smoke.sh|stream_visual_e2e.sh) ' "$CHECK_LOG"
 }

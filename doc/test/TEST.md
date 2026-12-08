@@ -26,7 +26,8 @@ Run `./script/test --changed` to check whitespace and select checks from
 changes since the merge base with `origin/main`. It includes staged, unstaged,
 and untracked files. Documentation and repository metadata paths run README
 parity in a `python:3.12` container that installs pytest. Changes to tests and
-stage-specific CI scripts select their corresponding suites. Shared files and
+stage-specific CI scripts select their corresponding suites. Runtime CI scripts
+also select the unit suite, which tests those scripts. Shared files and
 other paths select the full suite. Set `MUJOCO_TEST_BASE` to override the base.
 
 The unit scope uses the existing checkout isolation helper. It may add image
@@ -35,7 +36,9 @@ the tests.
 
 Install the hook with `git config --local core.hooksPath .githooks`.
 It runs `script/test --changed` on each outgoing branch tip in a
-temporary worktree. Existing branches compare with their remote tip.
+temporary worktree. The hook removes the worktree’s isolated test image
+after the unit check, including when the check fails. Direct runs keep their test
+image for reuse. Existing branches compare with their remote tip.
 New branches compare with the remote-tracking main branch. Use
 `git push --no-verify` to skip the hook for one push.
 
