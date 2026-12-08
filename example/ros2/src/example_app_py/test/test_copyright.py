@@ -21,5 +21,5 @@ import pytest
 @pytest.mark.linter
 def test_copyright() -> None:
     """Every source file carries an accepted licence header."""
-    rc = main(argv=[".", "test"])
-    assert rc == 0, "Found errors"
+    rc = main(argv=['.', 'test'])
+    assert rc == 0, 'Found errors'

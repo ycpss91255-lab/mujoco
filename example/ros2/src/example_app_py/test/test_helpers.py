@@ -27,8 +27,8 @@ from sensor_msgs.msg import Image
 
 def test_default_topics_match_the_example() -> None:
     """The nodes default to the camera image and velocity command topics."""
-    assert DEFAULT_CAMERA_TOPIC == "/camera_bot/camera/color/image_raw"
-    assert DEFAULT_CMD_VEL_TOPIC == "/cmd_vel"
+    assert DEFAULT_CAMERA_TOPIC == '/camera_bot/camera/color/image_raw'
+    assert DEFAULT_CMD_VEL_TOPIC == '/cmd_vel'
 
 
 def test_describe_image_summarises_resolution_and_frame() -> None:
@@ -36,12 +36,12 @@ def test_describe_image_summarises_resolution_and_frame() -> None:
     msg = Image()
     msg.width = 1280
     msg.height = 720
-    msg.encoding = "rgb8"
-    msg.header.frame_id = "camera_bot_camera_color_optical_frame"
+    msg.encoding = 'rgb8'
+    msg.header.frame_id = 'camera_bot_camera_color_optical_frame'
     summary = describe_image(msg)
-    assert "1280x720" in summary
-    assert "rgb8" in summary
-    assert "camera_bot_camera_color_optical_frame" in summary
+    assert '1280x720' in summary
+    assert 'rgb8' in summary
+    assert 'camera_bot_camera_color_optical_frame' in summary
 
 
 def test_make_twist_sets_only_planar_components() -> None:

@@ -31,12 +31,12 @@ Run::
 
 from __future__ import annotations
 
-import rclpy
 from geometry_msgs.msg import Twist
+import rclpy
 from rclpy.node import Node
 
 # Conventional ROS 2 topic for velocity commands.
-DEFAULT_CMD_VEL_TOPIC = "/cmd_vel"
+DEFAULT_CMD_VEL_TOPIC = '/cmd_vel'
 
 
 def make_twist(linear_x: float, angular_z: float) -> Twist:
@@ -70,33 +70,33 @@ class CmdVelPublisher(Node):
 
     def __init__(self) -> None:
         """Declare velocity parameters and start the publish timer."""
-        super().__init__("cmd_vel_publisher")
-        self.declare_parameter("cmd_vel_topic", DEFAULT_CMD_VEL_TOPIC)
-        self.declare_parameter("linear_x", 0.5)
-        self.declare_parameter("angular_z", 0.3)
+        super().__init__('cmd_vel_publisher')
+        self.declare_parameter('cmd_vel_topic', DEFAULT_CMD_VEL_TOPIC)
+        self.declare_parameter('linear_x', 0.5)
+        self.declare_parameter('angular_z', 0.3)
         topic = (
-            self.get_parameter("cmd_vel_topic")
+            self.get_parameter('cmd_vel_topic')
             .get_parameter_value()
             .string_value
         )
         self.publisher = self.create_publisher(Twist, topic, 10)
         self.timer = self.create_timer(0.1, self.on_timer)
         self.tick_count = 0
-        self.get_logger().info(f"publishing on {topic}")
+        self.get_logger().info(f'publishing on {topic}')
 
     def on_timer(self) -> None:
         """Publish one Twist built from the current parameter values."""
         linear_x = (
-            self.get_parameter("linear_x").get_parameter_value().double_value
+            self.get_parameter('linear_x').get_parameter_value().double_value
         )
         angular_z = (
-            self.get_parameter("angular_z").get_parameter_value().double_value
+            self.get_parameter('angular_z').get_parameter_value().double_value
         )
         self.publisher.publish(make_twist(linear_x, angular_z))
         self.tick_count += 1
         self.get_logger().info(
-            f"[CMD_VEL OK] #{self.tick_count} "
-            f"linear_x={linear_x} angular_z={angular_z}"
+            f'[CMD_VEL OK] #{self.tick_count} '
+            f'linear_x={linear_x} angular_z={angular_z}'
         )
 
 
@@ -114,5 +114,5 @@ def main(args: list[str] | None = None) -> None:
             rclpy.shutdown()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

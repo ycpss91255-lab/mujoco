@@ -38,7 +38,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import Image
 
 # Default image topic for a camera in the /camera_bot namespace.
-DEFAULT_CAMERA_TOPIC = "/camera_bot/camera/color/image_raw"
+DEFAULT_CAMERA_TOPIC = '/camera_bot/camera/color/image_raw'
 
 
 def describe_image(msg: Image) -> str:
@@ -60,8 +60,8 @@ def describe_image(msg: Image) -> str:
 
     """
     return (
-        f"frame {msg.width}x{msg.height} encoding={msg.encoding} "
-        f"frame_id={msg.header.frame_id}"
+        f'frame {msg.width}x{msg.height} encoding={msg.encoding} '
+        f'frame_id={msg.header.frame_id}'
     )
 
 
@@ -70,10 +70,10 @@ class CameraSubscriber(Node):
 
     def __init__(self) -> None:
         """Declare the camera_topic parameter and create the subscription."""
-        super().__init__("camera_subscriber")
-        self.declare_parameter("camera_topic", DEFAULT_CAMERA_TOPIC)
+        super().__init__('camera_subscriber')
+        self.declare_parameter('camera_topic', DEFAULT_CAMERA_TOPIC)
         topic = (
-            self.get_parameter("camera_topic")
+            self.get_parameter('camera_topic')
             .get_parameter_value()
             .string_value
         )
@@ -81,13 +81,13 @@ class CameraSubscriber(Node):
             Image, topic, self.on_image, 10
         )
         self.frame_count = 0
-        self.get_logger().info(f"subscribed to {topic}")
+        self.get_logger().info(f'subscribed to {topic}')
 
     def on_image(self, msg: Image) -> None:
         """Count and log one received frame."""
         self.frame_count += 1
         self.get_logger().info(
-            f"[FRAME OK] #{self.frame_count} {describe_image(msg)}"
+            f'[FRAME OK] #{self.frame_count} {describe_image(msg)}'
         )
 
 
@@ -105,5 +105,5 @@ def main(args: list[str] | None = None) -> None:
             rclpy.shutdown()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

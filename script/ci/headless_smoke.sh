@@ -12,10 +12,10 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${HEADLESS_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --target headless --tag "$image" .
+  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target headless --tag "$image" .
 fi
 docker run -d --init --name "$name" --label owner=mujoco-codex "$image"
-docker top "$name" -eo pid,args | awk 'NR > 1 && /sleep infinity$/ { found = 1 } END { exit !found }'
+bash script/ci/wait_idle.sh "$name"
 docker exec "$name" bash -ec 'echo "$$" >/tmp/scene.pid; exec mj-up scene /opt/mujoco/example/models/pendulum/pendulum.xml' >"$work/run.log" 2>&1 &
 workload=$!
 for ((attempt=0; attempt<80; attempt++)); do

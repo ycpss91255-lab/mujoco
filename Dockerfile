@@ -566,7 +566,6 @@ HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 
 FROM devel AS stream
-ENV MJ_STREAM=1
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 

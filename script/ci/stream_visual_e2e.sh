@@ -14,7 +14,7 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --target stream --tag "$sim_image" .
+  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$sim_image" .
 fi
 if [[ -z "${VIEWER_IMAGE:-}" ]] && ! docker pull "$viewer_image"; then
   git init --quiet "$work/viewer"

@@ -12,13 +12,13 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --target stream --tag "$image" .
+  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$image" .
 fi
 export ROS_DOMAIN_ID
 ROS_DOMAIN_ID="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-docker run -d --init --name "$name-app" --label owner=mujoco-codex --network host \
+docker run -d --init --name "$name-app" --label owner=mujoco-codex --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -v "$PWD/example/ros2/src:/ws/src:ro" \
   -w /ws ros:jazzy sleep infinity
 docker exec "$name-app" bash -ec '
@@ -28,7 +28,7 @@ docker exec "$name-app" bash -ec '
   colcon test-result --verbose
 ' >"$work/colcon.log" 2>&1
 tail -5 "$work/colcon.log"
-docker run -d --init --name "$name-sim" --label owner=mujoco-codex --network host \
+docker run -d --init --name "$name-sim" --label owner=mujoco-codex --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -e "MJ_WS_PORT=$port" \
   -e MJ_IO_PLUGIN=mjviz.ros:setup_ros "$image"
 docker exec "$name-sim" mj-up scene /opt/mujoco/example/camera_bot.yaml >"$work/sim.log" 2>&1 &
@@ -42,7 +42,7 @@ done
 curl -fsS "$base/healthz"
 docker exec "$name-app" bash -ec '
   source /opt/ros/jazzy/setup.bash
-  timeout 15 ros2 topic echo /joint_states --once
+  timeout 15 ros2 topic echo /joint_states sensor_msgs/msg/JointState --once --no-daemon
 ' >"$work/joints.log"
 grep -F robot_left_wheel_joint "$work/joints.log"
 docker exec "$name-app" bash -ec '

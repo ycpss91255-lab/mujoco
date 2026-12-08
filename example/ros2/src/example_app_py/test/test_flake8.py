@@ -22,6 +22,6 @@ import pytest
 def test_flake8() -> None:
     """Source files are flake8-clean."""
     rc, errors = main_with_errors(argv=[])
-    assert rc == 0, "Found %d code style errors / warnings:\n" % len(
+    assert rc == 0, 'Found %d code style errors / warnings:\n' % len(
         errors
-    ) + "\n".join(errors)
+    ) + '\n'.join(errors)
