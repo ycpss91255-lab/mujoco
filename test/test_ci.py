@@ -10,8 +10,9 @@ def test_workflow_requires_simulation_smoke_and_browser():
     assert "\n  demo-video:" not in workflow
     assert "DEMO_VIDEO_TOKEN" not in workflow
     rollup, release = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)
-    assert "needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]" in rollup
+    assert "needs: [tag-format, commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e]" in rollup
     assert "needs.demo-video" not in rollup
+    assert "TAG_FORMAT: ${{ needs.tag-format.result }}" in rollup
     assert "UNIT: ${{ needs.unit.result }}" in rollup
     assert "HEADLESS: ${{ needs.headless-smoke.result }}" in rollup
     assert "VISUAL: ${{ needs.stream-visual-e2e.result }}" in rollup
@@ -23,7 +24,7 @@ def test_workflow_requires_simulation_smoke_and_browser():
 
 def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
-    checks = {"ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success",
+    checks = {"TAG_FORMAT": "success", "ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success",
               "HEADLESS": "success", "VISUAL": "success"}
     result = subprocess.run(["bash", rollup], env=checks, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
