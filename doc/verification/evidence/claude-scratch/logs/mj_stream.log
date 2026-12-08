@@ -1,0 +1,167 @@
+./script/build.sh "$@"
+{"timestamp":"2026-12-08T01:08:38.105508Z","severity_text":"INFO","severity_number":9,"body":"build_bootstrap","attributes":{"service.name":"build","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":640,"thread.id":"559368","display":"First run — bootstrapping..."}}
+{"timestamp":"2026-12-08T01:08:55.751866Z","severity_text":"WARN","severity_number":13,"body":"lifecycle_restart_invalid","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":151,"thread.id":"559708","display":"setup.toml:[lifecycle] restart is invalid (not one of no/always/unless-stopped/on-failure/on-failure:N), so the restart field is omitted (restart=)","restart":""}}
+{"timestamp":"2026-12-08T01:08:55.840223Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1018,"thread.id":"559708","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
+{"timestamp":"2026-12-08T01:08:55.863977Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1033,"thread.id":"559708","display":"[setup] these files sit directly under [local path not retained] and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
+{"timestamp":"2026-12-08T01:08:55.904022Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":2516,"thread.id":"559708","display":".env / .env.generated / compose.yaml updated"}}
+[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-7382505678b5  WS=[local path not retained]
+[build] ────────────────────────────────────────────────────────────
+[build] Files
+[build]   setup.toml   : [local path not retained]
+[build]   local override: [local path not retained] (overrides in: image, project)
+[build]   .env         : [local path not retained]
+[build]   compose.yaml : [local path not retained]
+[build] Identity
+[build]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[build]   hardware     : x86_64
+[build]   image / tag  : cyc/mujoco-mujoco-7382505678b5
+[build]   project      : mujoco-mujoco-7382505678b5
+[build]   workspace    : [local path not retained]
+[build] Variables
+[build]   ${USER_NAME} = cyc
+[build]   ${USER_UID}  = 1000
+[build]   ${USER_GROUP} = cyc
+[build]   ${USER_GID}  = 1000
+[build]   ${WS_PATH}   = [local path not retained]
+[build] setup.toml
+[build]   [[image.rules]]
+[build]     rule = string:mujoco
+[build]   [build]
+[build]     network = auto
+[build]   [[build.args]]
+[build]     key = APT_MIRROR_UBUNTU
+[build]     value = tw.archive.ubuntu.com
+[build]   [[build.args]]
+[build]     key = APT_MIRROR_DEBIAN
+[build]     value = mirror.twds.com.tw
+[build]   [[build.args]]
+[build]     key = TZ
+[build]     value = Asia/Taipei
+[build]   [deploy]
+[build]     gpu_mode = off
+[build]     gpu_count = all
+[build]     gpu_capabilities = gpu compute utility graphics
+[build]     gpu_runtime = auto
+[build]     dri_groups = auto
+[build]   [gui]
+[build]     mode = off
+[build]   [network]
+[build]     mode = host
+[build]     ipc = host
+[build]     pid = private
+[build]   [environment]
+[build]     env_8 = PYTHONPATH=[local path not retained]}/work/framework:/opt/mujoco
+[build]   [security]
+[build]     privileged = false
+[build]   [[volumes]]
+[build]     source = ${WS_PATH}
+[build]     target = [local path not retained]}/work
+[build]   [[volumes]]
+[build]     source = ${WS_PATH}/ros/log
+[build]     target = [local path not retained]}/.ros/log
+[build] Resolved
+[build]   GPU enabled : false  count=all  caps=gpu compute utility graphics
+[build]   GUI enabled : true
+[build]   network     : host  ipc=host  pid=private  privileged=false
+[build]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[build] Customize: just docker setup-tui  |  just docker build --setup  |  edit setup.toml
+[build] ────────────────────────────────────────────────────────────
+ Image cyc/mujoco-mujoco-7382505678b5:stream Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 987B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 32.30kB done
+#2 WARN: InvalidDefaultArgInFrom: Default value for ARG ${TEST_TOOLS_IMAGE} results in empty or invalid base image name (line 573)
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/osrf/ros:jazzy-desktop-full
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 459B done
+#4 DONE 0.0s
+
+#5 [sys 1/5] FROM docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8
+#5 resolve docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 148.89kB 0.0s done
+#6 DONE 0.1s
+
+#7 [devel  8/15] COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
+#7 CACHED
+
+#8 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#8 CACHED
+
+#9 [devel  9/15] RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
+#9 CACHED
+
+#10 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#10 CACHED
+
+#11 [devel  7/15] COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
+#11 CACHED
+
+#12 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#12 CACHED
+
+#13 [devel  3/15] RUN python3 -m venv --system-site-packages /opt/mujoco-venv     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
+#13 CACHED
+
+#14 [devel 10/15] COPY --chmod=0755 ./script/entrypoint.sh /entrypoint.sh
+#14 CACHED
+
+#15 [devel-base 1/1] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         -o Dpkg::Options::="--force-confdef"         -o Dpkg::Options::="--force-confold"         sudo         ca-certificates         git         vim         tmux         terminator         curl         wget         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#15 CACHED
+
+#16 [devel  2/15] COPY requirements.txt /opt/mujoco/requirements.txt
+#16 CACHED
+
+#17 [devel  4/15] COPY mjviz /opt/mujoco/mjviz
+#17 CACHED
+
+#18 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#18 CACHED
+
+#19 [devel  1/15] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends       ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri     && apt-get clean && rm -rf /var/lib/apt/lists/*     && dpkg-query -W > /usr/local/share/base/packages.txt
+#19 CACHED
+
+#20 [sys 4/5] RUN sed -i "[redacted]@g" /etc/apt/sources.list || true;     /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         tzdata         locales         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen &&     locale-gen &&     update-locale LANG="en_US.UTF-8" &&     ln -snf /usr/share/zoneinfo/"Asia/Taipei" /etc/localtime && echo "Asia/Taipei" > /etc/timezone &&     mkdir -p /usr/local/share/base &&     _ref_digest="";     case "osrf/ros:jazzy-desktop-full" in       *@sha256:*) _ref_digest="sha256:osrf/ros:jazzy-desktop-full" ;;     esac;     {       echo "base_image_ref=osrf/ros:jazzy-desktop-full";       if [ -n "${_ref_digest}" ]; then         echo "base_image_pin=digest";       else         echo "base_image_pin=none";       fi;       echo "base_image_digest=";       sed -n 's/^PRETTY_NAME=/base_os=/p' /etc/os-release;     } > /usr/local/share/base/base-image.env &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#20 CACHED
+
+#21 [devel  6/15] COPY example /opt/mujoco/example
+#21 CACHED
+
+#22 [sys 3/5] COPY .base/dist/script/docker/build/80-base-retries /etc/apt/apt.conf.d/80-base-retries
+#22 CACHED
+
+#23 [sys 2/5] COPY --chmod=0755 .base/dist/script/docker/build/apt-retry.sh /usr/local/libexec/base/apt-retry.sh
+#23 CACHED
+
+#24 [devel 11/15] COPY --chmod=0755 .base/dist/script/docker/runtime/ /usr/local/lib/base/
+#24 CACHED
+
+#25 [devel  5/15] COPY framework /opt/mujoco/framework
+#25 CACHED
+
+#26 [devel 15/15] WORKDIR [local path not retained]
+#26 CACHED
+
+#27 exporting to image
+#27 exporting layers 0.0s done
+#27 exporting manifest sha256:35f3a8e8f08e3af3fdf3cd7c445b9026c6a8e2ab85c73c4e61c2c8951ac7b199 0.0s done
+#27 exporting config sha256:103d9aafae288246cc7df1131813d78b2b89948c0377805a267ef84582aee896 0.0s done
+#27 exporting attestation manifest sha256:14c5aef7405e5b82abc020486588bd880898fe185fc1cabc6a1aad17e729396e 0.0s done
+#27 exporting manifest list sha256:8d5f053dadcc35569bde65cdc050a430a3cbabf732c4a0d3dea1fe377b423619 0.0s done
+#27 naming to docker.io/cyc/mujoco-mujoco-7382505678b5:stream done
+#27 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:stream 0.0s done
+#27 DONE 0.3s
+
+#28 resolving provenance for metadata file
+#28 DONE 0.0s
+ Image cyc/mujoco-mujoco-7382505678b5:stream Built

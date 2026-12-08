@@ -1,0 +1,195 @@
+9e54369ca0896755d14a08563cf03b079ab8b1bc5fe0c7ba56c1cc6c7202f559
+okmjviz.v1 qpos changed over 0.258 sim seconds
+/clock advanced and /joint_states reported a moving swing joint
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 199B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${STREAM_IMAGE} results in empty or invalid base image name (line 2)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/parity-codex-679669/mujoco:stream
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/1] FROM docker.io/parity-codex-679669/mujoco:stream@sha256:b56cb341619ef7293a87adbd0d5077ff5afac8369e48b68167cb601ab9b8deb5
+#4 resolve docker.io/parity-codex-679669/mujoco:stream@sha256:b56cb341619ef7293a87adbd0d5077ff5afac8369e48b68167cb601ab9b8deb5 0.0s done
+#4 CACHED
+
+#5 exporting to image
+#5 exporting layers 0.0s done
+#5 exporting manifest sha256:9788960b91e989ecd259276f84d7978b138e72d5ecdbbb532bc23fd97af8e1b7 done
+#5 exporting config sha256:55eebf438f5929dd526b0fff389286b924e95064f14263f7dc1df9aea2a1cc98 done
+#5 exporting attestation manifest sha256:4f898399d4a7c124d1ce74a8b3a3d8263123f5b059ae930066c8ef2819adb24f 0.0s done
+#5 exporting manifest list sha256:518e347815840dba1fa94d0b75c9391b4035e96a3b8a087ca3841e5377703686 0.0s done
+#5 naming to docker.io/library/mujoco-checkout-viewer:ykykb2o4p3
+#5 naming to docker.io/library/mujoco-checkout-viewer:ykykb2o4p3 done
+#5 unpacking to docker.io/library/mujoco-checkout-viewer:ykykb2o4p3 0.0s done
+#5 DONE 0.2s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${STREAM_IMAGE} results in empty or invalid base image name (line 2)
+Checkout overrides are in [local path not retained]
+{"timestamp":"2026-12-08T01:16:14.718620Z","severity_text":"WARN","severity_number":13,"body":"lifecycle_restart_invalid","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":151,"thread.id":"318","display":"setup.toml:[lifecycle] restart is invalid (not one of no/always/unless-stopped/on-failure/on-failure:N), so the restart field is omitted (restart=)","restart":""}}
+{"timestamp":"2026-12-08T01:16:14.773182Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1018,"thread.id":"318","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
+{"timestamp":"2026-12-08T01:16:14.789375Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1033,"thread.id":"318","display":"[setup] these files sit directly under [local path not retained] and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
+{"timestamp":"2026-12-08T01:16:14.816412Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":2516,"thread.id":"318","display":".env / .env.generated / compose.yaml updated"}}
+[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-5f0d9b463354  WS=[local path not retained]
+  mkdir -p [local path not retained]
+[run] ────────────────────────────────────────────────────────────
+[run] Files
+[run]   setup.toml   : [local path not retained]
+[run]   local override: [local path not retained] (overrides in: environment, volumes, image, project)
+[run]   .env         : [local path not retained]
+[run]   compose.yaml : [local path not retained]
+[run] Identity
+[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   hardware     : x86_64
+[run]   image / tag  : cyc/mujoco-mujoco-5f0d9b463354
+[run]   project      : mujoco-mujoco-5f0d9b463354
+[run]   workspace    : [local path not retained]
+[run] Variables
+[run]   ${USER_NAME} = cyc
+[run]   ${USER_UID}  = 1000
+[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GID}  = 1000
+[run]   ${WS_PATH}   = [local path not retained]
+[run] setup.toml
+[run]   [[image.rules]]
+[run]     rule = string:mujoco
+[run]   [build]
+[run]     network = auto
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_UBUNTU
+[run]     value = tw.archive.ubuntu.com
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_DEBIAN
+[run]     value = mirror.twds.com.tw
+[run]   [[build.args]]
+[run]     key = TZ
+[run]     value = Asia/Taipei
+[run]   [deploy]
+[run]     gpu_mode = off
+[run]     gpu_count = all
+[run]     gpu_capabilities = gpu compute utility graphics
+[run]     gpu_runtime = auto
+[run]     dri_groups = auto
+[run]   [gui]
+[run]     mode = off
+[run]   [network]
+[run]     mode = host
+[run]     ipc = host
+[run]     pid = private
+[run]   [environment]
+[run]     env_8 = PYTHONPATH=[local path not retained]}/work/framework:/opt/mujoco
+[run]   [security]
+[run]     privileged = false
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}
+[run]     target = [local path not retained]}/work
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}/ros/log
+[run]     target = [local path not retained]}/.ros/log
+[run] Resolved
+[run]   GPU enabled : false  count=all  caps=gpu compute utility graphics
+[run]   GUI enabled : true
+[run]   network     : host  ipc=host  pid=private  privileged=false
+[run]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[run] Customize: just docker setup-tui  |  just docker run --setup  |  edit setup.toml
+[run] ────────────────────────────────────────────────────────────
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Creating
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Created
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Starting
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Started
+16aa4f825166dde035e6b67a786893df855113d19668befaf65975c53f42651c
+Checkout overrides are in [local path not retained]
+{"timestamp":"2026-12-08T01:16:34.923592Z","severity_text":"WARN","severity_number":13,"body":"lifecycle_restart_invalid","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":151,"thread.id":"3191","display":"setup.toml:[lifecycle] restart is invalid (not one of no/always/unless-stopped/on-failure/on-failure:N), so the restart field is omitted (restart=)","restart":""}}
+{"timestamp":"2026-12-08T01:16:34.978734Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1018,"thread.id":"3191","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
+{"timestamp":"2026-12-08T01:16:34.995581Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1033,"thread.id":"3191","display":"[setup] these files sit directly under [local path not retained] and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
+{"timestamp":"2026-12-08T01:16:35.250756Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":2516,"thread.id":"3191","display":".env / .env.generated / compose.yaml updated"}}
+[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-19ef378f2904  WS=[local path not retained]
+[run] ────────────────────────────────────────────────────────────
+[run] Files
+[run]   setup.toml   : [local path not retained]
+[run]   local override: [local path not retained] (overrides in: environment, volumes, image, project)
+[run]   .env         : [local path not retained]
+[run]   compose.yaml : [local path not retained]
+[run] Identity
+[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   hardware     : x86_64
+[run]   image / tag  : cyc/mujoco-mujoco-19ef378f2904
+[run]   project      : mujoco-mujoco-19ef378f2904
+[run]   workspace    : [local path not retained]
+[run] Variables
+[run]   ${USER_NAME} = cyc
+[run]   ${USER_UID}  = 1000
+[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GID}  = 1000
+[run]   ${WS_PATH}   = [local path not retained]
+[run] setup.toml
+[run]   [[image.rules]]
+[run]     rule = string:mujoco
+[run]   [build]
+[run]     network = auto
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_UBUNTU
+[run]     value = tw.archive.ubuntu.com
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_DEBIAN
+[run]     value = mirror.twds.com.tw
+[run]   [[build.args]]
+[run]     key = TZ
+[run]     value = Asia/Taipei
+[run]   [deploy]
+[run]     gpu_mode = off
+[run]     gpu_count = all
+[run]     gpu_capabilities = gpu compute utility graphics
+[run]     gpu_runtime = auto
+[run]     dri_groups = auto
+[run]   [gui]
+[run]     mode = off
+[run]   [network]
+[run]     mode = host
+[run]     ipc = host
+[run]     pid = private
+[run]   [environment]
+[run]     env_8 = PYTHONPATH=[local path not retained]}/work/framework:/opt/mujoco
+[run]   [security]
+[run]     privileged = false
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}
+[run]     target = [local path not retained]}/work
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}/ros/log
+[run]     target = [local path not retained]}/.ros/log
+[run] Resolved
+[run]   GPU enabled : false  count=all  caps=gpu compute utility graphics
+[run]   GUI enabled : true
+[run]   network     : host  ipc=host  pid=private  privileged=false
+[run]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[run] Customize: just docker setup-tui  |  just docker run --setup  |  edit setup.toml
+[run] ────────────────────────────────────────────────────────────
+ Container mujoco-mujoco-19ef378f2904-stream-1 Creating
+ Container mujoco-mujoco-19ef378f2904-stream-1 Created
+ Container mujoco-mujoco-19ef378f2904-stream-1 Starting
+ Container mujoco-mujoco-19ef378f2904-stream-1 Started
+739af7bc88dd7729533c566f4a53a8a4bc9289472d6fc7fa17049d93141a462c
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Stopping
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Stopped
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Removing
+ Container mujoco-mujoco-5f0d9b463354-stream-1 Removed
+{"timestamp":"2026-12-08T01:16:41.586506Z","severity_text":"INFO","severity_number":9,"body":"reclaim_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":791,"thread.id":"5714","display":"scoped reclaim: 11 labelled network(s); keeping 11 whose checkout still exists, 0 with a container attached, 0 inside the 6h grace window; left alone 0 that record no readable checkout path and 0 whose age could not be read.","scanned":"11","live":"11","attached":"0","young":"0","unattributable":"0","age_unreadable":"0"}}
+{"timestamp":"2026-12-08T01:16:42.185528Z","severity_text":"INFO","severity_number":9,"body":"reclaim_image_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":959,"thread.id":"5714","display":"scoped reclaim: 0 labelled build image(s); keeping 0 whose checkout still exists and 0 inside the grace window; left alone 0 that record no readable checkout path.","scanned":"0","live":"0","young":"0","unattributable":"0"}}
+Stopping one checkout removed its viewer and left the second checkout running
+time="2026-12-08T09:16:42+08:00" level=warning msg="Warning: No resource found to remove for project \"mujoco-mujoco-5f0d9b463354\"."
+{"timestamp":"2026-12-08T01:16:43.363009Z","severity_text":"INFO","severity_number":9,"body":"reclaim_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":791,"thread.id":"6222","display":"scoped reclaim: 11 labelled network(s); keeping 11 whose checkout still exists, 0 with a container attached, 0 inside the 6h grace window; left alone 0 that record no readable checkout path and 0 whose age could not be read.","scanned":"11","live":"11","attached":"0","young":"0","unattributable":"0","age_unreadable":"0"}}
+{"timestamp":"2026-12-08T01:16:43.936403Z","severity_text":"INFO","severity_number":9,"body":"reclaim_image_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":959,"thread.id":"6222","display":"scoped reclaim: 0 labelled build image(s); keeping 0 whose checkout still exists and 0 inside the grace window; left alone 0 that record no readable checkout path.","scanned":"0","live":"0","young":"0","unattributable":"0"}}
+ Container mujoco-mujoco-19ef378f2904-stream-1 Stopping
+ Container mujoco-mujoco-19ef378f2904-stream-1 Stopped
+ Container mujoco-mujoco-19ef378f2904-stream-1 Removing
+ Container mujoco-mujoco-19ef378f2904-stream-1 Removed
+{"timestamp":"2026-12-08T01:16:44.899585Z","severity_text":"INFO","severity_number":9,"body":"reclaim_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":791,"thread.id":"6638","display":"scoped reclaim: 11 labelled network(s); keeping 11 whose checkout still exists, 0 with a container attached, 0 inside the 6h grace window; left alone 0 that record no readable checkout path and 0 whose age could not be read.","scanned":"11","live":"11","attached":"0","young":"0","unattributable":"0","age_unreadable":"0"}}
+{"timestamp":"2026-12-08T01:16:45.463271Z","severity_text":"INFO","severity_number":9,"body":"reclaim_image_scan","attributes":{"service.name":"reclaim","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":959,"thread.id":"6638","display":"scoped reclaim: 0 labelled build image(s); keeping 0 whose checkout still exists and 0 inside the grace window; left alone 0 that record no readable checkout path.","scanned":"0","live":"0","young":"0","unattributable":"0"}}

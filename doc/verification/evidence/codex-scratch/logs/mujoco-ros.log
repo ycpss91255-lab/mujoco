@@ -1,0 +1,10 @@
+d5ad006cfddd95fbe5881a35cbba7095a544765a479c8d1f1fc49377bbcd0796
+Finished <<< example_app_cpp [2.78s]
+
+Summary: 2 packages finished [3.02s]
+  1 package had stderr output: example_app_py
+Summary: 22 tests, 0 errors, 0 failures, 2 skipped
+c1a43bcc83998ee2892a97743c88c11398db0d8122e5197af2a976f049e3e608
+ok- robot_left_wheel_joint
+Camera bot base moved 0.051 m
+[INFO] [1796692151.521660982] [camera_subscriber]: [FRAME OK] #1 frame 640x480 encoding=rgb8 frame_id=camera

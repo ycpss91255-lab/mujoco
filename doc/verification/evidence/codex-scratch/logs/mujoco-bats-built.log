@@ -1,0 +1,53 @@
+1..52
+ok 1 run.sh grants the Wayland host ACL to the configured user
+ok 2 run.sh grants the X11 host ACL under an X11 session
+ok 3 run.sh defaults to the X11 host ACL when XDG_SESSION_TYPE is unset
+ok 4 run.sh grants exactly one host ACL per invocation
+ok 5 run.sh interpolates USER_NAME into the Wayland ACL, not a fixed name
+ok 6 the base entrypoint orchestrator is installed and executable
+ok 7 entrypoint.sh is installed and executable
+ok 8 bash is available on PATH
+ok 9 ROS vendor and Python use MuJoCo 3.12.0
+ok 10 mj-up loads and steps the bundled pendulum
+ok 11 the reproducibility manifest is complete
+ok 12 the manifest names the base image this stage was built from
+ok 13 the manifest's digest field does not contradict the reference
+ok 14 the manifest records package versions, not just package names
+ok 15 build.sh -h exits 0
+ok 16 build.sh --help exits 0
+ok 17 build.sh -h prints usage
+ok 18 build.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+ok 19 run.sh -h exits 0
+ok 20 run.sh --help exits 0
+ok 21 run.sh -h prints usage
+ok 22 run.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+ok 23 exec.sh -h exits 0
+ok 24 exec.sh --help exits 0
+ok 25 exec.sh -h prints usage
+ok 26 stop.sh -h exits 0
+ok 27 stop.sh --help exits 0
+ok 28 stop.sh -h prints usage
+ok 29 build.sh detects zh from LANG=zh_TW.UTF-8
+ok 30 build.sh detects ja from LANG=ja_JP.UTF-8
+ok 31 build.sh defaults to en for LANG=en_US.UTF-8
+ok 32 build.sh SETUP_LANG overrides LANG
+ok 33 build.sh --help --lang zh-TW prints zh-TW usage (#222)
+ok 34 build.sh --help --lang zh-CN prints zh-CN usage (#222)
+ok 35 build.sh --help --lang ja prints ja usage (#222)
+ok 36 run.sh --help --lang zh-TW prints zh-TW usage (#222)
+ok 37 run.sh --help --lang ja prints ja usage (#222)
+ok 38 exec.sh --help --lang zh-TW prints zh-TW usage (#222)
+ok 39 exec.sh --help --lang ja prints ja usage (#222)
+ok 40 stop.sh --help --lang zh-TW prints zh-TW usage (#222)
+ok 41 stop.sh --help --lang ja prints ja usage (#222)
+ok 42 same-basename checkouts generate distinct image and project names
+ok 43 build run and stop reject a shared identity and support explicit opt-out
+ok 44 missing host.yaml uses defaults
+ok 45 quoted public address and nested stream settings resolve
+ok 46 invalid ports and misplaced public_ip fail
+ok 47 pre-run reports missing bind and pre-creates user-owned ROS logs
+ok 48 pre-run considers the selected service only
+ok 49 detached stream launches pinned viewer with defaults and project suffix
+ok 50 viewer skips foreground, headless, command arguments and opt out
+ok 51 docker receives host settings, read-only mount and viewer override
+ok 52 stop removes only the viewer for the selected project

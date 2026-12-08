@@ -1,0 +1,72 @@
+./script/run.sh "$@"
+[run] ────────────────────────────────────────────────────────────
+[run] Files
+[run]   setup.toml   : [local path not retained]
+[run]   local override: [local path not retained] (overrides in: image, project)
+[run]   .env         : [local path not retained]
+[run]   compose.yaml : [local path not retained]
+[run] Identity
+[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   hardware     : x86_64
+[run]   image / tag  : cyc/mujoco-mujoco-180cb18ee218
+[run]   project      : mujoco-mujoco-180cb18ee218
+[run]   workspace    : [local path not retained]
+[run] Variables
+[run]   ${USER_NAME} = cyc
+[run]   ${USER_UID}  = 1000
+[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GID}  = 1000
+[run]   ${WS_PATH}   = [local path not retained]
+[run] setup.toml
+[run]   [[image.rules]]
+[run]     rule = string:mujoco
+[run]   [build]
+[run]     network = auto
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_UBUNTU
+[run]     value = tw.archive.ubuntu.com
+[run]   [[build.args]]
+[run]     key = APT_MIRROR_DEBIAN
+[run]     value = mirror.twds.com.tw
+[run]   [[build.args]]
+[run]     key = TZ
+[run]     value = Asia/Taipei
+[run]   [deploy]
+[run]     gpu_mode = off
+[run]     gpu_count = all
+[run]     gpu_capabilities = gpu compute utility graphics
+[run]     gpu_runtime = auto
+[run]     dri_groups = auto
+[run]   [gui]
+[run]     mode = off
+[run]   [network]
+[run]     mode = host
+[run]     ipc = host
+[run]     pid = private
+[run]   [environment]
+[run]     env_8 = PYTHONPATH=[local path not retained]}/work/framework:/opt/mujoco
+[run]   [security]
+[run]     privileged = false
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}
+[run]     target = [local path not retained]}/work
+[run]   [[volumes]]
+[run]     source = ${WS_PATH}/ros/log
+[run]     target = [local path not retained]}/.ros/log
+[run] Resolved
+[run]   GPU enabled : false  count=all  caps=gpu compute utility graphics
+[run]   GUI enabled : true
+[run]   network     : host  ipc=host  pid=private  privileged=false
+[run]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[run] Customize: just docker setup-tui  |  just docker run --setup  |  edit setup.toml
+[run] ────────────────────────────────────────────────────────────
+.......................................                                  [100%]
+=============================== warnings summary ===============================
+../../../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:451
+  Warning: could not create cache path [local path not retained] [Errno 13] Permission denied: '[local path not retained]'
+
+../../../usr/lib/python3/dist-packages/_pytest/stepwise.py:56
+  Warning: could not create cache path [local path not retained] [Errno 13] Permission denied: '[local path not retained]'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+39 passed, 2 warnings in 10.20s

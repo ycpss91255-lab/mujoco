@@ -1,0 +1,10 @@
+.............................................                            [100%]
+=============================== warnings summary ===============================
+../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:451
+  Warning: could not create cache path /repo/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/repo/.pytest_cache'
+
+../usr/lib/python3/dist-packages/_pytest/stepwise.py:56
+  Warning: could not create cache path /repo/.pytest_cache/v/cache/stepwise: [Errno 30] Read-only file system: '/repo/.pytest_cache'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 2 warnings in 8.97s
