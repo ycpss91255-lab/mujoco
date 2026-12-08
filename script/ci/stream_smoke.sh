@@ -36,3 +36,5 @@ curl -fsS "$base/healthz"
 docker exec -i "$container" /opt/mujoco-venv/bin/python - "$base" < script/ci/stream_probe.py
 docker exec -i "$container" /usr/local/lib/base/entrypoint.sh \
   /opt/mujoco-venv/bin/python - < script/ci/ros_probe.py
+
+bash script/ci/checkout_smoke.sh "$image"
