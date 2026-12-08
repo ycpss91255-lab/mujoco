@@ -5,6 +5,9 @@
 just docker build -t test
 just docker run -t test -- bash script/ci/unit.sh
 bash script/ci/stream_smoke.sh
+bash script/ci/headless_smoke.sh
+bash script/ci/stream_visual_e2e.sh
+bash script/ci/ros_example.sh
 ```
 
 The build runs ShellCheck, Hadolint and Bats. The unit command uses the
@@ -15,6 +18,14 @@ topics on an isolated port and ROS domain. Set `STREAM_IMAGE` to reuse a
 stream image. To probe a running server, use
 `python3 script/ci/stream_probe.py BASE_URL` with its `MJ_WS_AUTH_KEY`.
 
+The headless smoke requires increasing simulation time and a successful
+SIGINT exit. The visual job checks health, the manifest and advancing
+WebSocket state, then uses Chromium to verify changing canvas pixels.
+The ROS check builds and tests both app packages in `ros:jazzy`,
+publishes velocity for two seconds and checks base displacement and
+a 640×480 image. The README test checks the heading anchors and language
+links across the root and both example README sets.
+
 ## PR video checklist
 
 Build the viewer runtime from the viewer repository and tag it locally.
@@ -24,10 +35,10 @@ stream stage.
 
 ```bash
 MJ_VIEWER_IMAGE=mujoco-viewer:local just docker run -t stream -d
-just docker exec -t stream mj-up stream
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
 ```
 
-In another terminal, run the recorder with the viewer URL, substituting
+Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting the stream container. Start the [Jazzy velocity publisher and camera subscriber](../../example/ros2/README.md#run-with-mujoco) in another terminal. Then run the recorder with the viewer URL, substituting
 your selected serve port.
 
 ```bash
@@ -42,7 +53,7 @@ It can also launch its own development viewer using `VIEWER_IMAGE` or
 and falls back to native rendering with EGL. Set `MUJOCO_GL=osmesa` to use
 an existing OSMesa installation.
 
-Review `.demo-artifacts/demo.mp4` and confirm the pendulum moves. The
+Review `.demo-artifacts/demo.mp4` and confirm the camera bot drives. The
 recorder also writes `.demo-artifacts/demo.gif`. Include `./demo.mp4` in
 the PR body and attach the MP4 using
 `gh pr create --body-file BODY.md --attach .demo-artifacts/demo.mp4`.

@@ -25,3 +25,6 @@ __pycache__/
 .demo-artifacts/
 
 /config/host.yaml
+
+/example/ros2/build/
+/example/ros2/install/

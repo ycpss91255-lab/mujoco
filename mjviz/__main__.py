@@ -4,6 +4,10 @@ import logging
 import os
 import signal
 import time
+from contextlib import ExitStack
+
+from mj_devkit.io import attach_io
+from mj_devkit.output import resolve_output_mode
 
 import mujoco
 from aiohttp import web
@@ -22,6 +26,7 @@ def main():
     if args.steps is not None and (args.mode != "headless" or args.steps <= 0):
         parser.error("--steps requires headless mode and a positive count")
     try:
+        resolve_output_mode()
         config = Config.from_env()
         if args.print_config:
             print(f"MJ_MODEL={config.entry}")
@@ -33,13 +38,17 @@ def main():
             os.execlp("simulate", "simulate", str(config.entry))
         sim = Simulation(config)
         if args.mode == "headless":
-            deadline = time.monotonic()
-            steps = 0
-            while args.steps is None or steps < args.steps:
-                mujoco.mj_step(sim.model, sim.data)
-                steps += 1
-                deadline = max(deadline + sim.model.opt.timestep, time.monotonic())
-                time.sleep(max(0, deadline - time.monotonic()))
+            with ExitStack() as cleanup:
+                attach_io(sim, cleanup.callback)
+                deadline = time.monotonic()
+                steps = 0
+                while args.steps is None or steps < args.steps:
+                    mujoco.mj_step(sim.model, sim.data)
+                    if sim.publisher:
+                        sim.publisher.publish(sim.model, sim.data)
+                    steps += 1
+                    deadline = max(deadline + sim.model.opt.timestep, time.monotonic())
+                    time.sleep(max(0, deadline - time.monotonic()))
             return
     except (OSError, ValueError, mujoco.FatalError) as error:
         parser.exit(2, f"mj-up: {error}\n")
@@ -57,15 +66,12 @@ def main():
 
         loop.add_signal_handler(signal.SIGHUP, reload_model)
         try:
-            if config.ros:
-                from .ros import RosPublisher
-                sim.publisher = RosPublisher()
-            yield
+            with ExitStack() as cleanup:
+                attach_io(sim, cleanup.callback)
+                yield
         finally:
             loop.remove_signal_handler(signal.SIGHUP)
-            if sim.publisher:
-                sim.publisher.close()
-                sim.publisher = None
+            sim.publisher = None
 
     app.cleanup_ctx.insert(0, setup)
     web.run_app(app, host="0.0.0.0", port=config.port, shutdown_timeout=2)

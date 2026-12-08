@@ -11,12 +11,13 @@ from playwright.sync_api import sync_playwright
 from record_native import require_visible_motion
 
 url, output = sys.argv[1:]
+check_only = output == '--check-only'
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-    context = browser.new_context(viewport={"width": 640, "height": 480}, record_video_dir=output)
+    context = browser.new_context(viewport={"width": 640, "height": 480}, record_video_dir=None if check_only else output)
     page = context.new_page()
     page.goto(url)
-    page.locator('[data-status="scene-ready"]').wait_for(timeout=20_000)
+    page.locator('[data-status="scene-ready"]').wait_for(state="attached", timeout=20_000)
     canvas = page.locator("canvas").first
     canvas.wait_for(state="visible")
 
@@ -33,7 +34,10 @@ with sync_playwright() as playwright:
         break
     else:
         raise ValueError("viewer canvas did not show visible motion")
-    page.wait_for_timeout(10_500)
+    print("Viewer canvas changed across streamed frames", flush=True)
+    if not check_only:
+        page.wait_for_timeout(10_500)
     context.close()
-    page.video.save_as(Path(output) / "demo.webm")
+    if not check_only:
+        page.video.save_as(Path(output) / "demo.webm")
     browser.close()

@@ -22,7 +22,7 @@ fi
 docker run -d --init --name "$container" --label owner=mujoco-codex --network host \
   -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY -e MJ_ROS=1 \
   -e "ROS_DOMAIN_ID=$domain" -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST "$image"
-docker top "$container" -eo pid,args | awk 'NR > 1 && /sleep infinity$/ { found = 1 } END { exit !found }'
+bash script/ci/wait_idle.sh "$container"
 [[ "$(docker exec "$container" pgrep -c -f mjviz || [[ "$?" == 1 ]])" == 0 ]]
 docker exec "$container" mj-up stream &
 workload=$!

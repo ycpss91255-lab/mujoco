@@ -1,0 +1,26 @@
+<mujoco model="Camera bot">
+  <visual><global offwidth="640" offheight="480"/></visual>
+  <worldbody>
+    <body name="base" pos="0 0 .08">
+      <freejoint/>
+      <geom name="chassis" type="box" size=".17 .10 .035" pos="0 0 .036" mass="1" rgba=".12 .52 .87 1"/>
+      <geom name="bumper" type="box" size=".025 .10 .025" pos=".17 0 .048" mass=".08" rgba=".95 .52 .13 1"/>
+      <geom name="front_caster" size=".022" pos=".13 0 -.058" friction=".03 .001 .0001" mass=".02"/>
+      <geom name="rear_caster" size=".022" pos="-.13 0 -.058" friction=".03 .001 .0001" mass=".02"/>
+      <camera name="camera" pos=".145 0 .155" xyaxes="0 -1 0 0 0 1" fovy="55"/>
+      <geom name="camera_case" type="box" size=".025 .035 .025" pos=".12 0 .145" mass=".03" rgba=".15 .17 .20 1"/>
+      <body name="left_wheel" pos="0 .12 0">
+        <joint name="left_wheel_joint" type="hinge" axis="0 1 0" damping=".05"/>
+        <geom type="cylinder" size=".08 .025" euler="90 0 0" mass=".12" rgba=".14 .16 .18 1"/>
+      </body>
+      <body name="right_wheel" pos="0 -.12 0">
+        <joint name="right_wheel_joint" type="hinge" axis="0 1 0" damping=".05"/>
+        <geom type="cylinder" size=".08 .025" euler="90 0 0" mass=".12" rgba=".14 .16 .18 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left_wheel_drive" joint="left_wheel_joint" kv=".15" ctrlrange="-18 18"/>
+    <velocity name="right_wheel_drive" joint="right_wheel_joint" kv=".15" ctrlrange="-18 18"/>
+  </actuator>
+</mujoco>

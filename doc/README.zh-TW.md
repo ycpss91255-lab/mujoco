@@ -1,9 +1,10 @@
 # MuJoCo
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+[English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 此開發容器使用 ROS 2 Jazzy 與 MuJoCo 3.12.0。stream 階段運行物理模擬，並透過同一個 HTTP/WebSocket 連接埠提供模型資產及狀態。瀏覽器檢視器以 WASM 載入相同的 MJCF 並繪製接收到的狀態。
 
+<a id="run"></a>
 ## 執行
 
 ```bash
@@ -19,6 +20,26 @@ just docker exec -t stream mj-up stream
 
 每個 checkout 可用隔離指令取得專屬的映像與 Compose 專案。同一主機上各實例須使用不同的串流埠、檢視器埠及 ROS 使用的 `ROS_DOMAIN_ID`。複製 `setup.mujoco_sample.toml` 可唯讀掛載 `sim_asset/`，並讓 `MJ_MODEL` 從 `MODEL_PATH` 搜尋模型。ROS 日誌儲存在 `ros/log/`。
 
+<a id="scenes-and-drivers"></a>
+## 場景與驅動程式
+
+```bash
+just docker run -t headless -d
+just run scene example/models/pendulum/pendulum.xml
+# With a detached stream container:
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+```
+
+先建置對應的階段。`--driver path.py` 可載入一個 `MjDriver` 子類別，其 `MODEL` 優先於命令列路徑。可覆寫 `setup(model, data)`、`main()` 與 `shutdown()`。串流迴圈需讓出事件迴圈。SIGINT 與 SIGTERM 會設定 `_should_quit`。
+
+場景 YAML 可使用絕對路徑、相對於 `MODEL_PATH` 或 YAML 的路徑，以及 `package://pkg/path.xml`。位置以公尺表示，RPY 以度表示。物件支援 `count`、`spacing`、`mobility`。以 `variant` 選擇 `model.<variant>.xml`。感測器由 MJCF 定義。組裝後的 MJCF 與資源會放在暫存目錄中。
+
+<a id="python-output"></a>
+## Python 輸出
+
+`MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。內附的 `mjviz.ros:setup_ros` 發布時鐘與關節狀態，並支援 [Jazzy 相機機器人](../example/ros2/README.zh-TW.md)。`MJ_ROS=1` 是已棄用的別名。
+
+<a id="stream-configuration"></a>
 ## 串流設定
 
 預設使用內附的單擺。可將轉換後的 MJCF 放在 `models/`，並用 `MJ_MODEL` 指定入口檔案。模型依賴檔須位於入口檔的目錄內。
@@ -29,6 +50,20 @@ just docker exec -t stream mj-up stream
 
 複製 `config/host.yaml.example` 至 `config/host.yaml` 以設定瀏覽器連線主機、連接埠、更新速率及驗證金鑰。可在 `.env.local` 覆寫模擬參數。用 `MJ_VIEWER_IMAGE` 指定本機檢視器映像，或用 `MJ_SKIP_STREAM_POST_RUN=1` 跳過檢視器啟動。
 
+<a id="container-permissions"></a>
+## 容器權限
+
+容器以與主機相同的 UID 執行。預設停用特權模式。需要額外裝置或權限時，在 `setup.local.toml` 只加入所需設定。若工作負載需要特權模式，在 `[security]` 設定 `privileged = true`。
+
+```toml
+[[devices.bindings]]
+path = "/dev/video0:/dev/video0"
+
+[[security.cap_add]]
+cap = "NET_ADMIN"
+```
+
+<a id="pr-checklist"></a>
 ## PR 檢查清單
 
 在本機執行 `bash script/ci/record_demo.sh` 錄製成果。開啟 PR 時用 `gh pr create --attach .demo-artifacts/demo.mp4` 附上 MP4，更新 PR 時用 `gh pr edit --attach .demo-artifacts/demo.mp4`。在 PR 內文加入 `./demo.mp4`。參考[錄製說明](test/TEST.md)。

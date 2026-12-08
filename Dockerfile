@@ -344,11 +344,13 @@ RUN python3 -m venv --system-site-packages /opt/mujoco-venv \
     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
 
 COPY mjviz /opt/mujoco/mjviz
+COPY framework /opt/mujoco/framework
 COPY example /opt/mujoco/example
 COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
 RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
+ENV MUJOCO_GL=egl
 
 ARG USER="${USER_NAME}"
 ARG GROUP="${USER_GROUP}"
@@ -566,6 +568,7 @@ CMD ["sleep", "infinity"]
 FROM devel AS stream
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+ENV MJ_STREAM=1
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 

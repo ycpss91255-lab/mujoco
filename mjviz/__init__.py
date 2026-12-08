@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import struct
@@ -84,6 +85,7 @@ class Simulation:
         self.seq = 0
         self.generation = 0
         self.publisher = None
+        self.output = None
         self.reload()
 
     def reload(self):
@@ -109,6 +111,7 @@ class Simulation:
                 vfs[name] = content
             model = mujoco.MjModel.from_xml_path(entry.name, vfs=vfs)
         data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
         self.model, self.data, self.assets = model, data, assets
         self.manifest = {
             "protocol": PROTOCOL, "mujoco_version": VERSION, "entry": entry.name,
@@ -126,24 +129,34 @@ class Simulation:
         return header + b"".join(array.astype("<f8", copy=False).tobytes()
                                  for array in (data.qpos, data.mocap_pos, data.mocap_quat))
 
-    async def run(self):
+    async def run(self, should_quit=lambda: False, report_progress=False):
         loop = asyncio.get_running_loop()
         generation = self.generation
         step_at = frame_at = loop.time()
         period = 1 / self.config.rate
-        while True:
+        markers = iter((.002, .1))
+        marker = next(markers)
+        while not should_quit():
             now = loop.time()
             if generation != self.generation:
                 generation = self.generation
                 step_at = now
+            timestep = self.model.opt.timestep
+            if not math.isfinite(timestep) or timestep <= 0:
+                raise ValueError("MuJoCo requires a finite positive timestep")
             # Bound catch-up after host stalls so HTTP/WS can still make progress.
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
                 mujoco.mj_step(self.model, self.data)
                 self.ready = True
-                step_at += self.model.opt.timestep
+                if report_progress and self.data.time >= marker:
+                    print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
+                    marker = next(markers, float("inf"))
+                step_at += timestep
             if now >= frame_at:
                 frame_at = now + period
+                if self.output:
+                    self.output.step(self.data.time)
                 if self.publisher:
                     self.publisher.publish(self.model, self.data)
                 if self.peers:
@@ -261,10 +274,11 @@ async def run_physics(app):
         await asyncio.gather(task, return_exceptions=True)
 
 
-def create_app(sim):
+def create_app(sim, *, run_simulation=True):
     app = web.Application(middlewares=[http_policy])
     app[SIMULATION] = sim
-    app.cleanup_ctx.append(run_physics)
+    if run_simulation:
+        app.cleanup_ctx.append(run_physics)
     app.router.add_get("/healthz", health)
     app.router.add_get("/model/manifest.json", manifest)
     app.router.add_get("/model/{path:.*}", asset)

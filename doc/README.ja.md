@@ -1,9 +1,10 @@
 # MuJoCo
 
-[English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
+[English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 ROS 2 Jazzy と MuJoCo 3.12.0 の開発コンテナです。stream ステージは物理演算を行い、同じ HTTP/WebSocket ポートでモデルのアセットと状態を配信します。ブラウザ側のビューアは WASM で同じ MJCF を読み込み、受信した状態を描画します。
 
+<a id="run"></a>
 ## 実行
 
 ```bash
@@ -19,6 +20,26 @@ just docker exec -t stream mj-up stream
 
 チェックアウトごとに独立したイメージと Compose プロジェクトを作成できます。同じホストで複数起動する場合は、ストリームとビューアのポート、および ROS の `ROS_DOMAIN_ID` を分けます。`setup.mujoco_sample.toml` で `sim_asset/` を読み取り専用でマウントし、`MJ_MODEL` を `MODEL_PATH` から検索できます。ROS のログは `ros/log/` に保存されます。
 
+<a id="scenes-and-drivers"></a>
+## シーンとドライバー
+
+```bash
+just docker run -t headless -d
+just run scene example/models/pendulum/pendulum.xml
+# With a detached stream container:
+MJ_SCENE_TARGET=stream just run scene example/camera_bot.yaml
+```
+
+対応するステージを先にビルドします。`--driver path.py` には `MjDriver` のサブクラスを一つ定義します。その `MODEL` がコマンドライン引数より優先されます。`setup(model, data)`、`main()`、`shutdown()` は必要に応じて実装し、配信ループはイベントループに制御を返します。SIGINT と SIGTERM は `_should_quit` を設定します。
+
+シーン YAML は絶対パス、`MODEL_PATH` または YAML からの相対パス、`package://pkg/path.xml` に対応します。位置の単位はメートル、RPY の単位は度です。オブジェクトには `count`、`spacing`、`mobility` を指定できます。`variant` は `model.<variant>.xml` を選択します。センサーは MJCF に記述します。生成された MJCF と依存ファイルは一時ディレクトリに保存します。
+
+<a id="python-output"></a>
+## Python 出力
+
+`MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。
+
+<a id="stream-configuration"></a>
 ## 配信設定
 
 既定のモデルは同梱の振り子です。変換済みの MJCF を `models/` に配置し、`MJ_MODEL` で入口ファイルを指定します。依存ファイルは入口ファイルのディレクトリ内に置きます。
@@ -29,6 +50,20 @@ just docker exec -t stream mj-up stream
 
 `config/host.yaml.example` を `config/host.yaml` にコピーし、ブラウザ接続先、ポート、更新頻度、認証キーを設定します。`.env.local` でシミュレーションの設定を上書きできます。`MJ_VIEWER_IMAGE` でローカルのビューアイメージを指定し、`MJ_SKIP_STREAM_POST_RUN=1` でビューアの起動を省略できます。
 
+<a id="container-permissions"></a>
+## コンテナの権限
+
+コンテナはホストと同じ UID の非 root ユーザーで実行されます。特権モードは既定で無効です。`setup.local.toml` に必要なデバイスと権限だけを追加します。特権モードが必要な場合は `[security]` で `privileged = true` を設定します。
+
+```toml
+[[devices.bindings]]
+path = "/dev/video0:/dev/video0"
+
+[[security.cap_add]]
+cap = "NET_ADMIN"
+```
+
+<a id="pr-checklist"></a>
 ## PR チェックリスト
 
 `bash script/ci/record_demo.sh` をローカルで実行して結果を録画します。PR を作成するときは `gh pr create --attach .demo-artifacts/demo.mp4`、更新するときは `gh pr edit --attach .demo-artifacts/demo.mp4` で MP4 を添付します。PR 本文に `./demo.mp4` を記載してください。[録画手順](test/TEST.md)を参照してください。
