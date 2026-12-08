@@ -1,5 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+record_viewer() {
+  local url="$1" output="$2" directory
+  directory="$(dirname "$output")"
+  "${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$url" "$directory"
+  "${FFMPEG:-ffmpeg}" -hide_banner -loglevel error -y -sseof -10 -i "$directory/demo.webm" \
+    -an -vf 'scale=640:-2,fps=24' -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart "$output"
+}
+
+if [[ -n "${RUNNING_VIEWER_URL:-}" ]]; then
+  record_viewer "$RUNNING_VIEWER_URL" "$1"
+  exit 0
+fi
+
 suffix="$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
 read -r sim_port view_port < <(python3 - <<'PY'
 import socket
@@ -37,6 +51,4 @@ curl -fsS "http://127.0.0.1:$view_port/" >/dev/null
 url="${VIEWER_DEMO_URL:-http://127.0.0.1:$view_port/}"
 url="${url//\{viewer_port\}/$view_port}"
 url="${url//\{sim_port\}/$sim_port}"
-"${MJ_PYTHON:-python3}" script/ci/record_viewer.py "$url" "$(dirname "$1")"
-"${FFMPEG:-ffmpeg}" -hide_banner -loglevel error -y -sseof -10 -i "$(dirname "$1")/demo.webm" \
-  -an -vf 'scale=640:-2,fps=24' -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart "$1"
+record_viewer "$url" "$1"

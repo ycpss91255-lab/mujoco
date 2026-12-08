@@ -10,6 +10,6 @@ bash "$script_root/checkout_identity.sh" guard run "$FILE_PATH"
 # shellcheck source=/dev/null
 source "$script_root/run_options.sh"
 run_options "$@"
-docker compose --project-directory "$FILE_PATH" --env-file "$FILE_PATH/.env.generated" \
+docker compose --profile '*' --project-directory "$FILE_PATH" --env-file "$FILE_PATH/.env.generated" \
   -f "$FILE_PATH/compose.yaml" config --no-env-resolution --format json |
   python3 "$script_root/check_bind_sources.py" "${target:-devel}"
