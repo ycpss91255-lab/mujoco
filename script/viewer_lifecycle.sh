@@ -41,6 +41,21 @@ viewer_remove() {
   if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]]; then
     viewer_docker rm -f "$viewer_name"
   else
-    docker rm -f "$viewer_name" >/dev/null 2>&1 || true
+    local id rc
+    if id="$(docker ps -aq --filter "label=com.docker.compose.project=$project" \
+        --filter "name=^/${viewer_name}$")"; then
+      [[ -n "$id" ]] || return 0
+    else
+      rc=$?
+      printf '[viewer] Failed to look up viewer %s\n' "$viewer_name" >&2
+      return "$rc"
+    fi
+    if docker rm -f "$id" >/dev/null; then
+      return 0
+    else
+      rc=$?
+      printf '[viewer] Failed to remove viewer %s\n' "$viewer_name" >&2
+      return "$rc"
+    fi
   fi
 }

@@ -76,4 +76,4 @@ viewer_remove
 viewer_env=(-e "MJ_WS_HOST=$host" -e "MJ_WS_PORT=$ws" -e "SERVE_PORT=$serve")
 [[ -z "$auth" ]] || viewer_env+=(-e "MJ_WS_AUTH_KEY=$auth")
 viewer_docker run --rm -d --name "$viewer_name" --network=host \
-  --label owner=mujoco-viewer "${mount[@]}" "${viewer_env[@]}" "$image"
+  --label owner=mujoco-viewer --label "com.docker.compose.project=$project" "${mount[@]}" "${viewer_env[@]}" "$image"
