@@ -9,23 +9,41 @@ MuJoCo 3.12.0 development container on ROS 2 Jazzy. The stream stage steps physi
 Use the repository's base wrappers to configure, build, and start a stage.
 
 ```bash
-just docker setup apply
-just docker build
-just docker run -t stream
+./script/checkout_identity.sh isolate
+just docker build -t stream
+just docker run -t stream -d
+just docker exec -t stream mj-up stream
 ```
 
 | Stage | Workload |
 | --- | --- |
 | devel | Interactive Jazzy development shell |
+| test | Bats, lint tools, and pytest |
 | gui | Native MuJoCo simulate with X11 |
 | headless | Real-time physics loop |
 | stream | Physics, HTTP manifest and assets, and WebSocket state |
 
-The default scene is the bundled pendulum. Place converted MJCF models under
-`models/`, with their dependencies inside the entry file's directory. Set
-`MJ_MODEL` to an absolute path in the container or a relative path from the
-working directory or `models/`. Use `mj-up stream`, `mj-up gui`, or
-`mj-up headless` directly inside the development container.
+Open the viewer at `http://127.0.0.1:5174/`. The detached run starts an idle
+MuJoCo container and the viewer. The exec starts the bundled pendulum.
+Use `just docker stop` to remove the stack and its viewer. For X11 or
+headless physics, replace both instances of `stream` in the run/exec
+commands with `gui` or `headless` and build the matching stage.
+
+Use one checkout per instance. The isolation script gives each checkout
+its own image and Compose project. For multiple instances from one checkout
+using the base `multi_run` pattern, use a distinct Compose `-p` project per
+instance. With host networking, assign each instance distinct stream and
+viewer ports and set a distinct `ROS_DOMAIN_ID` in its `.env.local` when
+using ROS.
+
+The default scene is the bundled pendulum. Set `MJ_MODEL` to an absolute
+path inside the container or a relative path resolved against the working
+directory, `models/`, then the colon-separated roots in `MODEL_PATH`.
+Keep model dependencies inside the entry file's directory. To mount
+converted assets, copy `setup.mujoco_sample.toml` to `setup.local.toml`
+before isolating the checkout, or merge its settings into your existing
+file. The sample mounts `sim_asset/` read-only. The pre-run hook prepares
+`ros/log/` as the host user and reports missing bind sources.
 
 ## Stream configuration
 
@@ -36,11 +54,20 @@ working directory or `models/`. Use `mj-up stream`, `mj-up gui`, or
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
 | `MJ_ROS` | `0` | Set to `1` for ROS `/clock` and `/joint_states` |
+| `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
+| `SERVE_PORT` | `5174` | Viewer HTTP port |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0` | Viewer image override for the run hook |
+| `MJ_SKIP_STREAM_POST_RUN` | `0` | Set to `1` to skip the detached stream post-run hook |
+| `MJ_ALLOW_SHARED_IDENTITY` | `0` | Set to `1` to opt out of the checkout identity guard |
 
-The wrapper uses host networking. Connect the viewer to
-`ws://SIM_HOST:9010/ws`. The model manifest is at `/model/manifest.json`
-and readiness is at `/healthz`. Provide environment overrides to the
-container through local setup or Docker's environment options.
+Copy `config/host.yaml.example` to `config/host.yaml` to configure the
+browser-reachable `network.public_ip`, `stream.ports.ws`,
+`stream.ports.serve`, `stream.rate_hz`, and `stream.auth_key`.
+Set workload environment overrides in `.env.local`. Use
+`just docker exec -t stream mj-up --print-config` to see resolved simulator
+settings with the key redacted. Check `/healthz` on the stream port after
+starting `mj-up stream`. MuJoCo uses the solver and integrator configured
+in MJCF. The browser viewer owns its UI.
 
 See the [protocol](doc/PROTOCOL.md), [test guide](doc/test/TEST.md),
 [changelog](doc/changelog/CHANGELOG.md), and [organization setup](doc/ORG_SETUP.md).

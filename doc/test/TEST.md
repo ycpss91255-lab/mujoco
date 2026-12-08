@@ -1,40 +1,48 @@
 # Tests
 
-Install the pinned simulation dependencies and pytest, then run
-`python3 -m pytest -q test` from the repository root. The tests exercise
-manifest inputs, path policy, authentication and timeout, mocap and qpos,
-rate limiting, peer queue bounds, reload, motion detection, and CI rollup.
-
-Build the development smoke stage with an available base test-tools image.
-
 ```bash
-docker build --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target devel-test .
+./script/checkout_identity.sh isolate
+just docker build -t test
+just docker run -t test -- bash script/ci/unit.sh
 bash script/ci/stream_smoke.sh
 ```
 
-The first command checks the ROS and Python MuJoCo versions and headless
-startup. The second allocates a port and ROS domain, checks a live stream with
-the reference client, and subscribes to both ROS topics. Set `STREAM_IMAGE`
-to reuse a stream image. Use `python3 script/ci/stream_probe.py BASE_URL` to
-check another server. The probe reads `MJ_WS_AUTH_KEY` from its environment.
+The build runs ShellCheck, Hadolint and Bats. The unit command uses the
+container's MuJoCo Python environment and enforces the collection floor in
+`test/pytest-baseline.txt`. The stream smoke checks the idle process list,
+executes the launcher, and probes motion, assets, authentication and ROS
+topics on an isolated port and ROS domain. Set `STREAM_IMAGE` to reuse a
+stream image. To probe a running server, use
+`python3 script/ci/stream_probe.py BASE_URL` with its `MJ_WS_AUTH_KEY`.
 
 ## PR video checklist
 
-1. Run `bash script/ci/record_demo.sh` locally with FFmpeg. The recorder tries
-   `../mujoco_web_viewer` by default when it contains a Dockerfile. For browser
-   recording, install Playwright with Chromium and Pillow. Set `VIEWER_SRC`
-   or `VIEWER_IMAGE` to choose a different source or image.
-2. The recorder uses native EGL when the default viewer is unavailable. Run
-   `VIEWER_SRC= VIEWER_IMAGE= bash script/ci/record_demo.sh` to select the
-   native renderer directly. Use an EGL-capable Mesa installation, or set
-   `MUJOCO_GL=osmesa` when OSMesa is installed.
-3. Review `.demo-artifacts/demo.mp4` and confirm the pendulum moves. The
-   recorder also writes `.demo-artifacts/demo.gif`.
-4. Include `./demo.mp4` in the PR body and attach the MP4 with
-   `gh pr create --body-file BODY.md --attach .demo-artifacts/demo.mp4` or
-   `gh pr edit PR_NUMBER --body-file BODY.md --attach .demo-artifacts/demo.mp4`.
+Build the viewer runtime from the viewer repository and tag it locally.
+Pick two free ports for `stream.ports.ws` and `stream.ports.serve` in
+`config/host.yaml`. Set `MJ_VIEWER_IMAGE` to the local tag when you run the
+stream stage.
 
-The browser recorder starts the viewer on its own loopback port and checks
-for visible canvas motion before recording ten seconds. Override
-`VIEWER_DEMO_URL` for a custom launch URL using the literal placeholders
-`{viewer_port}` and `{sim_port}`.
+```bash
+MJ_VIEWER_IMAGE=mujoco-viewer:local just docker run -t stream -d
+just docker exec -t stream mj-up stream
+```
+
+In another terminal, run the recorder with the viewer URL, substituting
+your selected serve port.
+
+```bash
+RUNNING_VIEWER_URL=http://127.0.0.1:5174/ bash script/ci/record_demo.sh
+just docker stop
+```
+
+Browser recording requires Playwright with Chromium, Pillow, and FFmpeg.
+The recorder verifies canvas motion and saves ten seconds of video.
+It can also launch its own development viewer using `VIEWER_IMAGE` or
+`VIEWER_SRC`. With neither set, it tries the sibling viewer repository
+and falls back to native rendering with EGL. Set `MUJOCO_GL=osmesa` to use
+an existing OSMesa installation.
+
+Review `.demo-artifacts/demo.mp4` and confirm the pendulum moves. The
+recorder also writes `.demo-artifacts/demo.gif`. Include `./demo.mp4` in
+the PR body and attach the MP4 using
+`gh pr create --body-file BODY.md --attach .demo-artifacts/demo.mp4`.
