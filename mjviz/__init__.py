@@ -8,12 +8,16 @@ import math
 import os
 import re
 import struct
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
 import mujoco
 from aiohttp import WSMsgType, web
+from mj_devkit.io import attach_io
+from mj_devkit.output import setup_output
+from mj_devkit.scene import Chassis
 
 VERSION = "3.12.0"
 PROTOCOL = "mjviz.v1"
@@ -27,6 +31,7 @@ class Config:
     rate: int
     key: str
     ros: bool
+    chassis: Chassis | None = None
 
     @classmethod
     def from_env(cls, env=os.environ):
@@ -85,8 +90,29 @@ class Simulation:
         self.seq = 0
         self.generation = 0
         self.publisher = None
+        self.apply_io_commands = None
         self.output = None
+        self._model_io = None
         self.reload()
+
+    @contextmanager
+    def open_io(self):
+        with ExitStack() as cleanup:
+            self._model_io = cleanup
+            try:
+                self._attach_model_io()
+                yield
+            finally:
+                self._model_io = None
+
+    def _attach_model_io(self):
+        with ExitStack() as cleanup:
+            hub = setup_output(model=self.model, data=self.data)
+            self.output = hub
+            cleanup.callback(hub.close)
+            cleanup.callback(setattr, self, "output", None)
+            attach_io(self, cleanup.callback)
+            self._model_io.enter_context(cleanup.pop_all())
 
     def reload(self):
         entry = self.config.entry.resolve()
@@ -112,6 +138,8 @@ class Simulation:
             model = mujoco.MjModel.from_xml_path(entry.name, vfs=vfs)
         data = mujoco.MjData(model)
         mujoco.mj_forward(model, data)
+        if self._model_io is not None:
+            self._model_io.close()
         self.model, self.data, self.assets = model, data, assets
         self.manifest = {
             "protocol": PROTOCOL, "mujoco_version": VERSION, "entry": entry.name,
@@ -122,6 +150,8 @@ class Simulation:
         self.generation += 1
         for peer in self.peers:
             peer.offer((self.generation, None))
+        if self._model_io is not None:
+            self._attach_model_io()
 
     def frame(self):
         model, data = self.model, self.data
@@ -129,6 +159,22 @@ class Simulation:
         self.seq = (self.seq + 1) & 0xFFFFFFFF
         return header + b"".join(array.astype("<f8", copy=False).tobytes()
                                  for array in (data.qpos, data.mocap_pos, data.mocap_quat))
+
+    def advance(self):
+        if self.apply_io_commands is not None:
+            self.apply_io_commands()
+        mujoco.mj_step(self.model, self.data)
+        self.physics_step += 1
+        self.ready = True
+
+    def publish_io(self, *, physics_step=None):
+        if self.output is not None:
+            if physics_step is None:
+                physics_step = self.physics_step
+            self.output.step(self.data.time, physics_step=physics_step, synchronized=True)
+        publish = getattr(self.publisher, "publish", None)
+        if publish is not None:
+            publish(self.model, self.data)
 
     async def run(self, should_quit=lambda: False, report_progress=False):
         loop = asyncio.get_running_loop()
@@ -148,19 +194,14 @@ class Simulation:
             # Bound catch-up after host stalls so HTTP/WS can still make progress.
             step_at = max(step_at, now - 0.05)
             while step_at <= now:
-                mujoco.mj_step(self.model, self.data)
-                self.physics_step += 1
-                self.ready = True
+                self.advance()
                 if report_progress and self.data.time >= marker:
                     print(f"MuJoCo stepping: time={self.data.time:.6f}", flush=True)
                     marker = next(markers, float("inf"))
                 step_at += timestep
             if now >= frame_at:
                 frame_at = now + period
-                if self.output:
-                    self.output.step(self.data.time, physics_step=self.physics_step, synchronized=True)
-                if self.publisher:
-                    self.publisher.publish(self.model, self.data)
+                self.publish_io()
                 if self.peers:
                     packet = (generation, self.frame())
                     for peer in self.peers:

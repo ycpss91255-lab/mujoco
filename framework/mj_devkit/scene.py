@@ -18,6 +18,30 @@ class SpawnSpec:
     visible: bool = True
 
 
+@dataclass(frozen=True)
+class Chassis:
+    left_actuator: str
+    right_actuator: str
+    wheel_radius: float
+    track_width: float
+
+
+def scene_chassis(scene):
+    settings = scene["robot"].get("chassis")
+    if settings is None:
+        return None
+    fields = {"left_actuator", "right_actuator", "wheel_radius", "track_width"}
+    if not isinstance(settings, Mapping) or settings.keys() != fields:
+        raise ValueError(f"robot.chassis requires {', '.join(sorted(fields))}")
+    left, right = settings["left_actuator"], settings["right_actuator"]
+    if not all(isinstance(name, str) and name for name in (left, right)) or left == right:
+        raise ValueError("robot.chassis requires distinct wheel actuator names")
+    radius, track = float(settings["wheel_radius"]), float(settings["track_width"])
+    if not all(math.isfinite(value) and value > 0 for value in (radius, track)):
+        raise ValueError("robot.chassis wheel_radius and track_width must be finite and positive")
+    return Chassis(f"robot_{left}", f"robot_{right}", radius, track)
+
+
 def _reject_sensors(value):
     if isinstance(value, Mapping):
         if "sensors" in value:

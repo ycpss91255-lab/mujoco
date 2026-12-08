@@ -1,5 +1,10 @@
 robot:
   model: models/camera_bot/camera_bot.xml
+  chassis:
+    left_actuator: left_wheel_drive
+    right_actuator: right_wheel_drive
+    wheel_radius: 0.08
+    track_width: 0.24
   pose: {xyz: [0, 0, 0], rpy: [0, 0, 0]}
 objects:
   - model: models/camera_bot/marker.xml
