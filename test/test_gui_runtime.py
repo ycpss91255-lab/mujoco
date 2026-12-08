@@ -124,7 +124,10 @@ exec /bin/sleep 3600
     stub(commands, "xwininfo", "echo 'Map State: IsViewable'\n")
     stub(commands, "ffmpeg", """
 if [[ "$FROZEN" == 1 ]]; then kill -STOP "$(cat "$STATE/viewer")"; fi
-for ((i = 0; i < 180; i++)); do printf '0, %d, %064x\\n' "$i" "$((i % FRAMES))"; done > source.sha256
+for ((i = 0; i < 180; i++)); do
+  timestamp=$((i * 25000))
+  printf '0, %d, %d, 25000, 4, %064x\\n' "$timestamp" "$timestamp" "$((i % FRAMES))"
+done > source.sha256
 head -n "$FRAMES" source.sha256 > decimated.sha256
 """)
     stub(commands, "ffprobe", """
@@ -144,6 +147,9 @@ printf '%s\\n' r_frame_rate=60/1 avg_frame_rate=60/1 nb_read_frames=180
 
     assert process.returncode == status, output
     assert diagnostic in output
+    if status == 0:
+        assert "Measured source sampling: 40.00 fps" in output
+        assert "Measured distinct source frames: 13.33 fps" in output
     viewer = commands / "viewer"
     if viewer.exists():
         assert not Path(f"/proc/{viewer.read_text().strip()}").exists()

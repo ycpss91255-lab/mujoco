@@ -45,13 +45,13 @@ grep -F 'Map State: IsViewable' window.txt
 sleep 1
 
 ffmpeg -nostdin -v error -f x11grab -draw_mouse 0 -framerate 60 -window_id "$window" -i "$DISPLAY" \
-  -filter_complex '[0:v]settb=1/60,setpts=N,trim=end_frame=180,split=3[display][source][motion];
-    [display]pad=ceil(iw/2)*2:ceil(ih/2)*2[video];
+  -filter_complex '[0:v]trim=end_frame=180,split=3[display][source][motion];
+    [display]settb=1/60,setpts=N,pad=ceil(iw/2)*2:ceil(ih/2)*2[video];
     [motion]mpdecimate=hi=0:lo=0:frac=0[changed]' \
   -map '[video]' -r 60 -c:v libx264 -preset ultrafast -crf 18 \
   -pix_fmt yuv420p -movflags +faststart gui.mp4 \
-  -map '[source]' -enc_time_base 1:60 -fps_mode passthrough -c:v rawvideo -f framehash source.sha256 \
-  -map '[changed]' -enc_time_base 1:60 -fps_mode passthrough -f framehash decimated.sha256
+  -map '[source]' -enc_time_base 1:1000000 -fps_mode passthrough -c:v rawvideo -f framehash source.sha256 \
+  -map '[changed]' -enc_time_base 1:1000000 -fps_mode passthrough -f framehash decimated.sha256
 kill -0 "$viewer"
 
 ffprobe -v error -select_streams v:0 -count_frames \
@@ -62,10 +62,24 @@ grep -Fx 'avg_frame_rate=60/1' ffprobe.txt
 grep -Fx 'nb_read_frames=180' ffprobe.txt
 
 minimum_changed_frames=30
-awk -v minimum="$minimum_changed_frames" -F ', *' '!/^#/ {frames++; hashes[$NF]=1}
+awk -v minimum="$minimum_changed_frames" -F ', *' '
+  !/^#/ {
+    if (frames == 0) first = $3
+    last = $3
+    frames++
+    hashes[$NF] = 1
+  }
   END {
-    printf "Source frames: %d\nDistinct source SHA-256 hashes: %d\n", frames, length(hashes)
-    exit !(frames == 180 && length(hashes) >= minimum)
+    distinct = length(hashes)
+    printf "Source frames: %d\nDistinct source SHA-256 hashes: %d\n", frames, distinct
+    if (last <= first) {
+      print "Source timestamps did not advance" > "/dev/stderr"
+      exit 1
+    }
+    sampling_rate = 1000000 * (frames - 1) / (last - first)
+    printf "Measured source sampling: %.2f fps\n", sampling_rate
+    printf "Measured distinct source frames: %.2f fps\n", sampling_rate * distinct / frames
+    exit !(frames == 180 && distinct >= minimum)
   }' source.sha256 | tee motion.txt
 awk -v minimum="$minimum_changed_frames" '!/^#/ {frames++}
   END {
