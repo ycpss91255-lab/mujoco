@@ -1,6 +1,80 @@
 #!/usr/bin/env bash
-# post-run hook: host-side, runs after run.sh main logic.
-# Receives the same "$@" as run.sh. Non-zero exit fails the wrapper with this rc.
-# Replace `exit 0` with your steps (binfmt register, mount dir prep, etc.).
-# Skipped when ./{run}.sh runs with --dry-run.
-exit 0
+set -euo pipefail
+
+target=devel
+detach=0
+while (( $# )); do
+  case "$1" in
+    -t|--target) target="$2"; shift 2 ;;
+    --target=*) target="${1#*=}"; shift ;;
+    -d|--detach) detach=1; shift ;;
+    -C|--chdir|--gui|--lang) shift 2 ;;
+    -s|--setup|--gui=*|--no-x11-cookie|--build|--no-rm|--dry-run|-v|--verbose|-vv|--very-verbose)
+      shift ;;
+    *) break ;;
+  esac
+done
+[[ "$target" == stream && "$detach" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
+
+repo_root="${FILE_PATH:-$(pwd -P)}"
+script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=/dev/null
+source "$script_root/viewer_lifecycle.sh"
+# shellcheck source=/dev/null
+source "$script_root/host_yaml.sh"
+viewer_identity "$repo_root"
+# Populated by viewer_identity.
+: "${stream_name:?}" "${viewer_name:?}"
+host_yaml="$repo_root/config/host.yaml"
+image="${MJ_VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0}"
+
+host="$(resolve_public_ip "$host_yaml")"
+ws="$(resolve_port "$host_yaml" ws)"
+serve="$(resolve_port "$host_yaml" serve)"
+rate="$(resolve_rate_hz "$host_yaml")"
+auth="$(resolve_auth_key "$host_yaml")"
+
+mount=()
+if [[ -f "$host_yaml" ]]; then
+  # Copy a readable file even if the host operator keeps host.yaml mode 0600.
+  viewer_docker cp "$host_yaml" "$stream_name:/etc/host.yaml"
+  mount=(-v "$host_yaml:/etc/host.yaml:ro")
+fi
+
+# Always replace the fallback file, including when the operator removed host.yaml.
+config="$(mktemp)"
+trap 'rm -f -- "$config"' EXIT
+[[ -z "$ws" ]] || printf 'MJ_WS_PORT=%s\n' "$ws" >> "$config"
+[[ -z "$rate" ]] || printf 'MJ_WS_RATE_HZ=%s\n' "$rate" >> "$config"
+[[ -z "$auth" ]] || printf 'MJ_WS_AUTH_KEY=%s\n' "$auth" >> "$config"
+chmod 0644 "$config"
+viewer_docker cp "$config" "$stream_name:/etc/mujoco/stream.env"
+
+# Inspect the effective Compose environment (including .env.local). An empty
+# auth value explicitly disables auth and therefore needs to override YAML.
+stream_setting() {
+  local name="$1" fallback="$2" value
+  if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]]; then
+    printf '%s' "${!name-$fallback}"
+  elif value="$(docker exec "$stream_name" printenv "$name")"; then
+    printf '%s' "$value"
+  else
+    printf '%s' "$fallback"
+  fi
+}
+
+ws="$(stream_setting MJ_WS_PORT "${ws:-9010}")"
+auth="$(stream_setting MJ_WS_AUTH_KEY "$auth")"
+if [[ -z "$host" ]]; then
+  host="$(stream_setting MJ_WS_HOST "${MJ_WS_HOST:-127.0.0.1}")"
+fi
+serve="${SERVE_PORT:-$(stream_setting SERVE_PORT "${serve:-5174}")}"
+
+if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
+  viewer_docker pull "$image"
+fi
+viewer_remove
+viewer_env=(-e "MJ_WS_HOST=$host" -e "MJ_WS_PORT=$ws" -e "SERVE_PORT=$serve")
+[[ -z "$auth" ]] || viewer_env+=(-e "MJ_WS_AUTH_KEY=$auth")
+viewer_docker run --rm -d --name "$viewer_name" --network=host \
+  --label owner=mujoco-viewer "${mount[@]}" "${viewer_env[@]}" "$image"

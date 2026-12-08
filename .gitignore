@@ -23,3 +23,5 @@ log/
 __pycache__/
 .pytest_cache/
 .demo-artifacts/
+
+/config/host.yaml

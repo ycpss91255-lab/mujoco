@@ -13,13 +13,22 @@ from . import Config, Simulation, create_app
 
 def main():
     parser = argparse.ArgumentParser(prog="mj-up")
-    parser.add_argument("mode", choices=("gui", "headless", "stream"))
+    parser.add_argument("mode", choices=("gui", "headless", "stream"), nargs="?")
+    parser.add_argument("--print-config", action="store_true", help="show resolved settings and exit")
     parser.add_argument("--steps", type=int, help="stop headless mode after this many steps")
     args = parser.parse_args()
+    if args.mode is None and not args.print_config:
+        parser.error("mode is required unless --print-config is used")
     if args.steps is not None and (args.mode != "headless" or args.steps <= 0):
         parser.error("--steps requires headless mode and a positive count")
     try:
         config = Config.from_env()
+        if args.print_config:
+            print(f"MJ_MODEL={config.entry}")
+            print(f"MJ_WS_PORT={config.port}")
+            print(f"MJ_WS_RATE_HZ={config.rate}")
+            print(f"MJ_WS_AUTH_KEY={'set' if config.key else 'unset'}")
+            return
         if args.mode == "gui":
             os.execlp("simulate", "simulate", str(config.entry))
         sim = Simulation(config)

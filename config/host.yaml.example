@@ -1,0 +1,10 @@
+# Copy to config/host.yaml for per-host settings. Omitted keys use defaults.
+# Use block mappings and scalar values as shown below.
+# network:
+#   public_ip: "192.0.2.10"  # Browser-reachable IPv4 address or DNS name.
+# stream:
+#   ports:
+#     ws: 9010
+#     serve: 5174
+#   rate_hz: 60
+#   auth_key: "replace-me"  # Optional, readable by anyone who can reach the viewer.
