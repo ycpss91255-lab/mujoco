@@ -1,28 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1}"
+if [[ "${1:-}" == --check-viewer-image ]]; then
+  docker manifest inspect "$viewer_image" >/dev/null || {
+    status=$?
+    printf 'Could not resolve viewer image %s on GHCR.\n' "$viewer_image" >&2
+    exit "$status"
+  }
+  exit 0
+fi
+if [[ -z "${VIEWER_IMAGE:-}" ]]; then
+  docker pull "$viewer_image" || {
+    status=$?
+    printf 'Could not pull pinned viewer image %s.\n' "$viewer_image" >&2
+    exit "$status"
+  }
+fi
 work="$(mktemp -d)"
 name="mujoco-visual-${work##*.}"
 sim_image="${STREAM_IMAGE:-mujoco-visual:${name,,}}"
-viewer_image="${VIEWER_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc1}"
-built_viewer=""
 cleanup() {
   docker rm -f "$name-sim" "$name-viewer" >/dev/null 2>&1 || true
-  if [[ -n "$built_viewer" ]]; then docker image rm "$built_viewer" >/dev/null 2>&1 || true; fi
   if [[ -z "${STREAM_IMAGE:-}" ]]; then docker image rm "$sim_image" >/dev/null 2>&1 || true; fi
   rm -rf -- "$work"
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
   docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$sim_image" .
-fi
-if [[ -z "${VIEWER_IMAGE:-}" ]] && ! docker pull "$viewer_image"; then
-  git init --quiet "$work/viewer"
-  git -C "$work/viewer" fetch --quiet --depth=1 https://github.com/ycpss91255-lab/mujoco_web_viewer.git c862e83210639580648d11003602292537b6f876
-  git -C "$work/viewer" checkout --quiet --detach FETCH_HEAD
-  built_viewer="mujoco-visual-viewer:${name,,}"
-  docker build --label owner=mujoco-codex --target runtime --tag "$built_viewer" "$work/viewer"
-  viewer_image="$built_viewer"
 fi
 read -r sim_port viewer_port < <(python3 - <<'PY'
 import socket
