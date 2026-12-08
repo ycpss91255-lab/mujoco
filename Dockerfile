@@ -350,6 +350,7 @@ COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
 RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
+ENV MUJOCO_GL=egl
 
 ARG USER="${USER_NAME}"
 ARG GROUP="${USER_GROUP}"

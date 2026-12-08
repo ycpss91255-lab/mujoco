@@ -1,5 +1,7 @@
 """Optional ROS 2 publication from the simulation state."""
 
+import math
+
 import mujoco
 
 
@@ -45,5 +47,91 @@ class RosPublisher:
         self.rclpy.try_shutdown(context=self.context)
 
 
+def wheel_targets(linear, angular):
+    """Convert forward speed and yaw rate for the camera bot's wheel geometry."""
+    return ((linear - .12 * angular) / .08, (linear + .12 * angular) / .08)
+
+
+class CameraBotPublisher(RosPublisher):
+    def __init__(self):
+        from geometry_msgs.msg import Twist
+        from rclpy.executors import SingleThreadedExecutor
+        from sensor_msgs.msg import Image
+
+        super().__init__()
+        self.image_type = Image
+        self.camera = self.node.create_publisher(Image, "/camera_bot/camera/color/image_raw", 10)
+        self.node.create_subscription(Twist, "/cmd_vel", self._receive, 10)
+        self.executor = SingleThreadedExecutor(context=self.context)
+        self.executor.add_node(self.node)
+        self.readers = None
+        self.command = (0., 0.)
+        self.stamp = -math.inf
+        self.now = 0.
+        self.next_image = 0.
+
+    def _receive(self, message):
+        linear, angular = message.linear.x, message.angular.z
+        if math.isfinite(linear) and math.isfinite(angular):
+            self.command = wheel_targets(linear, angular)
+            self.stamp = self.now
+
+    def publish(self, model, data):
+        from mj_devkit.output import SensorReaders
+
+        super().publish(model, data)
+        if self.readers is None or self.readers.model is not model:
+            if self.readers is not None:
+                self.readers.close()
+            self.readers = SensorReaders(model, data)
+            self.next_image = 0.
+            self.stamp = -math.inf
+        names = camera_bot_names(model)
+        if names is None:
+            return
+        left, right, camera = names
+        self.now = data.time
+        self.executor.spin_once(timeout_sec=0)
+        targets = self.command if self.now - self.stamp < .5 else (0., 0.)
+        for name, speed in zip((left, right), targets):
+            actuator = model.actuator(name)
+            low, high = actuator.ctrlrange
+            data.ctrl[actuator.id] = min(high, max(low, speed))
+        if self.now < self.next_image or not self.camera.get_subscription_count():
+            return
+        self.next_image = self.now + .1
+        pixels = self.readers.camera(camera, "rgb")
+        message = self.image_type()
+        message.header.frame_id = "camera"
+        message.header.stamp.sec, message.header.stamp.nanosec = divmod(round(self.now * 1e9), 10**9)
+        message.height, message.width = pixels.shape[:2]
+        message.encoding = "rgb8"
+        message.step = message.width * 3
+        message.data = pixels.tobytes()
+        self.camera.publish(message)
+
+    def close(self):
+        if self.readers is not None:
+            self.readers.close()
+        self.executor.shutdown()
+        super().close()
+
+
+def camera_bot_names(model):
+    for prefix in ("robot_", ""):
+        left, right, camera = (prefix + name for name in
+                               ("left_wheel_drive", "right_wheel_drive", "camera"))
+        try:
+            model.actuator(left)
+            model.actuator(right)
+            model.camera(camera)
+        except KeyError:
+            continue
+        return left, right, camera
+    return None
+
+
 def setup_ros(model, data, config):
+    if camera_bot_names(model) is not None:
+        return CameraBotPublisher()
     return RosPublisher()
