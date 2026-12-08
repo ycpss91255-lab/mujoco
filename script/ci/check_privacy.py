@@ -9,19 +9,25 @@ IMAGE_NAMESPACES = {
     "claude-r4verify", "claude-verify", "codex-r5", "codex-r5sim-679669",
     "parity-codex-679669", "parity-rv-codex",
 }
+RESOURCE_OWNERS = {
+    "claude-r14-mujoco", "claude-r4verify", "codex-r5sim-679669", "mujoco-checkout-smoke",
+    "mujoco-codex", "mujoco-parity", "mujoco-viewer", "verify-r11-claude",
+}
 REGISTRIES = {"docker.io", "ghcr.io", "nvcr.io"}
 ACCOUNT = r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
 SCRATCH = re.compile(re.escape("/tmp/" + "claude-"))
 HOME = re.compile(r"/home/(" + ACCOUNT + r")(?![\w.-])")
 IDENTITY = re.compile(
-    r"""(?ix)(?:\b(?:user|username|group)=\s*["']?|
+    r"""(?ix)(?:\b(user|username|group|docker_hub_user|hub|owner)=\s*["']?|
+    "user"\s*:\s*"|\b(?:uid|gid)=\d+\(|
     \]\s+user\s*:\s+|\$\{USER_(?:NAME|GROUP)\}\s*=\s*)
     (""" + ACCOUNT + r""")(?=$|[\s"'\x60,;)\]])"""
 )
 OWNERS = re.compile(r"^\s*[-dlcbps][rwxstST-]{9}[.+@]?\s+\d+\s+(\S+)\s+(\S+)")
 PROCESS_OWNER = re.compile(
-    r"^\s*(" + ACCOUNT + r")\s+\d+\s+\d+\s+\d+\s+"
-    r"\d{2}:\d{2}\s+\S+\s+\d{2}:\d{2}:\d{2}\s"
+    r"^\s*(" + ACCOUNT + r")\s+\d+\s+(?:"
+    r"\d+\s+\d+\s+\d{2}:\d{2}\s+\S+\s+\d{2}:\d{2}:\d{2}\s|"
+    r"\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+\d+\s+\d+\s+\S+\s+\S+\s+\S+\s+\d+:\d{2}\s)"
 )
 IMAGE = re.compile(
     r"(?<![\w./:@-])((?:[a-z0-9][a-z0-9._-]*(?::\d+)?/)+)"
@@ -34,8 +40,12 @@ SOURCE_SUFFIXES = {".sh", ".bash", ".py", ".mjs", ".js", ".ts", ".yaml", ".yml",
 def unexpected_images(line):
     for match in IMAGE.finditer(line):
         prefix, image, tag = match.groups()
-        namespace = prefix.split("/")[0]
-        if namespace in IMAGE_NAMESPACES | REGISTRIES:
+        namespaces = prefix.rstrip("/").split("/")
+        if namespaces[0] in REGISTRIES:
+            if len(namespaces) == 1:
+                continue
+            namespaces = namespaces[1:]
+        if namespaces[0] in IMAGE_NAMESPACES:
             continue
         if Path(image).suffix in SOURCE_SUFFIXES and SOURCE_LOCATION.fullmatch(tag):
             continue
@@ -51,8 +61,15 @@ def violations(line):
         yield "home path"
     if any(unexpected_images(line)):
         yield "image namespace"
-    if any(name.lower() not in FAKE_ACCOUNTS for name in IDENTITY.findall(line)):
-        yield "user identity"
+    for field, name in IDENTITY.findall(line):
+        allowed = FAKE_ACCOUNTS
+        if field.lower() in {"docker_hub_user", "hub"}:
+            allowed = allowed | IMAGE_NAMESPACES
+        elif field.lower() == "owner":
+            allowed = allowed | RESOURCE_OWNERS
+        if name.lower() not in allowed:
+            yield "user identity"
+            break
     owners = OWNERS.match(line) or PROCESS_OWNER.match(line)
     if owners and any(name not in FAKE_ACCOUNTS and not name.isdecimal() for name in owners.groups()):
         yield "file ownership"
