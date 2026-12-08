@@ -1,0 +1,272 @@
+#0 building with "rootless" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 32.47kB done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${TEST_TOOLS_IMAGE} results in empty or invalid base image name (line 573)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/osrf/ros:jazzy-desktop-full
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/test-tools:v0.43.0-rc9
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 459B done
+#4 DONE 0.0s
+
+#5 [sys 1/5] FROM docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8
+#5 resolve docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8 0.0s done
+#5 DONE 0.0s
+
+#6 [test-tools-stage 1/1] FROM docker.io/library/test-tools:v0.43.0-rc9@sha256:da0e78043566654d8a427cdedb219399b9cccf3f47317f2bb453254d4101393f
+#6 resolve docker.io/library/test-tools:v0.43.0-rc9@sha256:da0e78043566654d8a427cdedb219399b9cccf3f47317f2bb453254d4101393f 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 1.80MB 0.0s done
+#7 DONE 0.1s
+
+#8 [sys 3/5] COPY .base/dist/script/docker/build/80-base-retries /etc/apt/apt.conf.d/80-base-retries
+#8 CACHED
+
+#9 [sys 4/5] RUN sed -i "[redacted]@g" /etc/apt/sources.list || true;     /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         tzdata         locales         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen &&     locale-gen &&     update-locale LANG="en_US.UTF-8" &&     ln -snf /usr/share/zoneinfo/"Asia/Taipei" /etc/localtime && echo "Asia/Taipei" > /etc/timezone &&     mkdir -p /usr/local/share/base &&     _ref_digest="";     case "osrf/ros:jazzy-desktop-full" in       *@sha256:*) _ref_digest="sha256:osrf/ros:jazzy-desktop-full" ;;     esac;     {       echo "base_image_ref=osrf/ros:jazzy-desktop-full";       if [ -n "${_ref_digest}" ]; then         echo "base_image_pin=digest";       else         echo "base_image_pin=none";       fi;       echo "base_image_digest=";       sed -n 's/^PRETTY_NAME=/base_os=/p' /etc/os-release;     } > /usr/local/share/base/base-image.env &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#9 CACHED
+
+#10 [devel-base 1/1] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         -o Dpkg::Options::="--force-confdef"         -o Dpkg::Options::="--force-confold"         sudo         ca-certificates         git         vim         tmux         terminator         curl         wget         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#10 CACHED
+
+#11 [devel  1/15] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends       ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri     && apt-get clean && rm -rf /var/lib/apt/lists/*     && dpkg-query -W > /usr/local/share/base/packages.txt
+#11 CACHED
+
+#12 [devel  3/15] RUN python3 -m venv --system-site-packages /opt/mujoco-venv     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
+#12 CACHED
+
+#13 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#13 CACHED
+
+#14 [devel  2/15] COPY requirements.txt /opt/mujoco/requirements.txt
+#14 CACHED
+
+#15 [sys 2/5] COPY --chmod=0755 .base/dist/script/docker/build/apt-retry.sh /usr/local/libexec/base/apt-retry.sh
+#15 CACHED
+
+#16 [devel  4/15] COPY mjviz /opt/mujoco/mjviz
+#16 CACHED
+
+#6 [test-tools-stage 1/1] FROM docker.io/library/test-tools:v0.43.0-rc9@sha256:da0e78043566654d8a427cdedb219399b9cccf3f47317f2bb453254d4101393f
+#6 CACHED
+
+#17 [devel  5/15] COPY framework /opt/mujoco/framework
+#17 DONE 0.1s
+
+#18 [devel  6/15] COPY example /opt/mujoco/example
+#18 DONE 0.1s
+
+#19 [devel  7/15] COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
+#19 DONE 0.0s
+
+#20 [devel  8/15] COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
+#20 DONE 0.0s
+
+#21 [devel  9/15] RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
+#21 0.392 + ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up
+#21 0.395 + mkdir -p /etc/mujoco
+#21 DONE 0.4s
+
+#22 [devel 10/15] COPY --chmod=0755 ./script/entrypoint.sh /entrypoint.sh
+#22 DONE 0.0s
+
+#23 [devel 11/15] COPY --chmod=0755 .base/dist/script/docker/runtime/ /usr/local/lib/base/
+#23 DONE 0.0s
+
+#24 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#24 DONE 0.1s
+
+#25 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#25 DONE 0.1s
+
+#26 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#26 0.335 + cat [local path not retained]
+#26 0.340 + chown cyc:cyc [local path not retained]
+#26 0.341 + mkdir -p [local path not retained]
+#26 0.344 + cp -n [local path not retained] [local path not retained] [local path not retained]
+#26 0.348 + chown -R cyc:cyc [local path not retained]
+#26 0.349 + [local path not retained]
+#26 0.360 + [local path not retained]
+#26 0.376 Cloning into '[local path not retained]'...
+#26 1.499 Already installed "tpm"
+#26 1.506 Installing "tmux-sensible"
+#26 2.397   "tmux-sensible" download success
+#26 2.402 Installing "tmux-prefix-highlight"
+#26 3.251   "tmux-prefix-highlight" download success
+#26 3.252 + sudo rm -rf [local path not retained]
+#26 DONE 3.3s
+
+#27 [devel 15/15] WORKDIR [local path not retained]
+#27 DONE 0.1s
+
+#28 [devel-test  1/24] RUN /opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml
+#28 0.416 + /opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml
+#28 1.033 Requirement already satisfied: pytest in /usr/lib/python3/dist-packages (7.4.4)
+#28 1.214 Collecting pytest-cov
+#28 1.521   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+#28 1.539 Requirement already satisfied: pyyaml in /opt/mujoco-venv/lib/python3.12/site-packages (6.0.2)
+#28 1.549 Requirement already satisfied: iniconfig in /usr/lib/python3/dist-packages (from pytest) (1.1.1)
+#28 1.549 Requirement already satisfied: packaging in /usr/lib/python3/dist-packages (from pytest) (24.0)
+#28 1.551 Requirement already satisfied: pluggy<2.0,>=0.12 in /usr/lib/python3/dist-packages (from pytest) (1.4.0)
+#28 2.170 Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov)
+#28 2.210   Downloading coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+#28 2.260 Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+#28 2.305 Downloading coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (266 kB)
+#28 2.384    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 266.7/266.7 kB 3.5 MB/s eta 0:00:00
+#28 2.854 Installing collected packages: coverage, pytest-cov
+#28 3.007 Successfully installed coverage-7.18.0 pytest-cov-7.1.0
+#28 DONE 3.3s
+
+#29 [devel-test  2/24] COPY --from=test-tools-stage /usr/local/bin/shellcheck /usr/local/bin/shellcheck
+#29 DONE 0.2s
+
+#30 [devel-test  3/24] COPY --from=test-tools-stage /usr/local/bin/hadolint /usr/local/bin/hadolint
+#30 DONE 0.3s
+
+#31 [devel-test  4/24] COPY .hadolint.yaml /lint/.hadolint.yaml
+#31 DONE 0.0s
+
+#32 [devel-test  5/24] COPY Dockerfile /lint/Dockerfile
+#32 DONE 0.0s
+
+#33 [devel-test  6/24] COPY script/*.sh /lint/
+#33 DONE 0.1s
+
+#34 [devel-test  7/24] COPY .base/dist/script/docker/lib /lint/lib
+#34 DONE 0.1s
+
+#35 [devel-test  8/24] COPY .base/dist/script/docker/wrapper /lint/wrapper
+#35 DONE 0.0s
+
+#36 [devel-test  9/24] RUN shellcheck -S warning /lint/wrapper/*.sh /lint/lib/*.sh
+#36 0.297 + shellcheck -S warning /lint/wrapper/build.sh /lint/wrapper/exec.sh /lint/wrapper/prune.sh /lint/wrapper/run.sh /lint/wrapper/setup.sh /lint/wrapper/setup_tui.sh /lint/wrapper/stop.sh /lint/lib/bootstrap.sh /lint/lib/compose_emit.sh /lint/lib/compose.sh /lint/lib/config_gen.sh /lint/lib/config_summary.sh /lint/lib/conf_logging.sh /lint/lib/conf.sh /lint/lib/deploy.sh /lint/lib/dockerfile_migrate.sh /lint/lib/drift.sh /lint/lib/env_emit.sh /lint/lib/env.sh /lint/lib/gitattributes.sh /lint/lib/gitignore.sh /lint/lib/help.sh /lint/lib/hook.sh /lint/lib/i18n.sh /lint/lib/ini_to_toml_migrate.sh /lint/lib/_lib.sh /lint/lib/log.sh /lint/lib/project_reclaim.sh /lint/lib/resolve.sh /lint/lib/schema.sh /lint/lib/setup_cmd.sh /lint/lib/setup_conf_migrate.sh /lint/lib/setup_conf.sh /lint/lib/setup_detect.sh /lint/lib/smoke_migrate.sh /lint/lib/stage.sh /lint/lib/template_guard.sh /lint/lib/toml_bridge.sh /lint/lib/tool_image.sh /lint/lib/transcript.sh /lint/lib/_tui_backend.sh /lint/lib/_tui_conf.sh /lint/lib/version_migrate.sh /lint/lib/wrapper.sh
+#36 DONE 13.3s
+
+#37 [devel-test 10/24] WORKDIR /lint
+#37 DONE 0.0s
+
+#38 [devel-test 11/24] RUN hadolint Dockerfile
+#38 0.371 + hadolint Dockerfile
+#38 DONE 0.7s
+
+#39 [devel-test 12/24] COPY --from=test-tools-stage /opt/bats /opt/bats
+#39 DONE 0.1s
+
+#40 [devel-test 13/24] COPY --from=test-tools-stage /usr/lib/bats /usr/lib/bats
+#40 DONE 0.1s
+
+#41 [devel-test 14/24] RUN ln -sf /opt/bats/bin/bats /usr/local/bin/bats
+#41 0.345 + ln -sf /opt/bats/bin/bats /usr/local/bin/bats
+#41 DONE 0.4s
+
+#42 [devel-test 15/24] COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
+#42 DONE 0.0s
+
+#43 [devel-test 16/24] COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
+#43 DONE 0.0s
+
+#44 [devel-test 17/24] COPY test/bats/smoke/shared/                /smoke_test/
+#44 DONE 0.0s
+
+#45 [devel-test 18/24] COPY .base/dist/script/docker/lib /opt/mujoco-test/.base/dist/script/docker/lib
+#45 DONE 0.0s
+
+#46 [devel-test 19/24] COPY .base/dockerfile/toml_bridge.py /opt/mujoco-test/.base/dockerfile/toml_bridge.py
+#46 DONE 0.0s
+
+#47 [devel-test 20/24] COPY script /opt/mujoco-test/script
+#47 DONE 0.0s
+
+#48 [devel-test 21/24] COPY test/bats/smoke/*.bats /opt/mujoco-test/test/bats/smoke/
+#48 DONE 0.0s
+
+#49 [devel-test 22/24] RUN shellcheck -S warning /opt/mujoco-test/script/hooks/pre/*.sh /opt/mujoco-test/script/hooks/post/*.sh     /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh     /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh     /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+#49 0.310 + shellcheck -S warning /opt/mujoco-test/script/hooks/pre/build.sh /opt/mujoco-test/script/hooks/pre/exec.sh /opt/mujoco-test/script/hooks/pre/prune.sh /opt/mujoco-test/script/hooks/pre/run.sh /opt/mujoco-test/script/hooks/pre/setup.sh /opt/mujoco-test/script/hooks/pre/setup_tui.sh /opt/mujoco-test/script/hooks/pre/stop.sh /opt/mujoco-test/script/hooks/post/build.sh /opt/mujoco-test/script/hooks/post/exec.sh /opt/mujoco-test/script/hooks/post/prune.sh /opt/mujoco-test/script/hooks/post/run.sh /opt/mujoco-test/script/hooks/post/setup.sh /opt/mujoco-test/script/hooks/post/setup_tui.sh /opt/mujoco-test/script/hooks/post/stop.sh /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+#49 DONE 0.6s
+
+#50 [devel-test 23/24] RUN bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/
+#50 0.436 + bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/
+#50 0.835 1..57
+#50 1.075 ok 1 run.sh grants the Wayland host ACL to the configured user
+#50 1.298 ok 2 run.sh grants the X11 host ACL under an X11 session
+#50 1.520 ok 3 run.sh defaults to the X11 host ACL when XDG_SESSION_TYPE is unset
+#50 1.718 ok 4 run.sh grants exactly one host ACL per invocation
+#50 1.915 ok 5 run.sh interpolates USER_NAME into the Wayland ACL, not a fixed name
+#50 1.993 ok 6 the base entrypoint orchestrator is installed and executable
+#50 2.048 ok 7 entrypoint.sh is installed and executable
+#50 2.107 ok 8 bash is available on PATH
+#50 2.478 ok 9 ROS vendor and Python use MuJoCo 3.12.0
+#50 3.220 ok 10 mj-up loads and steps the bundled pendulum
+#50 3.302 ok 11 the reproducibility manifest is complete
+#50 3.372 ok 12 the manifest names the base image this stage was built from
+#50 3.454 ok 13 the manifest's digest field does not contradict the reference
+#50 3.534 ok 14 the manifest records package versions, not just package names
+#50 3.754 ok 15 build.sh -h exits 0
+#50 3.899 ok 16 build.sh --help exits 0
+#50 4.046 ok 17 build.sh -h prints usage
+#50 4.216 ok 18 build.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+#50 4.360 ok 19 run.sh -h exits 0
+#50 4.508 ok 20 run.sh --help exits 0
+#50 4.663 ok 21 run.sh -h prints usage
+#50 4.861 ok 22 run.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+#50 5.013 ok 23 exec.sh -h exits 0
+#50 5.178 ok 24 exec.sh --help exits 0
+#50 5.349 ok 25 exec.sh -h prints usage
+#50 5.536 ok 26 stop.sh -h exits 0
+#50 5.696 ok 27 stop.sh --help exits 0
+#50 5.846 ok 28 stop.sh -h prints usage
+#50 6.008 ok 29 build.sh detects zh from LANG=zh_TW.UTF-8
+#50 6.168 ok 30 build.sh detects ja from LANG=ja_JP.UTF-8
+#50 6.314 ok 31 build.sh defaults to en for LANG=en_US.UTF-8
+#50 6.461 ok 32 build.sh SETUP_LANG overrides LANG
+#50 6.616 ok 33 build.sh --help --lang zh-TW prints zh-TW usage (#222)
+#50 6.763 ok 34 build.sh --help --lang zh-CN prints zh-CN usage (#222)
+#50 6.919 ok 35 build.sh --help --lang ja prints ja usage (#222)
+#50 7.080 ok 36 run.sh --help --lang zh-TW prints zh-TW usage (#222)
+#50 7.238 ok 37 run.sh --help --lang ja prints ja usage (#222)
+#50 7.406 ok 38 exec.sh --help --lang zh-TW prints zh-TW usage (#222)
+#50 7.568 ok 39 exec.sh --help --lang ja prints ja usage (#222)
+#50 7.728 ok 40 stop.sh --help --lang zh-TW prints zh-TW usage (#222)
+#50 7.884 ok 41 stop.sh --help --lang ja prints ja usage (#222)
+#50 8.025 ok 42 same-basename checkouts generate distinct image and project names
+#50 8.079 ok 43 build run and stop reject a shared identity and support explicit opt-out
+#50 8.120 ok 44 missing host.yaml uses defaults
+#50 8.170 ok 45 quoted public address and nested stream settings resolve
+#50 8.196 ok 46 invalid ports and misplaced public_ip fail
+#50 8.330 ok 47 pre-run reports missing bind and pre-creates user-owned ROS logs
+#50 8.398 ok 48 pre-run considers the selected service only
+#50 8.605 ok 49 pre-run warns about repo mounts dropped by setup.local.toml
+#50 8.900 ok 50 pre-run accepts inherited volume lists and warns when explicitly cleared
+#50 8.966 ok 51 detached stream launches pinned viewer with defaults and project suffix
+#50 9.012 ok 52 viewer skips foreground, headless, command arguments and opt out
+#50 9.100 ok 53 docker receives host settings, read-only mount and viewer override
+#50 9.142 ok 54 equals-form stream target launches the detached viewer
+#50 9.208 ok 55 viewer pull failure names the pinned image and override
+#50 9.252 ok 56 stop removes only the viewer for the selected project
+#50 9.303 ok 57 viewer cleanup checks project and exact name and reports Docker failures
+#50 DONE 9.4s
+
+#51 [devel-test 24/24] WORKDIR [local path not retained]
+#51 DONE 0.0s
+
+#52 exporting to image
+#52 exporting layers
+#52 exporting layers 2.0s done
+#52 exporting manifest sha256:54fd6c0686699a24cf76fb1d8c16db88cf939923a72e485507c79c00049febd0 0.0s done
+#52 exporting config sha256:669866df2e2871372caf08b1ded9684ee3dc7fcb8f74de22cc2e789266203c03 0.0s done
+#52 exporting attestation manifest sha256:f38e82eea62ff22735c05fe59e64dc93a4ae9a7023e86b38383edb553fc19ccf 0.0s done
+#52 exporting manifest list sha256:9d1227516cb68656224b464c0c1bd1934ea81dbecf0addfd5faeee808df41566 0.0s done
+#52 naming to docker.io/claude-r4verify/mujoco:devel-test done
+#52 unpacking to docker.io/claude-r4verify/mujoco:devel-test
+#52 unpacking to docker.io/claude-r4verify/mujoco:devel-test 1.5s done
+#52 DONE 3.7s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${TEST_TOOLS_IMAGE} results in empty or invalid base image name (line 573)

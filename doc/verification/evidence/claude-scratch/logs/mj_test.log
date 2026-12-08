@@ -1,0 +1,312 @@
+./script/build.sh "$@"
+[build] ────────────────────────────────────────────────────────────
+[build] Files
+[build]   setup.toml   : [local path not retained]
+[build]   local override: [local path not retained] (overrides in: image, project)
+[build]   .env         : [local path not retained]
+[build]   compose.yaml : [local path not retained]
+[build] Identity
+[build]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[build]   hardware     : x86_64
+[build]   image / tag  : cyc/mujoco-mujoco-7382505678b5
+[build]   project      : mujoco-mujoco-7382505678b5
+[build]   workspace    : [local path not retained]
+[build] Variables
+[build]   ${USER_NAME} = cyc
+[build]   ${USER_UID}  = 1000
+[build]   ${USER_GROUP} = cyc
+[build]   ${USER_GID}  = 1000
+[build]   ${WS_PATH}   = [local path not retained]
+[build] setup.toml
+[build]   [[image.rules]]
+[build]     rule = string:mujoco
+[build]   [build]
+[build]     network = auto
+[build]   [[build.args]]
+[build]     key = APT_MIRROR_UBUNTU
+[build]     value = tw.archive.ubuntu.com
+[build]   [[build.args]]
+[build]     key = APT_MIRROR_DEBIAN
+[build]     value = mirror.twds.com.tw
+[build]   [[build.args]]
+[build]     key = TZ
+[build]     value = Asia/Taipei
+[build]   [deploy]
+[build]     gpu_mode = off
+[build]     gpu_count = all
+[build]     gpu_capabilities = gpu compute utility graphics
+[build]     gpu_runtime = auto
+[build]     dri_groups = auto
+[build]   [gui]
+[build]     mode = off
+[build]   [network]
+[build]     mode = host
+[build]     ipc = host
+[build]     pid = private
+[build]   [environment]
+[build]     env_8 = PYTHONPATH=[local path not retained]}/work/framework:/opt/mujoco
+[build]   [security]
+[build]     privileged = false
+[build]   [[volumes]]
+[build]     source = ${WS_PATH}
+[build]     target = [local path not retained]}/work
+[build]   [[volumes]]
+[build]     source = ${WS_PATH}/ros/log
+[build]     target = [local path not retained]}/.ros/log
+[build] Resolved
+[build]   GPU enabled : false  count=all  caps=gpu compute utility graphics
+[build]   GUI enabled : true
+[build]   network     : host  ipc=host  pid=private  privileged=false
+[build]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
+[build] Customize: just docker setup-tui  |  just docker build --setup  |  edit setup.toml
+[build] ────────────────────────────────────────────────────────────
+ Image cyc/mujoco-mujoco-7382505678b5:test Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 983B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 32.30kB done
+#2 WARN: InvalidDefaultArgInFrom: Default value for ARG ${TEST_TOOLS_IMAGE} results in empty or invalid base image name (line 573)
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/osrf/ros:jazzy-desktop-full
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/test-tools:v0.43.0-rc9
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 459B done
+#5 DONE 0.0s
+
+#6 [sys 1/5] FROM docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8
+#6 resolve docker.io/osrf/ros:jazzy-desktop-full@sha256:ae7ad3ac243da1dfd8bd402a2fa08e149ffbf7a385013bd8ef798d0800accdc8 0.0s done
+#6 DONE 0.0s
+
+#7 [test-tools-stage 1/1] FROM docker.io/library/test-tools:v0.43.0-rc9@sha256:ab4c55caa81c76dd17224398172dc830165f4669a8a2588ecbecffad11b368db
+#7 resolve docker.io/library/test-tools:v0.43.0-rc9@sha256:ab4c55caa81c76dd17224398172dc830165f4669a8a2588ecbecffad11b368db 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 1.59MB 0.1s done
+#8 DONE 0.1s
+
+#9 [devel  5/15] COPY framework /opt/mujoco/framework
+#9 CACHED
+
+#10 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#10 CACHED
+
+#11 [sys 3/5] COPY .base/dist/script/docker/build/80-base-retries /etc/apt/apt.conf.d/80-base-retries
+#11 CACHED
+
+#12 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#12 CACHED
+
+#13 [sys 2/5] COPY --chmod=0755 .base/dist/script/docker/build/apt-retry.sh /usr/local/libexec/base/apt-retry.sh
+#13 CACHED
+
+#14 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#14 CACHED
+
+#15 [devel  6/15] COPY example /opt/mujoco/example
+#15 CACHED
+
+#16 [devel  9/15] RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
+#16 CACHED
+
+#17 [devel  7/15] COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
+#17 CACHED
+
+#18 [devel 10/15] COPY --chmod=0755 ./script/entrypoint.sh /entrypoint.sh
+#18 CACHED
+
+#19 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#19 CACHED
+
+#20 [devel  4/15] COPY mjviz /opt/mujoco/mjviz
+#20 CACHED
+
+#21 [devel  1/15] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends       ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri     && apt-get clean && rm -rf /var/lib/apt/lists/*     && dpkg-query -W > /usr/local/share/base/packages.txt
+#21 CACHED
+
+#22 [devel  2/15] COPY requirements.txt /opt/mujoco/requirements.txt
+#22 CACHED
+
+#23 [sys 4/5] RUN sed -i "[redacted]@g" /etc/apt/sources.list || true;     /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         tzdata         locales         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen &&     locale-gen &&     update-locale LANG="en_US.UTF-8" &&     ln -snf /usr/share/zoneinfo/"Asia/Taipei" /etc/localtime && echo "Asia/Taipei" > /etc/timezone &&     mkdir -p /usr/local/share/base &&     _ref_digest="";     case "osrf/ros:jazzy-desktop-full" in       *@sha256:*) _ref_digest="sha256:osrf/ros:jazzy-desktop-full" ;;     esac;     {       echo "base_image_ref=osrf/ros:jazzy-desktop-full";       if [ -n "${_ref_digest}" ]; then         echo "base_image_pin=digest";       else         echo "base_image_pin=none";       fi;       echo "base_image_digest=";       sed -n 's/^PRETTY_NAME=/base_os=/p' /etc/os-release;     } > /usr/local/share/base/base-image.env &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#23 CACHED
+
+#24 [devel-base 1/1] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         -o Dpkg::Options::="--force-confdef"         -o Dpkg::Options::="--force-confold"         sudo         ca-certificates         git         vim         tmux         terminator         curl         wget         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     dpkg-query -W > /usr/local/share/base/packages.txt
+#24 CACHED
+
+#25 [devel  8/15] COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
+#25 CACHED
+
+#26 [devel 11/15] COPY --chmod=0755 .base/dist/script/docker/runtime/ /usr/local/lib/base/
+#26 CACHED
+
+#27 [devel  3/15] RUN python3 -m venv --system-site-packages /opt/mujoco-venv     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
+#27 CACHED
+
+#7 [test-tools-stage 1/1] FROM docker.io/library/test-tools:v0.43.0-rc9@sha256:ab4c55caa81c76dd17224398172dc830165f4669a8a2588ecbecffad11b368db
+#7 CACHED
+
+#28 [devel 15/15] WORKDIR [local path not retained]
+#28 CACHED
+
+#29 [devel-test  1/22] RUN /opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml
+#29 0.366 + /opt/mujoco-venv/bin/pip install --no-cache-dir pytest pytest-cov pyyaml
+#29 0.922 Requirement already satisfied: pytest in /usr/lib/python3/dist-packages (7.4.4)
+#29 1.118 Collecting pytest-cov
+#29 1.437   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+#29 1.455 Requirement already satisfied: pyyaml in /opt/mujoco-venv/lib/python3.12/site-packages (6.0.2)
+#29 1.464 Requirement already satisfied: iniconfig in /usr/lib/python3/dist-packages (from pytest) (1.1.1)
+#29 1.464 Requirement already satisfied: packaging in /usr/lib/python3/dist-packages (from pytest) (24.0)
+#29 1.466 Requirement already satisfied: pluggy<2.0,>=0.12 in /usr/lib/python3/dist-packages (from pytest) (1.4.0)
+#29 2.271 Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov)
+#29 2.323   Downloading coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+#29 2.379 Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+#29 2.444 Downloading coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (266 kB)
+#29 2.521    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 266.7/266.7 kB 3.6 MB/s eta 0:00:00
+#29 3.198 Installing collected packages: coverage, pytest-cov
+#29 3.387 Successfully installed coverage-7.18.0 pytest-cov-7.1.0
+#29 DONE 3.9s
+
+#30 [devel-test  2/22] COPY --from=test-tools-stage /usr/local/bin/shellcheck /usr/local/bin/shellcheck
+#30 DONE 0.1s
+
+#31 [devel-test  3/22] COPY --from=test-tools-stage /usr/local/bin/hadolint /usr/local/bin/hadolint
+#31 DONE 0.2s
+
+#32 [devel-test  4/22] COPY .hadolint.yaml /lint/.hadolint.yaml
+#32 DONE 0.0s
+
+#33 [devel-test  5/22] COPY Dockerfile /lint/Dockerfile
+#33 DONE 0.0s
+
+#34 [devel-test  6/22] COPY script/*.sh /lint/
+#34 DONE 0.1s
+
+#35 [devel-test  7/22] COPY .base/dist/script/docker/lib /lint/lib
+#35 DONE 0.1s
+
+#36 [devel-test  8/22] COPY .base/dist/script/docker/wrapper /lint/wrapper
+#36 DONE 0.1s
+
+#37 [devel-test  9/22] RUN shellcheck -S warning /lint/wrapper/*.sh /lint/lib/*.sh
+#37 0.326 + shellcheck -S warning /lint/wrapper/build.sh /lint/wrapper/exec.sh /lint/wrapper/prune.sh /lint/wrapper/run.sh /lint/wrapper/setup.sh /lint/wrapper/setup_tui.sh /lint/wrapper/stop.sh /lint/lib/bootstrap.sh /lint/lib/compose_emit.sh /lint/lib/compose.sh /lint/lib/config_gen.sh /lint/lib/config_summary.sh /lint/lib/conf_logging.sh /lint/lib/conf.sh /lint/lib/deploy.sh /lint/lib/dockerfile_migrate.sh /lint/lib/drift.sh /lint/lib/env_emit.sh /lint/lib/env.sh /lint/lib/gitattributes.sh /lint/lib/gitignore.sh /lint/lib/help.sh /lint/lib/hook.sh /lint/lib/i18n.sh /lint/lib/ini_to_toml_migrate.sh /lint/lib/_lib.sh /lint/lib/log.sh /lint/lib/project_reclaim.sh /lint/lib/resolve.sh /lint/lib/schema.sh /lint/lib/setup_cmd.sh /lint/lib/setup_conf_migrate.sh /lint/lib/setup_conf.sh /lint/lib/setup_detect.sh /lint/lib/smoke_migrate.sh /lint/lib/stage.sh /lint/lib/template_guard.sh /lint/lib/toml_bridge.sh /lint/lib/tool_image.sh /lint/lib/transcript.sh /lint/lib/_tui_backend.sh /lint/lib/_tui_conf.sh /lint/lib/version_migrate.sh /lint/lib/wrapper.sh
+#37 DONE 19.4s
+
+#38 [devel-test 10/22] WORKDIR /lint
+#38 DONE 0.0s
+
+#39 [devel-test 11/22] RUN hadolint Dockerfile
+#39 0.470 + hadolint Dockerfile
+#39 DONE 0.9s
+
+#40 [devel-test 12/22] COPY --from=test-tools-stage /opt/bats /opt/bats
+#40 DONE 0.1s
+
+#41 [devel-test 13/22] COPY --from=test-tools-stage /usr/lib/bats /usr/lib/bats
+#41 DONE 0.1s
+
+#42 [devel-test 14/22] RUN ln -sf /opt/bats/bin/bats /usr/local/bin/bats
+#42 0.329 + ln -sf /opt/bats/bin/bats /usr/local/bin/bats
+#42 DONE 0.4s
+
+#43 [devel-test 15/22] COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
+#43 DONE 0.0s
+
+#44 [devel-test 16/22] COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
+#44 DONE 0.0s
+
+#45 [devel-test 17/22] COPY test/bats/smoke/shared/                /smoke_test/
+#45 DONE 0.0s
+
+#46 [devel-test 18/22] COPY script /opt/mujoco-test/script
+#46 DONE 0.1s
+
+#47 [devel-test 19/22] COPY test/bats/smoke/*.bats /opt/mujoco-test/test/bats/smoke/
+#47 DONE 0.1s
+
+#48 [devel-test 20/22] RUN shellcheck -S warning /opt/mujoco-test/script/hooks/pre/*.sh /opt/mujoco-test/script/hooks/post/*.sh     /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh     /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh     /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+#48 0.322 + shellcheck -S warning /opt/mujoco-test/script/hooks/pre/build.sh /opt/mujoco-test/script/hooks/pre/exec.sh /opt/mujoco-test/script/hooks/pre/prune.sh /opt/mujoco-test/script/hooks/pre/run.sh /opt/mujoco-test/script/hooks/pre/setup.sh /opt/mujoco-test/script/hooks/pre/setup_tui.sh /opt/mujoco-test/script/hooks/pre/stop.sh /opt/mujoco-test/script/hooks/post/build.sh /opt/mujoco-test/script/hooks/post/exec.sh /opt/mujoco-test/script/hooks/post/prune.sh /opt/mujoco-test/script/hooks/post/run.sh /opt/mujoco-test/script/hooks/post/setup.sh /opt/mujoco-test/script/hooks/post/setup_tui.sh /opt/mujoco-test/script/hooks/post/stop.sh /opt/mujoco-test/script/checkout_identity.sh /opt/mujoco-test/script/host_yaml.sh /opt/mujoco-test/script/init_mujoco_dirs.sh /opt/mujoco-test/script/run_options.sh /opt/mujoco-test/script/viewer_lifecycle.sh /opt/mujoco-test/script/mj-up
+#48 DONE 0.6s
+
+#49 [devel-test 21/22] RUN bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/
+#49 0.433 + bats /smoke_test/ /opt/mujoco-test/test/bats/smoke/
+#49 0.952 1..52
+#49 1.295 ok 1 run.sh grants the Wayland host ACL to the configured user
+#49 1.567 ok 2 run.sh grants the X11 host ACL under an X11 session
+#49 1.913 ok 3 run.sh defaults to the X11 host ACL when XDG_SESSION_TYPE is unset
+#49 2.299 ok 4 run.sh grants exactly one host ACL per invocation
+#49 2.540 ok 5 run.sh interpolates USER_NAME into the Wayland ACL, not a fixed name
+#49 2.636 ok 6 the base entrypoint orchestrator is installed and executable
+#49 2.713 ok 7 entrypoint.sh is installed and executable
+#49 2.785 ok 8 bash is available on PATH
+#49 3.190 ok 9 ROS vendor and Python use MuJoCo 3.12.0
+#49 4.379 ok 10 mj-up loads and steps the bundled pendulum
+#49 4.495 ok 11 the reproducibility manifest is complete
+#49 4.588 ok 12 the manifest names the base image this stage was built from
+#49 4.670 ok 13 the manifest's digest field does not contradict the reference
+#49 4.746 ok 14 the manifest records package versions, not just package names
+#49 4.978 ok 15 build.sh -h exits 0
+#49 5.232 ok 16 build.sh --help exits 0
+#49 5.429 ok 17 build.sh -h prints usage
+#49 5.668 ok 18 build.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+#49 5.850 ok 19 run.sh -h exits 0
+#49 6.019 ok 20 run.sh --help exits 0
+#49 6.187 ok 21 run.sh -h prints usage
+#49 6.402 ok 22 run.sh -h describes auto-apply default (no stale 'warn on drift', #365)
+#49 6.588 ok 23 exec.sh -h exits 0
+#49 6.784 ok 24 exec.sh --help exits 0
+#49 6.989 ok 25 exec.sh -h prints usage
+#49 7.163 ok 26 stop.sh -h exits 0
+#49 7.371 ok 27 stop.sh --help exits 0
+#49 7.569 ok 28 stop.sh -h prints usage
+#49 7.769 ok 29 build.sh detects zh from LANG=zh_TW.UTF-8
+#49 7.962 ok 30 build.sh detects ja from LANG=ja_JP.UTF-8
+#49 8.139 ok 31 build.sh defaults to en for LANG=en_US.UTF-8
+#49 8.309 ok 32 build.sh SETUP_LANG overrides LANG
+#49 8.468 ok 33 build.sh --help --lang zh-TW prints zh-TW usage (#222)
+#49 8.625 ok 34 build.sh --help --lang zh-CN prints zh-CN usage (#222)
+#49 8.799 ok 35 build.sh --help --lang ja prints ja usage (#222)
+#49 8.998 ok 36 run.sh --help --lang zh-TW prints zh-TW usage (#222)
+#49 9.193 ok 37 run.sh --help --lang ja prints ja usage (#222)
+#49 9.365 ok 38 exec.sh --help --lang zh-TW prints zh-TW usage (#222)
+#49 9.525 ok 39 exec.sh --help --lang ja prints ja usage (#222)
+#49 9.685 ok 40 stop.sh --help --lang zh-TW prints zh-TW usage (#222)
+#49 9.843 ok 41 stop.sh --help --lang ja prints ja usage (#222)
+#49 9.999 ok 42 same-basename checkouts generate distinct image and project names
+#49 10.06 ok 43 build run and stop reject a shared identity and support explicit opt-out
+#49 10.11 ok 44 missing host.yaml uses defaults
+#49 10.17 ok 45 quoted public address and nested stream settings resolve
+#49 10.20 ok 46 invalid ports and misplaced public_ip fail
+#49 10.38 ok 47 pre-run reports missing bind and pre-creates user-owned ROS logs
+#49 10.46 ok 48 pre-run considers the selected service only
+#49 10.53 ok 49 detached stream launches pinned viewer with defaults and project suffix
+#49 10.58 ok 50 viewer skips foreground, headless, command arguments and opt out
+#49 10.67 ok 51 docker receives host settings, read-only mount and viewer override
+#49 10.72 ok 52 stop removes only the viewer for the selected project
+#49 DONE 11.2s
+
+#50 [devel-test 22/22] WORKDIR [local path not retained]
+#50 DONE 0.4s
+
+#51 exporting to image
+#51 exporting layers
+#51 exporting layers 2.8s done
+#51 exporting manifest sha256:7703fcc0e6fc6cfb2047761d4be0bd462e7ebe1f8cc24fc1e734334e15fa1979 0.0s done
+#51 exporting config sha256:26a51ecee1ebb2856b8de8183d5dc7aa444a51c088ad3c1f403cbe0496c934a4 0.0s done
+#51 exporting attestation manifest sha256:1d9b81b3993f2a306f043ddeab2b72dcbfa4d188ea40980e9925adb7b703a527 0.0s done
+#51 exporting manifest list sha256:0f248fde60d69a978f9a281bf204c9b01af22c3895ef77b014e9699f0c1db419 0.0s done
+#51 naming to docker.io/cyc/mujoco-mujoco-7382505678b5:test done
+#51 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:test
+#51 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:test 3.0s done
+#51 DONE 5.9s
+
+#52 resolving provenance for metadata file
+#52 DONE 0.0s
+ Image cyc/mujoco-mujoco-7382505678b5:test Built
+{"timestamp":"2026-12-08T01:11:01.929620Z","severity_text":"INFO","severity_number":9,"body":"build_verify_all_ran","attributes":{"service.name":"build","service.lang":"bash","code.filepath":"./script/build.sh","code.lineno":1053,"thread.id":"633675","display":"verification: target 'test' executed all 6 step(s) of its verification stage (pip, shellcheck x2, hadolint, ln, bats).","target":"test","ran":"pip shellcheck hadolint ln shellcheck bats"}}

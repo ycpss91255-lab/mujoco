@@ -1,0 +1,27 @@
+ Network mujoco-headless-m4splc0ivo_default Created
+ Container mujoco-headless-m4splc0ivo-headless-1 Creating
+ Container mujoco-headless-m4splc0ivo-headless-1 Created
+ Container mujoco-headless-m4splc0ivo-headless-1 Starting
+ Container mujoco-headless-m4splc0ivo-headless-1 Started
+Ctrl-C stopped just run scene and its container workload
+MuJoCo stepping: time=0.002000
+MuJoCo stepping: time=0.100000
+^CFrozen physics installed
+^CTraceback (most recent call last):
+  File "[local path not retained]", line 71, in <module>
+    check_terminal(*sys.argv[1:])
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "[local path not retained]", line 57, in check_terminal
+    raise RuntimeError("Headless scene did not advance simulation time")
+RuntimeError: Headless scene did not advance simulation time
+Frozen physics installed
+RuntimeError: Headless scene did not advance simulation time
+ Container mujoco-headless-m4splc0ivo-headless-1 Stopping
+ Container mujoco-headless-m4splc0ivo-headless-1 Stopped
+ Container mujoco-headless-m4splc0ivo-headless-1 Removing
+ Container mujoco-headless-m4splc0ivo-headless-1 Removed
+ Network mujoco-headless-m4splc0ivo_default Removing
+ Network mujoco-headless-m4splc0ivo_default Removed
+exit=0
+
+exit=0

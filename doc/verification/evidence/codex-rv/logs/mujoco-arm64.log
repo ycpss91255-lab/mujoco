@@ -1,0 +1,41 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.25kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-bookworm-slim
+#2 DONE 0.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 453B 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [sys 1/3] FROM docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#5 resolve docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.1s done
+#5 CACHED
+
+#4 [internal] load build context
+#4 transferring context: 3.22kB 0.0s done
+#4 DONE 0.1s
+
+#6 [sys 2/3] RUN groupmod -n "user" -g "1000" node     && usermod -l "user" -u "1000" -g "user" -d "[local path not retained]" -m node     && install -d -o "user" -g "user" "[local path not retained]"
+#6 0.546 exec /bin/sh: exec format error
+#6 ERROR: process "/bin/sh -c groupmod -n \"${USER_GROUP}\" -g \"${USER_GID}\" node     && usermod -l \"${USER_NAME}\" -u \"${USER_UID}\" -g \"${USER_GROUP}\" -d \"[local path not retained]}\" -m node     && install -d -o \"${USER_NAME}\" -g \"${USER_GROUP}\" \"[local path not retained]}/work\"" did not complete successfully: exit code: 255
+------
+ > [sys 2/3] RUN groupmod -n "user" -g "1000" node     && usermod -l "user" -u "1000" -g "user" -d "[local path not retained]" -m node     && install -d -o "user" -g "user" "[local path not retained]":
+0.546 exec /bin/sh: exec format error
+------
+Dockerfile:11
+--------------------
+  10 |     ARG USER_GID=1000
+  11 | >>> RUN groupmod -n "${USER_GROUP}" -g "${USER_GID}" node \
+  12 | >>>     && usermod -l "${USER_NAME}" -u "${USER_UID}" -g "${USER_GROUP}" -d "[local path not retained]}" -m node \
+  13 | >>>     && install -d -o "${USER_NAME}" -g "${USER_GROUP}" "[local path not retained]}/work"
+  14 |     ENV HOME=[local path not retained]}
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c groupmod -n \"${USER_GROUP}\" -g \"${USER_GID}\" node     && usermod -l \"${USER_NAME}\" -u \"${USER_UID}\" -g \"${USER_GROUP}\" -d \"[local path not retained]}\" -m node     && install -d -o \"${USER_NAME}\" -g \"${USER_GROUP}\" \"[local path not retained]}/work\"" did not complete successfully: exit code: 255
+exit=1
