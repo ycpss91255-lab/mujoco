@@ -1,10 +1,10 @@
 # Changelog
 
+## Unreleased
+
 ## v0.1.0-rc1
 
 - Publish the tagged `stream` image to GHCR after CI verifies the commit is on main. GitHub release notes include the image digest for downstream builds.
-
-## Unreleased
 
 - Add scoped local checks and an opt-in pre-push hook.
 
@@ -32,9 +32,6 @@
 - Add the camera bot with Python and C++ ROS 2 Jazzy applications.
 - Require headless progress and browser canvas motion in CI.
 - Document the runtime architecture, container permissions, and Isaac parity.
-
-
-## Unreleased
 
 - Start runtime containers idle and launch MuJoCo with an explicit exec.
 - Run the browser viewer as a project-scoped sidecar with per-host stream settings.

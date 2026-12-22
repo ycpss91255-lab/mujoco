@@ -111,3 +111,13 @@ def test_physics_documentation():
             for language in LANGUAGES:
                 link = re.search(rf"\[{language}\]\(([^)]+)\)", file.read_text())
                 assert link and (file.parent / link[1]).is_file(), (file, language)
+
+
+def test_rc1_changelog():
+    changelog = (ROOT / "doc/changelog/CHANGELOG.md").read_text()
+    assert changelog.count("## Unreleased") == 1
+    assert changelog.index("## Unreleased") < changelog.index("## v0.1.0-rc1")
+    release = changelog.split("## v0.1.0-rc1", 1)[1].split("\n## ", 1)[0]
+    assert "GHCR" in release
+    assert "scoped local checks" in release
+    assert "pendulum with a mesh" in release
