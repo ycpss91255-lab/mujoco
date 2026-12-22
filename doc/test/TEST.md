@@ -16,8 +16,8 @@ bash script/ci/ros_example.sh
 The build runs ShellCheck, Hadolint and Bats. The unit command uses the
 container's MuJoCo Python environment and enforces the collection floor in
 `test/pytest-baseline.txt`. The stream smoke checks the idle process list,
-executes the launcher, and probes motion, assets, authentication and ROS
-topics on an isolated port and ROS domain. Set `STREAM_IMAGE` to reuse a
+executes the launcher, and probes motion, assets, and authentication on an
+isolated port. Set `STREAM_IMAGE` to reuse a
 stream image. To probe a running server, use
 `python3 script/ci/stream_probe.py BASE_URL` with its `MJ_WS_AUTH_KEY`.
 
@@ -29,9 +29,11 @@ jobs repeat their checks against a driver that steps no physics. Headless must
 reject the missing time progress, and Chromium must reject a ready canvas
 whose pixels remain static. Native frame fixtures check depth orientation and
 background, IMU channel and quaternion order, and lidar hit and miss values.
-The ROS check builds and tests both app packages in `ros:jazzy`,
-publishes velocity for two seconds and checks base displacement and
-a 640×480 image. The README test checks the heading anchors and language
+`script/ci/ros_example.sh` builds `stream-ros-legacy` and checks ROS topics
+on an isolated ROS domain. Set `ROS_STREAM_IMAGE` (formerly `STREAM_IMAGE`
+for this script) to reuse an existing legacy image. The script builds and
+tests both app packages in `ros:jazzy`, publishes velocity for two seconds,
+and checks base displacement and a 640×480 image. The README test checks the heading anchors and language
 links across the root and both example README sets.
 
 ## Run-hook smoke tests
@@ -79,7 +81,7 @@ MJ_VIEWER_IMAGE=mujoco-viewer:local just docker run -t stream -d
 MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
-Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting the stream container. Start the [Jazzy velocity publisher and camera subscriber](../../example/ros2/README.md#run-with-mujoco) in another terminal. Then run the recorder with the viewer URL, substituting
+Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting `stream-ros-legacy`. Start the [Jazzy velocity publisher and camera subscriber](../../example/ros2/README.md#run-with-mujoco) in another terminal. Then run the recorder with the viewer URL, substituting
 your selected serve port.
 
 ```bash

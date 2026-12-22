@@ -107,9 +107,13 @@ robot:
     wheel_radius: 0.1
     track_width: 0.4
 """)
-    attached, closed, frames, steps = [], [], [], []
+    attached, registered, closed, frames, steps = [], [], [], [], []
 
     class Plugin:
+        def register_output(self, hub):
+            registered.append(hub)
+            hub.register(frames.append, kinds=["joint_state"])
+
         def get_joint_commands(self):
             steps.append(self.data.time)
             return {
@@ -124,19 +128,18 @@ robot:
         def close(self):
             closed.append(True)
 
-    def hook(model, data, config, *, output_hub=None):
-        attached.append((model, data, config, output_hub))
+    def hook(model, data, config):
+        attached.append((model, data, config))
         plugin = Plugin()
         plugin.data = data
-        if output_hub is not None:
-            output_hub.register(frames.append, kinds=["joint_state"])
         return plugin
 
     monkeypatch.setattr(io, "load_io_plugin", lambda legacy_ros: hook)
 
     class Driver(MjDriver):
         def setup(self, model, data):
-            assert attached == [(model, data, self.sim.config, self.output)]
+            assert attached == [(model, data, self.sim.config)]
+            assert registered == [self.output]
             assert self.sim.config.entry.name == "scene.xml"
 
         async def main(self):

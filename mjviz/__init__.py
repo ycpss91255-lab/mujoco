@@ -8,12 +8,15 @@ import math
 import os
 import re
 import struct
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
 import mujoco
 from aiohttp import WSMsgType, web
+from mj_devkit.io import attach_io
+from mj_devkit.output import setup_output
 from mj_devkit.scene import Chassis
 
 VERSION = "3.12.0"
@@ -89,7 +92,27 @@ class Simulation:
         self.publisher = None
         self.apply_io_commands = None
         self.output = None
+        self._model_io = None
         self.reload()
+
+    @contextmanager
+    def open_io(self):
+        with ExitStack() as cleanup:
+            self._model_io = cleanup
+            try:
+                self._attach_model_io()
+                yield
+            finally:
+                self._model_io = None
+
+    def _attach_model_io(self):
+        with ExitStack() as cleanup:
+            hub = setup_output(model=self.model, data=self.data)
+            self.output = hub
+            cleanup.callback(hub.close)
+            cleanup.callback(setattr, self, "output", None)
+            attach_io(self, cleanup.callback)
+            self._model_io.enter_context(cleanup.pop_all())
 
     def reload(self):
         entry = self.config.entry.resolve()
@@ -115,6 +138,8 @@ class Simulation:
             model = mujoco.MjModel.from_xml_path(entry.name, vfs=vfs)
         data = mujoco.MjData(model)
         mujoco.mj_forward(model, data)
+        if self._model_io is not None:
+            self._model_io.close()
         self.model, self.data, self.assets = model, data, assets
         self.manifest = {
             "protocol": PROTOCOL, "mujoco_version": VERSION, "entry": entry.name,
@@ -125,6 +150,8 @@ class Simulation:
         self.generation += 1
         for peer in self.peers:
             peer.offer((self.generation, None))
+        if self._model_io is not None:
+            self._attach_model_io()
 
     def frame(self):
         model, data = self.model, self.data
@@ -140,9 +167,11 @@ class Simulation:
         self.physics_step += 1
         self.ready = True
 
-    def publish_io(self):
+    def publish_io(self, *, physics_step=None):
         if self.output is not None:
-            self.output.step(self.data.time, physics_step=self.physics_step, synchronized=True)
+            if physics_step is None:
+                physics_step = self.physics_step
+            self.output.step(self.data.time, physics_step=physics_step, synchronized=True)
         publish = getattr(self.publisher, "publish", None)
         if publish is not None:
             publish(self.model, self.data)
