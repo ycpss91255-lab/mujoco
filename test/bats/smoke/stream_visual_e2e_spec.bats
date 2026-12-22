@@ -3,7 +3,7 @@
 setup() {
   REPO="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
   export PATH="$BATS_TEST_TMPDIR:$PATH"
-  export MISSING_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:missing-ci-test
+  export MISSING_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:999.999.999
   export DEFAULT_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2
   cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
 #!/usr/bin/env bash

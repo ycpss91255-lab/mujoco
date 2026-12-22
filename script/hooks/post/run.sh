@@ -25,7 +25,7 @@ else
   fi
 fi
 host_yaml="$repo_root/config/host.yaml"
-pinned_image="ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2"
+source "$script_root/viewer_image.sh"
 image="${MJ_VIEWER_IMAGE:-$pinned_image}"
 
 host="$(resolve_public_ip "$host_yaml")"

@@ -66,10 +66,13 @@ skip であり failure ではありません）。
 <a id="run-with-mujoco"></a>
 ## MuJoCo シーンに接続する
 
+シミュレーターのデフォルトはドメイン 37 およびローカルホスト内の探索です。クライアントはシミュレーターと同じホスト上でホストネットワークを使って実行します。サブネット探索を有効にするには、`.env.local` に `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` を設定してシミュレーターのコンテナを再作成し、クライアントにも同じ探索範囲とドメインを設定します。
+
+現在、倉庫シーンのロボットを操作するには `MJ_IO_PLUGIN=mjviz.ros:setup_ros` が必要です。
+
 ```bash
 # .env.local for the MuJoCo container
 MJ_IO_PLUGIN=mjviz.ros:setup_ros
-ROS_DOMAIN_ID=37
 ```
 
 ```bash
@@ -81,7 +84,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ノードと同じ DDS ドメインで、カメラ画像を配信して速度指令を購読するシーンを起動します。デフォルトのトピックを使う場合は次を実行します。
 
 ```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
@@ -91,7 +94,7 @@ docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy ba
 コンテナで動作指令を配信します。
 
 ```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'

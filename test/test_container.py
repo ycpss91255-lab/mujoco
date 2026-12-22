@@ -50,3 +50,14 @@ def test_stream_smoke_exercises_checkout_isolation_and_hook_cleanup():
     assert "script/run.sh -t stream -d" in checkout_smoke
     assert "script/stop.sh" in checkout_smoke
     assert "/healthz" in checkout_smoke
+
+
+def test_base_stage_probes_inherited_identity():
+    docker = (ROOT / "Dockerfile").read_text()
+    probe = re.search(r"^FROM \$\{BASE_IMAGE\} AS base\n(.*?)^FROM ", docker, re.M | re.S)
+    assert probe, "expected a base stage that captures the inherited UID and GID"
+    assert not re.search(r"^USER ", probe[1], re.M)
+    assert "id -u" in probe[1]
+    assert "id -g" in probe[1]
+    assert re.search(r"^FROM base AS sys\n", docker, re.M)
+    assert re.search(r"^FROM sys AS devel-base\n", docker, re.M)

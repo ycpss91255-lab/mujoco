@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 FAKE_ACCOUNTS = {
-    "alice", "bob", "demo", "demo.user", "example", "root", "runner", "user", "ubuntu", "nobody",
+    "alice", "bob", "demo", "demo.user", "example", "root", "runner", "user", "ubuntu", "nobody", "upstream",
 }
 SYSTEM_GROUPS = {"adm", "audio", "dialout", "dip", "cdrom", "floppy", "plugdev", "sudo", "video"}
 IMAGE_NAMESPACES = {
@@ -14,9 +14,9 @@ IMAGE_NAMESPACES = {
 }
 RESOURCE_OWNERS = {
     "claude-r14-mujoco", "claude-r4verify", "codex-r5sim-679669", "mujoco-checkout-smoke",
-    "mujoco-codex", "mujoco-parity", "mujoco-viewer", "verify-r11-claude",
+    "mujoco-52", "mujoco-codex", "mujoco-parity", "mujoco-viewer", "verify-r11-claude",
 }
-REGISTRIES = {"docker.io", "ghcr.io", "nvcr.io"}
+REGISTRIES = {"docker.io", "ghcr.io", "nvcr.io", "localhost:5000"}
 ACCOUNT = r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
 SCRATCH = re.compile(re.escape("/tmp/" + "claude-"))
 HOME = re.compile(r"/home/(" + ACCOUNT + r")(?![\w.-])")
