@@ -43,7 +43,7 @@ class TagFormatTest(unittest.TestCase):
             )
 
     def test_versioned_viewer_tags_reach_registry_check(self):
-        for image in (f"{VIEWER}:0.1.0", f"{VIEWER}:0.1.0-rc2",
+        for image in (f"{VIEWER}:0.1.0", f"{VIEWER}:0.1.0-rc3", f"{VIEWER}:1.2.3@sha256:{'a' * 64}",
                       "localhost:5000/viewer:12.3.45"):
             with self.subTest(image=image):
                 result = self.check_viewer_image(image)
@@ -53,7 +53,7 @@ class TagFormatTest(unittest.TestCase):
     def test_invalid_viewer_tags_fail_before_registry_check(self):
         for image in (VIEWER, f"{VIEWER}:latest", f"{VIEWER}:runtime",
                       f"{VIEWER}:v1.2.3", f"{VIEWER}:01.2.3",
-                      f"{VIEWER}:1.2.3-rc", f"{VIEWER}:1.2.3@sha256:{'a' * 64}"):
+                      f"{VIEWER}:1.2.3-rc", f"{VIEWER}:1.2.3@sha256:{'a' * 63}"):
             with self.subTest(image=image):
                 result = self.check_viewer_image(image)
                 self.assertEqual(result.returncode, 2, result.stderr)
