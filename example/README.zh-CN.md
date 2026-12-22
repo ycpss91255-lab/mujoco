@@ -34,15 +34,16 @@ docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:s
 <a id="warehouse-sensors"></a>
 ### 仓库传感器实测结果和命令
 
-rc2 镜像不含 ROS CLI。行驶前，请在另一个终端运行以下 Jazzy 客户端。各频率为在 WSL2 上测量 10 秒期间最后一次报告的平均值，会随负载变化。
+rc2 镜像不含 ROS CLI。行驶前，请在另一个终端运行以下 Jazzy 客户端。在 WSL2 上对每个话题测量 3 次，每次 10 秒。表中列出各次最后报告的平均频率的最小值和最大值，频率会随负载变化。
 
 | Topic | Hz | `ros2 topic echo --once` |
 | --- | ---: | --- |
-| `/camera_bot/camera/color/image_raw` | 21.350 | 640×480 `rgb8` |
-| `/camera_bot/camera/depth/image_raw` | 15.745 | 640×480 `32FC1` |
-| `/robot_chassis/scan` | 35.569 | `len(ranges) = 3` |
+| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 640×480 `rgb8` |
+| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 29.093–34.642 | `len(ranges) = 3` |
 
 ```bash
+for run in 1 2 3; do
 docker run --rm \
   --network container:warehouse --ipc container:warehouse \
   --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
@@ -56,6 +57,7 @@ for topic in /camera_bot/camera/color/image_raw /camera_bot/camera/depth/image_r
   timeout -k 3 -s INT 10 env PYTHONUNBUFFERED=1 ros2 topic hz "$topic" || test "$?" = 124
 done
 '
+done
 ```
 
 ### `/cmd_vel`
