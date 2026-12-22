@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add scoped local checks and an opt-in pre-push hook.
+
 - Breaking change for ROS users. The `devel`, `gui`, `headless`, and `stream` stages now use `ubuntu:24.04` without ROS. Use `stream-ros-legacy` for `MJ_ROS=1` or `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
 
 - Breaking change for Python drivers that relied on system site-packages. The ROS-free stages omit Pillow (`PIL`), SciPy, OpenCV (`cv2`), and Matplotlib. Install the packages your driver imports.

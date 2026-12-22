@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 || ( $1 != --changed && $1 != --all ) ]]; then
+  printf 'usage: script/test --changed | --all\n' >&2
+  exit 2
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+select_scopes() {
+  local path
+  while IFS= read -r -d '' path; do
+    case "$path" in
+      *.md|*.rst|doc/*|*/doc/*|LICENSE|.github/CODEOWNERS|dependabot.yml|.github/dependabot.yml|.github/workflows/base-version-monitor.yaml)
+        printf 'docs\n' ;;
+      script/ci/headless_*|script/ci/scene_terminal.py)
+        printf 'unit\nheadless\n' ;;
+      script/ci/stream_smoke.sh|script/ci/checkout_smoke.sh|script/ci/ros_probe.py)
+        printf 'unit\nstream\n' ;;
+      script/ci/stream_visual_e2e.sh|script/ci/record_viewer*)
+        printf 'unit\nvisual\n' ;;
+      script/ci/ros_example.sh|script/ci/ros_motion_probe.py)
+        printf 'unit\nros\n' ;;
+      example/ros2/*)
+        printf 'ros\n' ;;
+      test/fixtures/*)
+        printf 'unit\nheadless\nvisual\n' ;;
+      test/*|script/ci/unit.sh)
+        printf 'unit\n' ;;
+      *)
+        printf 'all\n' ;;
+    esac
+  done
+}
+
+cleanup_test_image() {
+  local image tag
+  image="$(docker image ls --filter "reference=*/$snapshot_slug:test" --format '{{.Repository}}:{{.Tag}}')" || return
+  while IFS= read -r tag; do
+    [[ -n $tag ]] || continue
+    docker image rm "$tag" || return
+  done <<< "$image"
+}
+
+run_unit() (
+  if [[ ${MUJOCO_TEST_SNAPSHOT:-0} == 1 ]]; then
+    snapshot_slug="$(./script/checkout_identity.sh slug)"
+    trap 'cleanup_test_image || exit 1' EXIT
+  fi
+  ./script/checkout_identity.sh isolate
+  just docker build --no-prune -t test
+  just docker run -t test -- bash script/ci/unit.sh
+)
+
+scopes=all
+if [[ $1 == --changed ]]; then
+  base="$(git merge-base "${MUJOCO_TEST_BASE:-origin/main}" HEAD)"
+  git diff --check "$base" --
+  scopes="$(
+    { git diff --no-renames --name-only -z "$base" -- &&
+      git ls-files --others --exclude-standard -z; } | select_scopes
+  )"
+  scopes="${scopes:-docs}"
+fi
+
+if [[ $'\n'"$scopes"$'\n' == *$'\nall\n'* ]]; then
+  scopes=$'unit\nheadless\nstream\nvisual\nros'
+fi
+
+for scope in unit docs headless stream visual ros; do
+  [[ $'\n'"$scopes"$'\n' == *$'\n'"$scope"$'\n'* ]] || continue
+  if [[ $scope == docs && $'\n'"$scopes"$'\n' == *$'\nunit\n'* ]]; then continue; fi
+  printf 'Local checks: %s\n' "$scope"
+  case "$scope" in
+    unit) run_unit ;;
+    docs)
+      docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+        --mount "type=bind,source=$PWD,target=/w,readonly" -w /w python:3.12 \
+        sh -ec 'python -m venv /tmp/docs && /tmp/docs/bin/pip install -q pytest==8.3.5 && exec /tmp/docs/bin/python -m pytest -q -p no:cacheprovider test/test_docs.py'
+      ;;
+    headless) bash script/ci/headless_smoke.sh --check-frozen ;;
+    stream) bash script/ci/stream_smoke.sh ;;
+    visual)
+      bash script/ci/stream_visual_e2e.sh --check-viewer-image
+      bash script/ci/stream_visual_e2e.sh --check-frozen
+      ;;
+    ros) bash script/ci/ros_example.sh ;;
+  esac
+done
