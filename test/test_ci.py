@@ -318,11 +318,14 @@ def test_tag_publication():
     checkout, push, notes = publish["steps"]
     assert checkout["with"]["ref"] == "${{ github.sha }}"
     for option in ("docker login ghcr.io", "--target stream", '--build-arg "MUJOCO_REVISION=$GITHUB_SHA"',
+                   '--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"',
+                   '--label "org.opencontainers.image.version=$GITHUB_REF_NAME"',
                    '--build-arg "TEST_TOOLS_IMAGE=$tools"', "--push", "--metadata-file", "containerimage.digest"):
         assert option in push["run"]
     assert notes["env"]["DIGEST"] == "${{ steps.push.outputs.digest }}"
     assert publish["outputs"]["pin"] == "${{ steps.notes.outputs.pin }}"
     gate = jobs["release-gate"]
+    assert [job.get("timeout-minutes") for job in (verify, publish, gate)] == [5, 40, 5]
     assert gate["if"] == "always() && " + tag
     assert gate["needs"] == "publish-image"
     step, = gate["steps"]
