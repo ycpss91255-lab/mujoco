@@ -11,6 +11,15 @@ MuJoCo 3.12.0 の開発コンテナです。stream ステージは物理演算�
 
 60 fps を目指す場合は、ハードウェアアクセラレーション対応の WebGL を有効にしたブラウザーを使用してください。ソフトウェア WebGL では描画フレームレートが下がる場合があります。
 
+<a id="release-image"></a>
+## リリースイメージ
+
+`v0.1.0-rc1` 以降、リリースタグごとに `stream` イメージを `ghcr.io/ycpss91255-lab/mujoco:<tag>` に公開します。ビルドを固定するには、GitHub リリースノートの完全なイメージ参照を Dockerfile の `FROM` にコピーするか、直接取得してください。下記の `<digest>` は `sha256:` に続く 64 桁の十六進数に置き換えてください。
+
+```sh
+docker pull 'ghcr.io/ycpss91255-lab/mujoco@sha256:<digest>'
+```
+
 <a id="run"></a>
 ## 実行
 

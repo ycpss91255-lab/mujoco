@@ -27,7 +27,7 @@ def test_workflow_requires_simulation_smoke_gui_and_browser():
     assert "run: bash script/ci/stream_visual_e2e.sh" in workflow
     assert "run: bash script/ci/ros_example.sh" in workflow
     assert "RELEASE_TREE: ${{ needs.release-tree.result }}" in rollup
-    assert "needs: ci-rollup" in release
+    assert "needs: [ci-rollup, verify-tag-on-main]" in release
 
 
 def test_uid_matrix_trusts_only_mounted_checkout():
@@ -296,3 +296,75 @@ def test_dependabot_pip_ignores_only_mujoco_major_updates():
         {"dependency-name": "mujoco", "update-types": ["version-update:semver-major"]},
     ]
     assert "mujoco==3.12.0" in (ROOT / "requirements.txt").read_text().splitlines()
+
+
+def test_tag_publication():
+    import yaml
+
+    jobs = yaml.safe_load((ROOT / ".github/workflows/main.yaml").read_text())["jobs"]
+    assert "verify-tag-on-main" in jobs.keys()
+    tag = "startsWith(github.ref, 'refs/tags/')"
+    verify = jobs["verify-tag-on-main"]
+    assert verify["if"] == tag
+    checkout, check = verify["steps"]
+    assert checkout["with"]["fetch-depth"] == 0
+    assert 'git merge-base --is-ancestor "$GITHUB_SHA" origin/main' in check["run"]
+    assert jobs["call-release"]["needs"] == ["ci-rollup", "verify-tag-on-main"]
+    assert jobs["call-release"]["if"] == tag
+    publish = jobs["publish-image"]
+    assert publish["if"] == tag
+    assert set(publish["needs"]) == {"ci-rollup", "verify-tag-on-main", "call-release"}
+    assert publish["permissions"] == {"contents": "write", "packages": "write"}
+    checkout, push, notes = publish["steps"]
+    assert checkout["with"]["ref"] == "${{ github.sha }}"
+    for option in ("docker login ghcr.io", "--target stream", '--build-arg "MUJOCO_REVISION=$GITHUB_SHA"',
+                   '--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"',
+                   '--label "org.opencontainers.image.version=$GITHUB_REF_NAME"',
+                   '--build-arg "TEST_TOOLS_IMAGE=$tools"', "--push", "--metadata-file", "containerimage.digest"):
+        assert option in push["run"]
+    assert notes["env"]["DIGEST"] == "${{ steps.push.outputs.digest }}"
+    assert publish["outputs"]["pin"] == "${{ steps.notes.outputs.pin }}"
+    gate = jobs["release-gate"]
+    assert [job.get("timeout-minutes") for job in (verify, publish, gate)] == [5, 40, 5]
+    assert gate["if"] == "always() && " + tag
+    assert gate["needs"] == "publish-image"
+    step, = gate["steps"]
+    assert step["env"]["RESULT"] == "${{ needs.publish-image.result }}"
+    assert step["env"]["PIN"] == "${{ needs.publish-image.outputs.pin }}"
+    pin = "ghcr.io/ycpss91255-lab/mujoco:v0.1.0-rc1@sha256:" + "a" * 64
+    for result, value, ok in [("success", pin, True), ("success", "", False),
+                              ("skipped", pin, False), ("failure", pin, False)]:
+        run = subprocess.run(["bash", "-euc", step["run"]], env={
+            "RESULT": result, "PIN": value, "GITHUB_REF_NAME": "v0.1.0-rc1",
+        })
+        assert (run.returncode == 0) == ok
+
+
+def test_release_notes_require_digest_and_preserve_body(tmp_path):
+    import yaml
+
+    jobs = yaml.safe_load((ROOT / ".github/workflows/main.yaml").read_text())["jobs"]
+    step = jobs["publish-image"]["steps"][-1]
+    command = ["bash", "-eo", "pipefail", "-c", """
+gh() {
+    case "$2" in
+        view) cat release ;;
+        edit) cp "$5" release ;;
+        *) return 1 ;;
+    esac
+}
+""" + step["run"]]
+    image = "ghcr.io/ycpss91255-lab/mujoco:v0.1.0-rc1"
+    release = tmp_path / "release"
+    release.write_text("Original notes\n")
+    output = tmp_path / "output"
+    env = dict(os.environ, IMAGE=image, RUNNER_TEMP=str(tmp_path),
+               GITHUB_REF_NAME="v0.1.0-rc1", GITHUB_OUTPUT=str(output))
+    for digest in ("", "sha256:123"):
+        assert subprocess.run(command, cwd=tmp_path, env=env | {"DIGEST": digest}).returncode
+    assert not output.exists()
+    for digit in ("a", "b"):
+        digest = "sha256:" + digit * 64
+        subprocess.run(command, cwd=tmp_path, env=env | {"DIGEST": digest}, check=True)
+        assert release.read_text() == f"Original notes\n\nStream image: `{image}@{digest}`\n"
+        assert output.read_text().splitlines()[-1] == f"pin={image}@{digest}"

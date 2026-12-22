@@ -11,6 +11,15 @@
 
 若要達到 60 fps，請使用啟用硬體加速 WebGL 的瀏覽器。軟體 WebGL 的畫面更新率可能較低。
 
+<a id="release-image"></a>
+## 發行映像
+
+自 `v0.1.0-rc1` 起，每個發行標籤都會將 `stream` 映像發布至 `ghcr.io/ycpss91255-lab/mujoco:<tag>`。若要固定版本，請將 GitHub 發行說明中的完整映像參照複製到 Dockerfile 的 `FROM`，或直接拉取映像。請將下方的 `<digest>` 換成 `sha256:` 後的 64 位十六進位數字。
+
+```sh
+docker pull 'ghcr.io/ycpss91255-lab/mujoco@sha256:<digest>'
+```
+
 <a id="run"></a>
 ## 執行
 

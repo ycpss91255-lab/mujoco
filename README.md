@@ -11,6 +11,15 @@ Install Git, Bash, Python 3, `just`, Docker Engine with the Compose plugin, and 
 
 For a target of 60 fps, use a browser with hardware-accelerated WebGL. Software WebGL can render the scene at a lower frame rate.
 
+<a id="release-image"></a>
+## Release image
+
+Starting with `v0.1.0-rc1`, release tags publish the `stream` image to `ghcr.io/ycpss91255-lab/mujoco:<tag>`. To pin an exact build, copy the full image reference from the GitHub release notes into your Dockerfile’s `FROM` line or pull it directly. Replace `<digest>` below with the 64 hexadecimal digits after `sha256:`.
+
+```sh
+docker pull 'ghcr.io/ycpss91255-lab/mujoco@sha256:<digest>'
+```
+
 <a id="run"></a>
 ## Run
 
