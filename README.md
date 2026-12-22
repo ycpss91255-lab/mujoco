@@ -87,6 +87,12 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 
 To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. [`warehouse_pushback.yaml`](example/README.md#warehouse-pushback)
 
+Pinned rc1 image
+
+```text
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+```
+
 With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `MJ_ROS=1` stops startup.
 
 <a id="stream-configuration"></a>

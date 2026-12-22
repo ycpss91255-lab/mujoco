@@ -4,6 +4,7 @@ import asyncio
 import inspect
 import os
 import signal
+import sys
 import traceback
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -61,7 +62,8 @@ class MjDriver:
                     if self.ignore_sigterm_on_exit and signum == signal.SIGTERM:
                         previous = signal.SIG_IGN
                     cleanup.callback(signal.signal, signum, previous)
-                self._prepare(cleanup)
+                if not self._prepare(cleanup):
+                    return 2
                 cleanup.callback(self.shutdown)
                 self.setup(self.sim.model, self.sim.data)
                 asyncio.run(self._run_main())
@@ -89,8 +91,14 @@ class MjDriver:
                 entry = build_mjcf(scene, stage, roots)
                 chassis = scene_chassis(scene)
             env["MJ_MODEL"] = str(entry)
-        self.sim = Simulation(replace(Config.from_env(env), chassis=chassis))
+        try:
+            config = Config.from_env(env)
+        except ValueError as error:
+            print(f"mj-up: {error}", file=sys.stderr)
+            return False
+        self.sim = Simulation(replace(config, chassis=chassis))
         cleanup.enter_context(self.sim.open_io())
+        return True
 
     @property
     def output(self):

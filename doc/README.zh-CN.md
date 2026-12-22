@@ -50,6 +50,12 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 要推动地上的托盘，请在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 镜像层设置 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 并启动仓库场景，再从另一个终端通过 `/cmd_vel` 发送前进速度。 [`warehouse_pushback.yaml`](../example/README.zh-CN.md#warehouse-pushback)
 
+按摘要固定的 rc1 镜像
+
+```text
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+```
+
 未指定插件时，不设置 `MJ_ROS` 或将其设为 `0` 即可不使用 ROS。`MJ_ROS=1` 会阻止启动。
 
 <a id="stream-configuration"></a>

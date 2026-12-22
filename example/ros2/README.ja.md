@@ -81,7 +81,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-カメラフレームを受信するたびに `[FRAME OK]` のログが 1 行出ます。別の
+センサー対応の rc2 イメージを使う場合のみ、カメラフレームを受信するたびに `[FRAME OK]` のログが 1 行出ます。別の
 コンテナで動作指令を配信します。
 
 ```bash

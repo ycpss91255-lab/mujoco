@@ -78,7 +78,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
+仅在使用支持传感器的 rc2 镜像时，每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
 运动指令：
 
 ```bash

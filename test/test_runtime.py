@@ -110,18 +110,27 @@ def test_launcher_loads_relative_mjcf_from_model_path(tmp_path):
                    env=environment, cwd=tmp_path)
 
 
-@pytest.mark.parametrize("setting,plugin", [(None, ""), ("0", ""), ("1", ""), ("1", "missing:setup")])
-def test_mj_ros_startup(setting, plugin):
+@pytest.mark.parametrize("setting,plugin,mode", [
+    (None, "", "headless"),
+    ("0", "", "headless"),
+    ("1", "", "headless"),
+    ("1", "missing:setup", "headless"),
+    ("1", "", "scene"),
+])
+def test_mj_ros_startup(setting, plugin, mode):
     environment = os.environ | {"MJ_PYTHON": sys.executable, "MJ_MODEL": str(PENDULUM)}
     if plugin:
         environment["MJ_IO_PLUGIN"] = plugin
     if setting is not None:
         environment["MJ_ROS"] = setting
-    result = subprocess.run([ROOT / "script/mj-up", "headless", "--steps", "1"],
+    args = [ROOT / "example/warehouse_pushback.yaml"] if mode == "scene" else ["--steps", "1"]
+    result = subprocess.run([ROOT / "script/mj-up", mode, *args],
                             env=environment, capture_output=True, text=True, timeout=10)
     if setting == "1":
-        assert result.returncode != 0
-        assert "MJ_IO_PLUGIN" in result.stderr and "mujoco_ros_io" in result.stderr
-        assert "mjviz.ros" not in result.stderr
+        assert result.returncode == 2, result.stderr
+        assert result.stderr == (
+            "mj-up: MJ_ROS has been removed. Use MJ_IO_PLUGIN=mujoco_ros_io:setup "
+            "with the mujoco_ros_io layer.\n"
+        )
     else:
         assert result.returncode == 0, result.stderr

@@ -78,7 +78,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-You should see one `[FRAME OK]` log line per received camera frame. In
+With the sensor-enabled rc2 image, expect one `[FRAME OK]` log line per received camera frame. In
 another container, publish motion:
 
 ```bash

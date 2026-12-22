@@ -50,6 +50,12 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 床のパレットを押すには、[mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) レイヤーで `MJ_IO_PLUGIN=mujoco_ros_io:setup` を指定して倉庫シーンを起動し、別の端末から `/cmd_vel` に前進速度を送ります。 [`warehouse_pushback.yaml`](../example/README.ja.md#warehouse-pushback)
 
+rc1 の固定イメージ
+
+```text
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+```
+
 プラグインを指定せずに `MJ_ROS` を未設定または `0` にすると ROS なしで動作します。`MJ_ROS=1` では起動できません。
 
 <a id="stream-configuration"></a>

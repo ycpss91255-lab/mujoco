@@ -50,6 +50,12 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 若要推動地上的棧板，請在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 映像層設定 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 並啟動倉庫場景，再從另一個終端透過 `/cmd_vel` 傳送前進速度。 [`warehouse_pushback.yaml`](../example/README.zh-TW.md#warehouse-pushback)
 
+以摘要鎖定的 rc1 映像檔
+
+```text
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+```
+
 未指定外掛時，留空不設 `MJ_ROS` 或設為 `0` 即可不使用 ROS。`MJ_ROS=1` 會阻止啟動。
 
 <a id="stream-configuration"></a>
