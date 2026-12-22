@@ -106,11 +106,11 @@ workload_case() {
   chmod 1777 "$output"
 
   local tools_image="${TEST_TOOLS_IMAGE:-ghcr.io/ycpss91255-lab/test-tools:v0.43.0-rc9}"
-  docker build --target devel-test --tag "$image" --label owner=mujoco-73 \
+  docker build --target devel-test --tag "$image" --label owner=mujoco-51 \
     --build-arg "TEST_TOOLS_IMAGE=$tools_image" --build-arg USER_NAME=demo \
     --build-arg "USER_UID=$uid" --build-arg "USER_GID=$gid" .
 
-  docker run --rm --init --name "$container" --label owner=mujoco-73 \
+  docker run --rm --init --name "$container" --label owner=mujoco-51 \
     --mount "type=bind,source=$PWD,target=/checkout,readonly" \
     --mount "type=bind,source=$output,target=/output" \
     --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/checkout \
