@@ -34,13 +34,13 @@ docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:s
 <a id="warehouse-sensors"></a>
 ### 倉庫感測器實測結果與指令
 
-rc2 映像檔未包含 ROS CLI。行駛前，請在另一個終端執行以下 Jazzy 用戶端。在 WSL2 上對每個主題量測 3 次，每次 10 秒。表中列出各次最後回報的平均頻率的最小值與最大值，頻率會隨負載變化。
+rc2 映像檔未包含 ROS CLI。行駛前，請在另一個終端執行以下 Jazzy 用戶端。以下數據僅反映一台 WSL2 主機（NVIDIA GeForce RTX 5070 Ti，D3D12 算繪器）在量測時不同負載下的表現，並非預期頻率。表中分別列出每個主題量測 3 次（每次 10 秒）所得的最終平均頻率範圍與獨立量測的範圍。
 
-| Topic | Hz | `ros2 topic echo --once` |
-| --- | ---: | --- |
-| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 640×480 `rgb8` |
-| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 640×480 `32FC1` |
-| `/robot_chassis/scan` | 29.093–34.642 | `len(ranges) = 3` |
+| Topic | 3 次量測 (Hz) | 獨立量測 (Hz) | `ros2 topic echo --once` |
+| --- | ---: | ---: | --- |
+| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 17.3–18.8 | 640×480 `rgb8` |
+| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 19.8–22.5 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 29.093–34.642 | 33.4–37.2 | `len(ranges) = 3` |
 
 ```bash
 for run in 1 2 3; do

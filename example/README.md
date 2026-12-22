@@ -34,13 +34,13 @@ docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:s
 <a id="warehouse-sensors"></a>
 ### Warehouse sensor measurements and commands
 
-The rc2 image has no ROS CLI. Run this Jazzy client in another terminal before driving. Each range shows the lowest and highest final averages from three 10 s runs per topic on WSL2. Rates vary with load.
+The rc2 image has no ROS CLI. Run this Jazzy client in another terminal before driving. These measurements reflect the varying load on one WSL2 host with an NVIDIA GeForce RTX 5070 Ti (D3D12 renderer). These observations are not expected rates. The first rate column gives the range of final averages from three 10 s runs per topic. The second rate column gives the range from independent runs.
 
-| Topic | Hz | `ros2 topic echo --once` |
-| --- | ---: | --- |
-| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 640×480 `rgb8` |
-| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 640×480 `32FC1` |
-| `/robot_chassis/scan` | 29.093–34.642 | `len(ranges) = 3` |
+| Topic | Three runs (Hz) | Independent runs (Hz) | `ros2 topic echo --once` |
+| --- | ---: | ---: | --- |
+| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 17.3–18.8 | 640×480 `rgb8` |
+| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 19.8–22.5 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 29.093–34.642 | 33.4–37.2 | `len(ranges) = 3` |
 
 ```bash
 for run in 1 2 3; do

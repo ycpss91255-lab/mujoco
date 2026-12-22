@@ -121,3 +121,18 @@ def test_rc1_changelog():
     assert "GHCR" in release
     assert "scoped local checks" in release
     assert "pendulum with a mesh" in release
+
+
+@pytest.mark.parametrize("readme", sorted((ROOT / "example").glob("README*.md")), ids=lambda p: p.name)
+def test_warehouse_rate_measurements(readme):
+    text = readme.read_text()
+    section = text.split('id="warehouse-sensors"', 1)[1].split("```", 1)[0]
+    context = section.split("|", 1)[0]
+    for condition in ("WSL2", "NVIDIA GeForce RTX 5070 Ti", "D3D12"):
+        assert condition in context
+    for topic, rates in (
+        ("color/image_raw", "17.3–18.8"),
+        ("depth/image_raw", "19.8–22.5"),
+        ("robot_chassis/scan", "33.4–37.2"),
+    ):
+        assert any(topic in line and rates in line for line in section.splitlines())
