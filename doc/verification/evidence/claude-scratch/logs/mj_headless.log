@@ -6,15 +6,15 @@
 [build]   .env         : [local path not retained]
 [build]   compose.yaml : [local path not retained]
 [build] Identity
-[build]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[build]   user         : user (uid=1000)  group=user (gid=1000)
 [build]   hardware     : x86_64
-[build]   image / tag  : cyc/mujoco-mujoco-7382505678b5
+[build]   image / tag  : local/mujoco-mujoco-7382505678b5
 [build]   project      : mujoco-mujoco-7382505678b5
 [build]   workspace    : [local path not retained]
 [build] Variables
-[build]   ${USER_NAME} = cyc
+[build]   ${USER_NAME} = user
 [build]   ${USER_UID}  = 1000
-[build]   ${USER_GROUP} = cyc
+[build]   ${USER_GROUP} = user
 [build]   ${USER_GID}  = 1000
 [build]   ${WS_PATH}   = [local path not retained]
 [build] setup.toml
@@ -60,7 +60,7 @@
 [build]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
 [build] Customize: just docker setup-tui  |  just docker build --setup  |  edit setup.toml
 [build] ────────────────────────────────────────────────────────────
- Image cyc/mujoco-mujoco-7382505678b5:headless Building
+ Image local/mujoco-mujoco-7382505678b5:headless Building
 #1 [internal] load local bake definitions
 #1 reading from stdin 997B done
 #1 DONE 0.0s
@@ -88,7 +88,7 @@
 #7 [devel-base 1/1] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends         -o Dpkg::Options::="--force-confdef"         -o Dpkg::Options::="--force-confold"         sudo         ca-certificates         git         vim         tmux         terminator         curl         wget         &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     dpkg-query -W > /usr/local/share/base/packages.txt
 #7 CACHED
 
-#8 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#8 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "user":"user" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "user":"user" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
 #8 CACHED
 
 #9 [devel  1/15] RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends       ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri     && apt-get clean && rm -rf /var/lib/apt/lists/*     && dpkg-query -W > /usr/local/share/base/packages.txt
@@ -106,7 +106,7 @@
 #13 [devel  7/15] COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 #13 CACHED
 
-#14 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#14 [devel 13/15] COPY --chown=user:user --chmod=0755 config [local path not retained]
 #14 CACHED
 
 #15 [sys 2/5] COPY --chmod=0755 .base/dist/script/docker/build/apt-retry.sh /usr/local/libexec/base/apt-retry.sh
@@ -115,13 +115,13 @@
 #16 [devel 10/15] COPY --chmod=0755 ./script/entrypoint.sh /entrypoint.sh
 #16 CACHED
 
-#17 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#17 [devel 12/15] COPY --chown=user:user --chmod=0755 .base/dist/config [local path not retained]
 #17 CACHED
 
 #18 [devel  9/15] RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
 #18 CACHED
 
-#19 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#19 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "user" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "user";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "user" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "user";     fi &&     echo "user ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 #19 CACHED
 
 #20 [devel  5/15] COPY framework /opt/mujoco/framework
@@ -151,11 +151,11 @@
 #27 exporting config sha256:6a826118ca9b5e17468596d1ddc0fa4eae8e6165a702bdee802947b0f2080c85 0.0s done
 #27 exporting attestation manifest sha256:0b1bb78aef670ad8d8499d7491825489e48300f61fbb6832de7c9ef25cede4d4 0.0s done
 #27 exporting manifest list sha256:9895616aaa21dc18e6d3a9176f6d35c85a16ac0fc2ec658cb83812d588cf90ef 0.0s done
-#27 naming to docker.io/cyc/mujoco-mujoco-7382505678b5:headless
-#27 naming to docker.io/cyc/mujoco-mujoco-7382505678b5:headless done
-#27 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:headless done
+#27 naming to docker.io/local/mujoco-mujoco-7382505678b5:headless
+#27 naming to docker.io/local/mujoco-mujoco-7382505678b5:headless done
+#27 unpacking to docker.io/local/mujoco-mujoco-7382505678b5:headless done
 #27 DONE 0.2s
 
 #28 resolving provenance for metadata file
 #28 DONE 0.0s
- Image cyc/mujoco-mujoco-7382505678b5:headless Built
+ Image local/mujoco-mujoco-7382505678b5:headless Built

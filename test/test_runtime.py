@@ -42,6 +42,14 @@ def test_probe_rejects_static_model():
     require_motion((1.,), (2.,))
 
 
+def test_ros_publisher_points_to_legacy_stage_without_rclpy(monkeypatch):
+    from mjviz.ros import RosPublisher
+
+    monkeypatch.setitem(sys.modules, "rclpy", None)
+    with pytest.raises(ImportError, match=r"stream-ros-legacy.*#43"):
+        RosPublisher()
+
+
 def test_ros_joint_state_maps_only_scalar_joints():
     from mjviz.ros import joint_state
     model = mujoco.MjModel.from_xml_string(

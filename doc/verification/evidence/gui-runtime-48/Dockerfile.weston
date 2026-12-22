@@ -1,0 +1,5 @@
+ARG GUI_PROBE=mujoco-48:probe
+FROM ${GUI_PROBE}
+USER 0
+RUN apt-get update && apt-get install -y --no-install-recommends weston xwayland \
+    && rm -rf /var/lib/apt/lists/*

@@ -6,7 +6,7 @@ setup() {
   git init -q -b main "$repo"
   cd "$repo"
   git config user.name Fixture
-  git config user.email fixture@example.invalid
+  git config user.email fixture@example.com
   mkdir -p script .githooks "$BATS_TEST_TMPDIR/bin"
   cp "$source_root/script/test" script/
   cp "$source_root/.githooks/pre-push" .githooks/

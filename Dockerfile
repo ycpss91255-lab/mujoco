@@ -199,7 +199,7 @@
 # is the consumer-facing decision the block above states in full. Declared
 # so the watch NAMES it on every run rather than letting two builds of one
 # template tag differ in silence; there is no version here to compare.
-ARG BASE_IMAGE="osrf/ros:jazzy-desktop-full"
+ARG BASE_IMAGE="ubuntu:24.04"
 # No bare-tag default (was `test-tools:local`): build.sh (local) passes a
 # version-scoped `test-tools:<base-version>` and CI passes
 # `ghcr.io/ycpss91255-lab/test-tools:<version>`, both explicitly. An
@@ -207,9 +207,14 @@ ARG BASE_IMAGE="osrf/ros:jazzy-desktop-full"
 # rather than silently reusing a stale, wrong-version local image.
 ARG TEST_TOOLS_IMAGE
 
+############################## base ##############################
+FROM ${BASE_IMAGE} AS base
+RUN id -u > /tmp/base-uid && id -g > /tmp/base-gid
+
 ############################## sys ##############################
-# hadolint ignore=DL3006
-FROM ${BASE_IMAGE} AS sys
+FROM base AS sys
+# hadolint ignore=DL3002
+USER 0
 
 ARG USER_NAME="user"
 ARG USER_GID=1000
@@ -294,19 +299,44 @@ ENV LANG="en_US.UTF-8"
 ENV LANGUAGE="en_US:en"
 ENV TZ="${TZ}"
 
-# Create user (handle UID/GID conflicts)
+RUN install -d /etc/mujoco && \
+    install -m 0644 /tmp/base-uid /tmp/base-gid /etc/mujoco/ && \
+    rm -f /tmp/base-uid /tmp/base-gid
+
 RUN if getent group "${USER_GID}" >/dev/null; then \
         groupmod -n "${USER_GROUP}" "$(getent group "${USER_GID}" | cut -d: -f1)"; \
     else \
         groupadd -g "${USER_GID}" "${USER_GROUP}"; \
     fi && \
-    if getent passwd "${USER_UID}" >/dev/null; then \
-        usermod -l "${USER_NAME}" -d "/home/${USER_NAME}" -m \
-            "$(getent passwd "${USER_UID}" | cut -d: -f1)"; \
+    if account="$(getent passwd "${USER_UID}")"; then \
+        old_home="$(printf '%s\n' "${account}" | cut -d: -f6)" && \
+        new_home="/home/${USER_NAME}" && \
+        set -- && \
+        if [ "${old_home#/home/}" != "${old_home}" ] && [ "${old_home}" != "${new_home}" ] && \
+            [ -d "${old_home}" ] && [ ! -L "${old_home}" ] && [ ! -e "${new_home}" ] && \
+            [ "$(getent passwd | awk -F: -v home="${old_home}" '$6 == home { n++ } END { print n+0 }')" = 1 ]; then \
+            set -- -m; \
+        fi && \
+        usermod -l "${USER_NAME}" -d "${new_home}" -g "${USER_GID}" "$@" "${account%%:*}" && \
+        mkdir -p "${new_home}" && chown "${USER_UID}:${USER_GID}" "${new_home}" && \
+        if [ "$(id -nu "${USER_UID}")" != "${USER_NAME}" ]; then \
+            awk -F: -v uid="${USER_UID}" -v entry="$(getent passwd "${USER_NAME}")" \
+                '$3 == uid && !seen++ { print entry } $0 != entry' /etc/passwd > /tmp/host-passwd && \
+            cat /tmp/host-passwd > /etc/passwd && rm /tmp/host-passwd; \
+        fi && \
+        runuser -u "${USER_NAME}" -- cp -rnT /etc/skel "${new_home}"; \
     else \
         useradd -m -l -s /bin/bash -u "${USER_UID}" -g "${USER_GID}" "${USER_NAME}"; \
     fi && \
-    echo "${USER_NAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+    base_gid="$(cat /etc/mujoco/base-gid)" && \
+    if [ "${base_gid}" != 0 ] && [ "${base_gid}" != "${USER_GID}" ]; then \
+        if ! base_group="$(getent group "${base_gid}" | cut -d: -f1)"; then \
+            base_group="base-${base_gid}"; \
+            groupadd -g "${base_gid}" "${base_group}"; \
+        fi && \
+        usermod -aG "${base_group}" "${USER_NAME}"; \
+    fi && \
+    echo "#${USER_UID} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
 ############################## devel-base ##############################
 FROM sys AS devel-base
@@ -335,7 +365,7 @@ RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install
 FROM devel-base AS devel
 
 RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
-      ros-jazzy-mujoco-vendor ros-jazzy-mujoco-ros2-control python3-venv libglfw3 libegl1 libgl1-mesa-dri \
+      python3-venv python3-numpy procps libglfw3 libegl1 libgl1 libgl1-mesa-dri \
     && apt-get clean && rm -rf /var/lib/apt/lists/* \
     && dpkg-query -W > /usr/local/share/base/packages.txt
 
@@ -343,14 +373,36 @@ COPY requirements.txt /opt/mujoco/requirements.txt
 RUN python3 -m venv --system-site-packages /opt/mujoco-venv \
     && /opt/mujoco-venv/bin/pip install --no-cache-dir -r /opt/mujoco/requirements.txt
 
+ARG TARGETARCH
+RUN case "${TARGETARCH}" in \
+      amd64) arch=x86_64; digest=a9367911e6d5eaeade17c2197304687421c1fc932cdf7bcd4cb8cfaf0374dcb2 ;; \
+      arm64) arch=aarch64; digest=08fd5627a2ef7d5a42580c40e014ab2c1a644f082010c584ca361a3ed8cad838 ;; \
+      *) exit 1 ;; \
+    esac \
+    && version="$(/opt/mujoco-venv/bin/python -c 'import mujoco; print(mujoco.__version__)')" \
+    && library="$(/opt/mujoco-venv/bin/python -c 'import mujoco; from pathlib import Path; print(Path(mujoco.__file__).parent)')" \
+    && curl -fsSL --retry 3 -o /tmp/mujoco.tar.gz \
+      "https://github.com/google-deepmind/mujoco/releases/download/${version}/mujoco-${version}-linux-${arch}.tar.gz" \
+    && echo "${digest}  /tmp/mujoco.tar.gz" > /tmp/mujoco.sha256 \
+    && sha256sum --check /tmp/mujoco.sha256 \
+    && mkdir -p /opt/mujoco-native/bin \
+    && tar -xzf /tmp/mujoco.tar.gz -C /opt/mujoco-native --strip-components=1 \
+      "mujoco-${version}/bin/simulate" "mujoco-${version}/LICENSE" "mujoco-${version}/THIRD_PARTY_NOTICES" \
+    && ln -s "${library}" /opt/mujoco-native/lib \
+    && ln -s "${library}/plugin" /opt/mujoco-native/bin/mujoco_plugin \
+    && ln -s /opt/mujoco-native/bin/simulate /usr/local/bin/simulate \
+    && rm /tmp/mujoco.tar.gz /tmp/mujoco.sha256
+
 COPY mjviz /opt/mujoco/mjviz
 COPY framework /opt/mujoco/framework
 COPY example /opt/mujoco/example
 COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
-RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
+RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up \
+    && install -d -o "${USER_NAME}" -g "${USER_GROUP}" /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
 ENV MUJOCO_GL=egl
+ENV ROS_DOMAIN_ID=37 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 
 ARG USER="${USER_NAME}"
 ARG GROUP="${USER_GROUP}"
@@ -553,6 +605,7 @@ EXPOSE 22
 # the subtree rather than being frozen in a copy this repo owns.
 ENTRYPOINT ["/usr/local/lib/base/entrypoint.sh"]
 CMD ["bash"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 ############################## devel-test ##############################
 # Resolves to test-tools:<base-version> (local build.sh) or ghcr.io/.../test-tools:vX.Y.Z (CI).
@@ -560,15 +613,39 @@ CMD ["bash"]
 FROM devel AS gui
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 FROM devel AS headless
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 
 FROM devel AS stream
 HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
+RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 ENV MJ_STREAM=1
+ARG MUJOCO_REVISION
+RUN case "${MUJOCO_REVISION}" in \
+      *[!0-9a-f]*) valid=false ;; \
+      *) valid=true ;; \
+    esac && \
+    if [ "${#MUJOCO_REVISION}" -ne 40 ] || [ "$valid" = false ]; then \
+      echo "MUJOCO_REVISION must be a full 40-character git commit SHA" >&2; \
+      exit 1; \
+    fi
+LABEL org.opencontainers.image.revision="${MUJOCO_REVISION}"
+ENV MUJOCO_REVISION="${MUJOCO_REVISION}"
+
+FROM stream AS stream-ros-legacy
+USER 0
+COPY --from=ros:jazzy /etc/apt/sources.list.d/ros2.sources /etc/apt/sources.list.d/ros2.sources
+RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
+      ros-jazzy-ros-base ros-jazzy-rosgraph-msgs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* \
+    && dpkg-query -W > /usr/local/share/base/packages.txt
+ARG USER
+USER "${USER}"
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 
@@ -632,6 +709,7 @@ ENV BATS_LIB_PATH="/usr/lib/bats"
 COPY .base/dist/test/bats/smoke/shared/     /smoke_test/
 COPY .base/dist/test/bats/smoke/devel-test/ /smoke_test/
 COPY test/bats/smoke/shared/                /smoke_test/
+COPY test/assert_ros_free.sh                /smoke_test/
 
 COPY .base/dist/script/docker/lib /opt/mujoco-test/.base/dist/script/docker/lib
 COPY .base/dockerfile/toml_bridge.py /opt/mujoco-test/.base/dockerfile/toml_bridge.py
