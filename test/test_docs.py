@@ -16,6 +16,7 @@ def test_readme_heading_parity():
     groups = [
         ([ROOT / "README.md", *sorted((ROOT / "doc").glob("README.*.md"))],
          ["prerequisites", "run", "scenes-and-drivers", "python-output", "stream-configuration",
+          "upstream-distribution", "stopping-a-workload", "caches", "physics", "related-repositories",
           "container-permissions", "smoke-tests", "testing-toolkit", "pr-checklist"]),
         ([ROOT / "example/README.md", *sorted((ROOT / "example").glob("README.*.md"))],
          ["camera-bot", "pendulum", "warehouse-pushback"]),
@@ -71,3 +72,25 @@ def test_contributing_command_scripts(script):
     guide = (ROOT / "CONTRIBUTING.md").read_text()
     assert re.search(rf"(?:^|\s)(?:\./)?{re.escape(script)}(?:\s|$)", guide), script
     assert (ROOT / script).is_file(), script
+
+
+def test_physics_documentation():
+    for suffix in ("", ".zh-TW", ".zh-CN", ".ja"):
+        readme = ROOT / (f"doc/README{suffix}.md" if suffix else "README.md")
+        context = ROOT / f"doc/CONTEXT{suffix}.md"
+        decisions = {
+            ROOT / f"doc/adr/0005-mjcf-physics-options{suffix}.md",
+            ROOT / f"doc/adr/0006-physics-and-stream-timing{suffix}.md",
+        }
+        for source, targets in ((readme, {context}), (context, decisions)):
+            links = {
+                (source.parent / path).resolve()
+                for path in re.findall(r"\]\(([^)]+\.md)\)", source.read_text())
+            }
+            for target in sorted(targets):
+                assert target in links and target.is_file(), (source, target)
+
+        for file in (context, *sorted(decisions)):
+            for language in LANGUAGES:
+                link = re.search(rf"\[{language}\]\(([^)]+)\)", file.read_text())
+                assert link and (file.parent / link[1]).is_file(), (file, language)
