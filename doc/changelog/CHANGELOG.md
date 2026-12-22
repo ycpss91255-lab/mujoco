@@ -6,6 +6,8 @@
 
 - Breaking change for Python drivers that relied on system site-packages. The ROS-free stages omit Pillow (`PIL`), SciPy, OpenCV (`cv2`), and Matplotlib. Install the packages your driver imports.
 
+- Document MuJoCo distribution differences, workload shutdown, cache cleanup, physics decisions, and related repositories in all four README languages.
+
 - Document host tool dependencies and hardware-accelerated WebGL for the 60 fps browser target.
 
 - Accept `--target=stream` in the run wrapper and include the pinned viewer image in pull failures.

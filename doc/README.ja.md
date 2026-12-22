@@ -46,6 +46,8 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。どちらの設定も、[#43](https://github.com/ycpss91255-lab/mujoco/issues/43) で ROS I/O がシミュレーターの外に移るまでは `stream-ros-legacy` をビルドして実行してください。
 
+ROS 2 のデフォルトはドメイン 37 およびローカルホスト内の探索です。同じホスト上の ROS Jazzy クライアントには `ROS_DOMAIN_ID=37` と `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` を設定します。サブネット探索を使うには、`.env.local` に `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` を設定してシミュレーターのコンテナを再作成し、各クライアントに同じ探索範囲とドメインを設定します。イメージの外で直接起動する場合は、Jazzy の `setup.bash` を読み込む前に必要な環境変数をエクスポートします。探索範囲が未設定の場合、Jazzy は `SUBNET` を設定します。現在、倉庫シーンのロボットを操作するには `MJ_IO_PLUGIN=mjviz.ros:setup_ros` が必要です。
+
 <a id="stream-configuration"></a>
 ## 配信設定
 
@@ -73,6 +75,51 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
 
 `config/host.yaml.example` を `config/host.yaml` にコピーし、ブラウザ接続先、ポート、更新頻度、認証キーを設定します。`.env.local` でシミュレーションの設定を上書きできます。`MJ_VIEWER_IMAGE` でローカルのビューアイメージを指定し、`MJ_SKIP_STREAM_POST_RUN=1` でビューアの起動を省略できます。
+
+<a id="upstream-distribution"></a>
+## MuJoCo 公式配布版との違い
+
+MuJoCo 3.12.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを ROS 2 Jazzy コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは ROS Jazzy の `ros-jazzy-mujoco-vendor` パッケージに含まれる `simulate` を起動します。Python ステージは pip パッケージの `mujoco==3.12.0` を使います。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+ビルドとパッケージの定義 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
+
+<a id="stopping-a-workload"></a>
+## ワークロードの停止
+
+`just docker exec -t stream mj-up stream` で起動した場合は、同じ端末で Ctrl-C を押します。TTY が `mj-up` を中断し、コンテナは動作を続けます。`headless` と `gui` も同じ手順で停止できます。
+
+`just run scene` を起動した対話端末で Ctrl-C を押します。端末の監視プロセスがドライバーに SIGTERM を転送します。標準ループは終了してリソースを解放し、バックグラウンドのコンテナは次のシーンに使えます。カスタムループは `_should_quit` を確認して戻る必要があります。非対話端末からワークロードを起動した場合やチェックアウト全体を停止する場合は、そのチェックアウトで `just docker stop` を実行します。ビューアーを含むコンテナが削除されます。
+
+<a id="caches"></a>
+## キャッシュ
+
+| キャッシュ | 保存先 | 消去方法 |
+| --- | --- | --- |
+| Docker ビルドレイヤー | ホスト上の Docker builder のストレージ | `just docker prune --builder` は、既定の `until=24h` フィルターに該当する未使用のビルドキャッシュを削除します。対象は Docker デーモン全体で、他のチェックアウトのキャッシュも含みます。`just docker prune --builder --dry-run` で事前確認できます。 |
+| Python バイトコード | インポートしたモジュールと同じ場所の `__pycache__/`。バインドマウント内のモジュールも含みます。 | ワークロードを停止してから、チェックアウト内に生成された `__pycache__/` ディレクトリを削除します。 |
+| pytest の状態 | pytest のルートにある `.pytest_cache/`。通常はチェックアウト内です。 | pytest に `--cache-clear` を指定するか、このディレクトリを削除します。 |
+
+イメージのビルド時、Python パッケージは `--no-cache-dir` でインストールされます。シーン YAML の組み立てに使う一時ディレクトリ `mj-scene-*` はドライバーの正常終了時に削除されます。
+
+| 永続マウント | ホスト | コンテナ | 用途と消去方法 |
+| --- | --- | --- | --- |
+| ROS ログ（永続バインドマウント） | `${WS_PATH}/ros/log` | `~/.ros/log` | コンテナ削除後も ROS ノードのログはホストに残ります。ワークロードの停止後、ホスト側の古いログファイルを削除できます。 |
+
+<a id="physics"></a>
+## 物理シミュレーション
+
+[物理シミュレーションの背景](CONTEXT.ja.md)に用語とモデル設定、実行タイミングに関する決定をまとめています。
+
+物理実験は [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) を参照してください。[再現手順](https://github.com/ycpss91255-lab/mujoco_physics_test/blob/main/doc/experiments/REPRODUCE.md)にはドライバー、入力、確認項目を記載しています。
+
+<a id="related-repositories"></a>
+## 関連リポジトリ
+
+| リポジトリ | 用途 |
+| --- | --- |
+| [mujoco_web_viewer](https://github.com/ycpss91255-lab/mujoco_web_viewer) | MuJoCo の状態ストリーム用ブラウザービューアー。 |
+| [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) | シミュレーション時刻、関節、センサー用の ROS 2 インターフェース。 |
+| [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) | 再現可能な MuJoCo の物理実験。 |
 
 <a id="container-permissions"></a>
 ## コンテナの権限
