@@ -50,6 +50,8 @@ jobs:
           ./script/checkout_identity.sh isolate
           ./script/build.sh --no-prune -t test
           ./script/run.sh -t test -- bash script/ci/unit.sh
+      - name: Check default, custom, and colliding container IDs
+        run: bash script/ci/uid_matrix.sh
 
   stream-smoke:
     runs-on: ubuntu-latest
