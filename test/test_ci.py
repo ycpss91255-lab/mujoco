@@ -10,8 +10,10 @@ def test_workflow_requires_simulation_smoke_gui_and_browser():
     assert "\n  demo-video:" not in workflow
     assert "DEMO_VIDEO_TOKEN" not in workflow
     rollup, release = workflow.split("\n  ci-rollup:\n", 1)[1].split("\n  call-release:\n", 1)
-    assert "needs: [tag-format, commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, uid-matrix, release-tree, gui-runtime]" in rollup
+    assert "needs: [tag-format, commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, no-ros, uid-matrix, release-tree, gui-runtime]" in rollup
     assert "needs.demo-video" not in rollup
+    assert "NO_ROS: ${{ needs.no-ros.result }}" in rollup
+    assert " -m pytest -q test/integration/no_ros" in workflow
     assert "TAG_FORMAT: ${{ needs.tag-format.result }}" in rollup
     assert "UNIT: ${{ needs.unit.result }}" in rollup
     assert "HEADLESS: ${{ needs.headless-smoke.result }}" in rollup
@@ -40,7 +42,8 @@ def test_uid_matrix_trusts_only_mounted_checkout():
 def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
     checks = {"TAG_FORMAT": "success", "ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success",
-              "HEADLESS": "success", "VISUAL": "success", "PRIVACY": "success", "UID_MATRIX": "success", "RELEASE_TREE": "success", "GUI": "success"}
+              "HEADLESS": "success", "VISUAL": "success", "NO_ROS": "success", "PRIVACY": "success", "UID_MATRIX": "success",
+              "RELEASE_TREE": "success", "GUI": "success"}
     result = subprocess.run(["bash", rollup], env=checks, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     for check in checks:

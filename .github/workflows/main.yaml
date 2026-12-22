@@ -130,6 +130,22 @@ jobs:
       - run: bash script/ci/stream_visual_e2e.sh --check-frozen
       - run: bash script/ci/ros_example.sh
 
+  no-ros:
+    needs: tag-format
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check streaming and Python output with ROS imports blocked
+        run: |
+          ./script/checkout_identity.sh isolate
+          ./script/build.sh --no-prune -t test
+          ./script/run.sh -t test -- /opt/mujoco-venv/bin/python -m pytest -q test/integration/no_ros
+
   uid-matrix:
     needs: tag-format
     runs-on: ubuntu-latest
@@ -197,7 +213,7 @@ jobs:
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [tag-format, commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, uid-matrix, release-tree, gui-runtime]
+    needs: [tag-format, commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, no-ros, uid-matrix, release-tree, gui-runtime]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -215,6 +231,7 @@ jobs:
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
+          NO_ROS: ${{ needs.no-ros.result }}
           UID_MATRIX: ${{ needs.uid-matrix.result }}
           RELEASE_TREE: ${{ needs.release-tree.result }}
           GUI: ${{ needs.gui-runtime.result }}
