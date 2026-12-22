@@ -4,6 +4,14 @@
 
 Keep new and modified MuJoCo code free of comments. Explain why the change is needed in the commit message.
 
+Preserve existing comments that come from the project template or upstream sources.
+
+- Keep `# managed by template (do not remove)` in `.gitignore` and `.dockerignore`.
+- Keep both markers around the template-managed line endings block in `.gitattributes`.
+- Preserve the template comments in `Dockerfile`.
+- Keep the comments in the generated `.github/workflows/base-version-monitor.yaml` workflow.
+- Leave the vendored `.base/` subtree and its upstream comments intact.
+
 ## Start with an issue
 
 Open or find an issue before starting work. Keep each pull request scoped to that issue and use `Closes #N` in the description. Rebase on the latest `origin/main` before opening the pull request.

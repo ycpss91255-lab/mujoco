@@ -43,7 +43,20 @@ def test_contribution_file_exists(path):
 def test_contributing_guide():
     guide = ROOT / "CONTRIBUTING.md"
     text = guide.read_text()
-    assert re.search(r"^## No code comments$", text, re.M)
+    rule = re.search(r"^## No code comments\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    assert rule
+    assert "free of comments" in rule[1]
+    assert "why the change is needed in the commit message" in rule[1]
+    for exception in (
+        "# managed by template (do not remove)",
+        ".gitignore",
+        ".dockerignore",
+        ".gitattributes",
+        "Dockerfile",
+        ".github/workflows/base-version-monitor.yaml",
+        ".base/",
+    ):
+        assert f"`{exception}`" in rule[1], exception
     links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
     for link in links:
         url = urlsplit(link)
