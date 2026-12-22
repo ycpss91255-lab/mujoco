@@ -40,6 +40,8 @@ ports = []
 
 [environment]
 env_8 = "PYTHONPATH=/home/${USER_NAME}/work/framework:/opt/mujoco"
+env_11 = "ROS_DOMAIN_ID=37"
+env_12 = "ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"
 
 [security]
 privileged = false

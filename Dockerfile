@@ -351,6 +351,7 @@ COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
 RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
 ENV MUJOCO_GL=egl
+ENV ROS_DOMAIN_ID=37 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 
 ARG USER="${USER_NAME}"
 ARG GROUP="${USER_GROUP}"

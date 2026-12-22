@@ -81,6 +81,8 @@ Isaac exposes these fields in its [Python output API](https://github.com/ycpss91
 
 Depth uses contiguous `float32` images in meters, with `+inf` for background pixels. IMU orientation uses `(w, x, y, z)`. A lidar site casts along local +Z. The 2D scan returns paired `float32` ranges in meters and world XY azimuths in radians, in MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of world XYZ hit positions in meters.
 
+ROS 2 uses domain 37 and localhost-only discovery by default. A same-host ROS Jazzy client must use `ROS_DOMAIN_ID=37` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. To opt into subnet discovery, set `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` in `.env.local`, recreate the simulator container, and use the same discovery range and domain on each client. For direct launches outside the image, export the desired settings before sourcing Jazzy's `setup.bash`, which supplies `SUBNET` when the range is unset. Driving the warehouse scene currently requires `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
+
 <a id="stream-configuration"></a>
 ## Stream configuration
 
