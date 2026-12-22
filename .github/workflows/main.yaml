@@ -74,7 +74,8 @@ jobs:
       - name: Forbidden names scan
         env:
           FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}
-        run: python3 script/ci/check_forbidden_names.py --allow-unset
+          SCAN_FLAG: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request' && '--allow-unset' || '' }}
+        run: python3 script/ci/check_forbidden_names.py ${SCAN_FLAG:+"$SCAN_FLAG"}
       - name: Build and run the MuJoCo test image
         run: |
           ./script/checkout_identity.sh isolate
