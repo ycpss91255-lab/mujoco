@@ -59,6 +59,7 @@ def test_contributing_guide():
         assert f"`{exception}`" in rule[1], exception
     assert "rebase on or merge the latest `origin/main`" in text
     assert "`dry_run`" in text
+    assert "Allow GitHub Actions to create and approve pull requests" in text
     links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
     for link in links:
         url = urlsplit(link)

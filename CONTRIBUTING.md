@@ -55,4 +55,8 @@ Report the frame rate, input and retained frame counts, and consecutive duplicat
 
 The [Base Version Monitor workflow](.github/workflows/base-version-monitor.yaml) checks the vendored base pin and opens a tracking issue when a newer stable base release is available. It uses the built-in token with read access to contents and write access to issues. Run the workflow manually from Actions when checking the monitor after a pin or workflow change.
 
-The [Bot: MuJoCo Version workflow](.github/workflows/bot-mujoco-version.yaml) checks for new MuJoCo releases every Monday. Its tracking job has write access to Actions, repository contents, and pull requests. To preview an update without writing or publishing changes, run the workflow manually from Actions with `dry_run` enabled.
+The [Bot: MuJoCo Version workflow](.github/workflows/bot-mujoco-version.yaml) checks for new MuJoCo releases every Monday. Its tracking job has write access to Actions, repository contents, and pull requests.
+
+The bot uses the built-in GitHub token to open pull requests. In the repository, go to **Settings → Actions → General → Workflow permissions** and enable **Allow GitHub Actions to create and approve pull requests**. If organization policy controls this setting, the organization must allow it first.
+
+To preview an update without writing or publishing changes, run the workflow manually from Actions with `dry_run` enabled.
