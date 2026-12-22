@@ -36,6 +36,17 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: bash .base/script/ci/check_commit_attribution.sh
 
+  privacy-scrub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 script/ci/check_privacy.py
+
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -118,7 +129,7 @@ jobs:
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, release-tree]
+    needs: [commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, release-tree]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -126,9 +137,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, every test job, and the release-tree check
+      - name: Require build, attribution, privacy, every test job, and the release-tree check
         env:
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
+          PRIVACY: ${{ needs.privacy-scrub.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
           UNIT: ${{ needs.unit.result }}
           STREAM: ${{ needs.stream-smoke.result }}
