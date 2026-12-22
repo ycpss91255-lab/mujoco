@@ -1,26 +1,20 @@
 """Optional ROS 2 publication from the simulation state."""
 
 import math
+import os
 
-import mujoco
-
-
-def joint_state(model, data, *, efforts=False):
-    names, positions, velocities, forces = [], [], [], []
-    for index, kind in enumerate(model.jnt_type):
-        if kind in (int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)):
-            names.append(model.joint(index).name or f"joint_{index}")
-            positions.append(float(data.qpos[model.jnt_qposadr[index]]))
-            velocities.append(float(data.qvel[model.jnt_dofadr[index]]))
-            forces.append(float(data.qfrc_actuator[model.jnt_dofadr[index]]))
-    if efforts:
-        return names, positions, velocities, forces
-    return names, positions, velocities
+from mj_devkit.joint_state import joint_state
 
 
 class RosPublisher:
     def __init__(self):
-        import rclpy
+        try:
+            import rclpy
+        except ImportError as exc:
+            raise ImportError(
+                "The bundled MuJoCo ROS I/O plugin needs rclpy. "
+                "Build and run the stream-ros-legacy stage until #43 moves ROS I/O out of the simulator."
+            ) from exc
         from rosgraph_msgs.msg import Clock
         from sensor_msgs.msg import JointState
 
@@ -28,6 +22,10 @@ class RosPublisher:
         self.clock_type = Clock
         self.joints_type = JointState
         self.context = rclpy.Context()
+        os.environ["ROS_DOMAIN_ID"] = os.getenv("ROS_DOMAIN_ID") or "37"
+        os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = (
+            os.getenv("ROS_AUTOMATIC_DISCOVERY_RANGE") or "LOCALHOST"
+        )
         rclpy.init(args=[], context=self.context)
         self.node = rclpy.create_node("mujoco_stream", context=self.context)
         self.clock = self.node.create_publisher(Clock, "/clock", 10)

@@ -6,15 +6,15 @@
 [build]   .env         : [local path not retained]
 [build]   compose.yaml : [local path not retained]
 [build] Identity
-[build]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[build]   user         : user (uid=1000)  group=user (gid=1000)
 [build]   hardware     : x86_64
-[build]   image / tag  : cyc/mujoco-mujoco-7382505678b5
+[build]   image / tag  : local/mujoco-mujoco-7382505678b5
 [build]   project      : mujoco-mujoco-7382505678b5
 [build]   workspace    : [local path not retained]
 [build] Variables
-[build]   ${USER_NAME} = cyc
+[build]   ${USER_NAME} = user
 [build]   ${USER_UID}  = 1000
-[build]   ${USER_GROUP} = cyc
+[build]   ${USER_GROUP} = user
 [build]   ${USER_GID}  = 1000
 [build]   ${WS_PATH}   = [local path not retained]
 [build] setup.toml
@@ -60,7 +60,7 @@
 [build]   TZ=Asia/Taipei  apt_ubuntu=tw.archive.ubuntu.com  apt_debian=mirror.twds.com.tw
 [build] Customize: just docker setup-tui  |  just docker build --setup  |  edit setup.toml
 [build] ────────────────────────────────────────────────────────────
- Image cyc/mujoco-mujoco-7382505678b5:test Building
+ Image local/mujoco-mujoco-7382505678b5:test Building
 #1 [internal] load local bake definitions
 #1 reading from stdin 983B done
 #1 DONE 0.0s
@@ -95,19 +95,19 @@
 #9 [devel  5/15] COPY framework /opt/mujoco/framework
 #9 CACHED
 
-#10 [devel 13/15] COPY --chown=cyc:cyc --chmod=0755 config [local path not retained]
+#10 [devel 13/15] COPY --chown=user:user --chmod=0755 config [local path not retained]
 #10 CACHED
 
 #11 [sys 3/5] COPY .base/dist/script/docker/build/80-base-retries /etc/apt/apt.conf.d/80-base-retries
 #11 CACHED
 
-#12 [devel 12/15] COPY --chown=cyc:cyc --chmod=0755 .base/dist/config [local path not retained]
+#12 [devel 12/15] COPY --chown=user:user --chmod=0755 .base/dist/config [local path not retained]
 #12 CACHED
 
 #13 [sys 2/5] COPY --chmod=0755 .base/dist/script/docker/build/apt-retry.sh /usr/local/libexec/base/apt-retry.sh
 #13 CACHED
 
-#14 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "cyc" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "cyc";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "cyc" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "cyc";     fi &&     echo "cyc ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#14 [sys 5/5] RUN if getent group "1000" >/dev/null; then         groupmod -n "user" "$(getent group "1000" | cut -d: -f1)";     else         groupadd -g "1000" "user";     fi &&     if getent passwd "1000" >/dev/null; then         usermod -l "user" -d "[local path not retained]" -m             "$(getent passwd "1000" | cut -d: -f1)";     else         useradd -m -l -s /bin/bash -u "1000" -g "1000" "user";     fi &&     echo "user ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 #14 CACHED
 
 #15 [devel  6/15] COPY example /opt/mujoco/example
@@ -122,7 +122,7 @@
 #18 [devel 10/15] COPY --chmod=0755 ./script/entrypoint.sh /entrypoint.sh
 #18 CACHED
 
-#19 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "cyc":"cyc" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "cyc":"cyc" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
+#19 [devel 14/15] RUN cat "[local path not retained]"/shell/bashrc >> "[local path not retained]" &&     chown "user":"user" "[local path not retained]" &&     mkdir -p "[local path not retained]" &&     cp -n "[local path not retained]"/shell/bashrc.d/*.sh "[local path not retained]" 2>/dev/null || true &&     chown -R "user":"user" "[local path not retained]" &&     "[local path not retained]"/shell/terminator/setup.sh &&     "[local path not retained]"/shell/tmux/setup.sh &&     sudo rm -rf "[local path not retained]"
 #19 CACHED
 
 #20 [devel  4/15] COPY mjviz /opt/mujoco/mjviz
@@ -301,12 +301,12 @@
 #51 exporting config sha256:26a51ecee1ebb2856b8de8183d5dc7aa444a51c088ad3c1f403cbe0496c934a4 0.0s done
 #51 exporting attestation manifest sha256:1d9b81b3993f2a306f043ddeab2b72dcbfa4d188ea40980e9925adb7b703a527 0.0s done
 #51 exporting manifest list sha256:0f248fde60d69a978f9a281bf204c9b01af22c3895ef77b014e9699f0c1db419 0.0s done
-#51 naming to docker.io/cyc/mujoco-mujoco-7382505678b5:test done
-#51 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:test
-#51 unpacking to docker.io/cyc/mujoco-mujoco-7382505678b5:test 3.0s done
+#51 naming to docker.io/local/mujoco-mujoco-7382505678b5:test done
+#51 unpacking to docker.io/local/mujoco-mujoco-7382505678b5:test
+#51 unpacking to docker.io/local/mujoco-mujoco-7382505678b5:test 3.0s done
 #51 DONE 5.9s
 
 #52 resolving provenance for metadata file
 #52 DONE 0.0s
- Image cyc/mujoco-mujoco-7382505678b5:test Built
+ Image local/mujoco-mujoco-7382505678b5:test Built
 {"timestamp":"2026-12-08T01:11:01.929620Z","severity_text":"INFO","severity_number":9,"body":"build_verify_all_ran","attributes":{"service.name":"build","service.lang":"bash","code.filepath":"./script/build.sh","code.lineno":1053,"thread.id":"633675","display":"verification: target 'test' executed all 6 step(s) of its verification stage (pip, shellcheck x2, hadolint, ln, bats).","target":"test","ran":"pip shellcheck hadolint ln shellcheck bats"}}

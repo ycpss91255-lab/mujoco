@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-此开发容器使用 ROS 2 Jazzy 和 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
+此开发容器使用 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
 
 <a id="prerequisites"></a>
 ## 前置条件
@@ -46,7 +46,9 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 输出
 
-`MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。附带的 `mjviz.ros:setup_ros` 发布时钟与关节状态，并支持 [Jazzy 相机机器人](../example/ros2/README.zh-CN.md)。`MJ_ROS=1` 是已弃用的别名。
+`MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。附带的 `mjviz.ros:setup_ros` 发布时钟与关节状态，并支持 [Jazzy 相机机器人](../example/ros2/README.zh-CN.md)。`MJ_ROS=1` 是已弃用的别名。在 [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) 将 ROS I/O 移出模拟器之前，这两种设置都需要构建并运行 `stream-ros-legacy`。
+
+ROS 2 默认使用域 37，且仅在本机发现节点。同一主机上的 ROS Jazzy 客户端需设置 `ROS_DOMAIN_ID=37` 和 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`。如需启用子网发现，请在 `.env.local` 设置 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新创建仿真容器，并让各客户端使用相同的发现范围和域。在镜像外直接启动时，请先导出所需的环境变量，再加载 Jazzy 的 `setup.bash`。若未设置发现范围，Jazzy 会设为 `SUBNET`。目前要驾驶仓库场景中的机器人，必须设置 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
 
 <a id="stream-configuration"></a>
 ## 流配置
@@ -62,19 +64,64 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 | `MJ_WS_PORT` | `9010` | HTTP 和 WebSocket 端口 |
 | `MJ_WS_RATE_HZ` | `60` | 每个客户端的最高帧率（1–1000 的整数） |
 | `MJ_WS_AUTH_KEY` | 空 | 可选的 WebSocket 首条消息认证密钥 |
-| `MJ_IO_PLUGIN` | 空 | 可选的 Python IO 插件 |
-| `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 |
+| `MJ_IO_PLUGIN` | 空 | 可选的 Python IO 插件。`mjviz.ros:setup_ros` 需要 `stream-ros-legacy`。 |
+| `MJ_ROS` | `0` | 随附 ROS IO 插件的已弃用别名 (`stream-ros-legacy`) |
 | `MJ_WS_HOST` | `127.0.0.1` | 未设置 `network.public_ip` 时供浏览器连接的模拟器主机 |
 | `SERVE_PORT` | `5174` | 查看器的 HTTP 端口 |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 覆盖运行钩子使用的查看器镜像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 设为 `1` 可跳过后台流启动后的钩子 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 设为 `1` 可关闭工作副本的标识检查 |
 
-`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
+在 `stream-ros-legacy` 中，`MJ_ROS=1` 启用 `/clock` 和 `/joint_states`。查看器连接至 `ws://SIM_HOST:9010/ws`。
 
 参阅[协议](PROTOCOL.md)、[测试](test/TEST.md)、[更新日志](changelog/CHANGELOG.md)和[组织设置](ORG_SETUP.md)。
 
 复制 `config/host.yaml.example` 到 `config/host.yaml` 可配置浏览器连接主机、端口、更新速率和认证密钥。可在 `.env.local` 覆盖仿真参数。用 `MJ_VIEWER_IMAGE` 指定本地查看器镜像，或用 `MJ_SKIP_STREAM_POST_RUN=1` 跳过查看器启动。
+
+<a id="upstream-distribution"></a>
+## 与 MuJoCo 官方发行版的差异
+
+MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 ROS 2 Jazzy 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动 ROS Jazzy 的 `ros-jazzy-mujoco-vendor` 软件包提供的 `simulate`。Python 阶段使用 pip 软件包 `mujoco==3.12.0`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+
+构建和软件包定义 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
+
+<a id="stopping-a-workload"></a>
+## 停止工作负载
+
+如果使用 `just docker exec -t stream mj-up stream` 启动工作负载，请在同一终端按 Ctrl-C。TTY 会中断 `mj-up`，容器继续运行。`headless` 和 `gui` 也可用同样的方式停止。
+
+在启动 `just run scene` 的交互式终端按 Ctrl-C。终端监督进程会把 SIGTERM 传给驱动程序，默认循环会退出并清理资源，后台容器可继续运行其他场景。自定义循环必须检查 `_should_quit` 并返回。如果工作负载在非交互式终端启动，或需要停止整个 checkout，请在该 checkout 执行 `just docker stop`，以移除其容器和查看器。
+
+<a id="caches"></a>
+## 缓存
+
+| 缓存 | 位置 | 清除方式 |
+| --- | --- | --- |
+| Docker 构建层 | 主机上的 Docker builder 存储空间 | 运行 `just docker prune --builder` 删除符合默认 `until=24h` 筛选条件的未使用构建缓存。该命令作用于整个 Docker 守护进程，包括其他 checkout 的缓存。使用 `just docker prune --builder --dry-run` 预览。 |
+| Python 字节码 | 导入模块旁的 `__pycache__/`，包括绑定挂载中的模块 | 停止工作负载后，删除 checkout 中生成的 `__pycache__/` 目录。 |
+| pytest 状态 | pytest 根目录的 `.pytest_cache/`，通常位于 checkout | 运行 pytest 时加上 `--cache-clear`，或删除该目录。 |
+
+构建镜像时，Python 软件包以 `--no-cache-dir` 安装。场景 YAML 组装使用 `mj-scene-*` 临时目录，驱动程序正常关闭时会移除。
+
+| 持久化挂载 | 主机 | 容器 | 用途与清理方式 |
+| --- | --- | --- | --- |
+| ROS 日志（持久化绑定挂载） | `${WS_PATH}/ros/log` | `~/.ros/log` | 容器移除后，ROS 节点日志仍保存在主机上。工作负载停止后，可以从主机目录删除旧日志文件。 |
+
+<a id="physics"></a>
+## 物理仿真
+
+[物理仿真背景](CONTEXT.zh-CN.md)说明术语，以及模型选项和运行时序的决策。
+
+物理实验见 [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test)。[复现指南](https://github.com/ycpss91255-lab/mujoco_physics_test/blob/main/doc/experiments/REPRODUCE.md)列出驱动程序、输入和检查项。
+
+<a id="related-repositories"></a>
+## 相关仓库
+
+| 仓库 | 用途 |
+| --- | --- |
+| [mujoco_web_viewer](https://github.com/ycpss91255-lab/mujoco_web_viewer) | MuJoCo 状态流的浏览器查看器。 |
+| [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) | 用于仿真时间、关节和传感器的 ROS 2 接口。 |
+| [mujoco_physics_test](https://github.com/ycpss91255-lab/mujoco_physics_test) | 可复现的 MuJoCo 物理实验。 |
 
 <a id="container-permissions"></a>
 ## 容器权限
@@ -92,7 +139,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒烟测试
 
-串流测试检查 WebSocket 状态、模型资产、认证和 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
+串流测试检查 WebSocket 状态、模型资产和认证。`script/ci/ros_example.sh` 使用 `stream-ros-legacy` 检查 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
 
 ```bash
 bash script/ci/stream_smoke.sh
