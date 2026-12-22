@@ -23,15 +23,47 @@
 
 基本形状で構成した移動台車、プッシュバック式ラック、青いパレット三枚を配置します。ロボットには前方カメラ、三方向の LiDAR、加速度計、ジャイロを搭載しています。
 
-床のパレットを押すには、[mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) レイヤーで `MJ_IO_PLUGIN=mujoco_ros_io:setup` を指定して倉庫シーンを起動し、別の端末から `/cmd_vel` に前進速度を送ります。 rc1 は走行と関節状態の取得に対応しています。カメラ画像には rc2 で予定されているセンサー対応が必要です。
+床のパレットを押すには、[mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) レイヤーで `MJ_IO_PLUGIN=mujoco_ros_io:setup` を指定して倉庫シーンを起動し、別の端末から `/cmd_vel` に前進速度を送ります。
 
 ```bash
-docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+docker run --rm --label owner=mujoco-90 --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
+<a id="warehouse-sensors"></a>
+### 倉庫のセンサー実測値とコマンド
+
+rc2 イメージには ROS CLI がないため、走行前に別の端末で次の Jazzy クライアントを実行します。各周波数は WSL2 で 10 秒間測定したときの最後の平均値で、負荷により変動します。
+
+| Topic | Hz | `ros2 topic echo --once` |
+| --- | ---: | --- |
+| `/camera_bot/camera/color/image_raw` | 21.350 | 640×480 `rgb8` |
+| `/camera_bot/camera/depth/image_raw` | 15.745 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 35.569 | `len(ranges) = 3` |
+
 ```bash
-docker exec warehouse /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 \
+docker run --rm --label owner=mujoco-90 \
+  --network container:warehouse --ipc container:warehouse \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy bash -ec '
+for topic in /camera_bot/camera/color/image_raw /camera_bot/camera/depth/image_raw /robot_chassis/scan; do
+  echo "$topic"
+  type=sensor_msgs/msg/Image
+  if [[ "$topic" == */scan ]]; then type=sensor_msgs/msg/LaserScan; fi
+  timeout 12 ros2 topic echo --once "$topic" "$type" --no-daemon --no-arr > /tmp/msg
+  head -20 /tmp/msg
+  timeout -k 3 -s INT 10 env PYTHONUNBUFFERED=1 ros2 topic hz "$topic" || test "$?" = 124
+done
+'
+```
+
+### `/cmd_vel`
+
+```bash
+docker run --rm --label owner=mujoco-90 \
+  --network container:warehouse --ipc container:warehouse \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy ros2 topic pub --rate 20 \
   /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
 ```

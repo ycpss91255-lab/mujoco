@@ -23,15 +23,47 @@ The pendulum demonstrates a moving hinge and a mesh asset.
 
 The primitive warehouse scene stages a mobile base, a push-back fixture with three blue pallets, and a fourth pallet on the floor in front of the base. The robot model includes a forward camera, a three-ray lidar, and an accelerometer and gyro.
 
-To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. The rc1 layer supports driving and joint feedback. Camera images require a sensor-enabled layer planned for rc2.
+To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal.
 
 ```bash
-docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+docker run --rm --label owner=mujoco-90 --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
+<a id="warehouse-sensors"></a>
+### Warehouse sensor measurements and commands
+
+The rc2 image has no ROS CLI. Run this Jazzy client in another terminal before driving. Each rate is the last average reported during a 10 s run on WSL2 and varies with load.
+
+| Topic | Hz | `ros2 topic echo --once` |
+| --- | ---: | --- |
+| `/camera_bot/camera/color/image_raw` | 21.350 | 640×480 `rgb8` |
+| `/camera_bot/camera/depth/image_raw` | 15.745 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 35.569 | `len(ranges) = 3` |
+
 ```bash
-docker exec warehouse /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 \
+docker run --rm --label owner=mujoco-90 \
+  --network container:warehouse --ipc container:warehouse \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy bash -ec '
+for topic in /camera_bot/camera/color/image_raw /camera_bot/camera/depth/image_raw /robot_chassis/scan; do
+  echo "$topic"
+  type=sensor_msgs/msg/Image
+  if [[ "$topic" == */scan ]]; then type=sensor_msgs/msg/LaserScan; fi
+  timeout 12 ros2 topic echo --once "$topic" "$type" --no-daemon --no-arr > /tmp/msg
+  head -20 /tmp/msg
+  timeout -k 3 -s INT 10 env PYTHONUNBUFFERED=1 ros2 topic hz "$topic" || test "$?" = 124
+done
+'
+```
+
+### `/cmd_vel`
+
+```bash
+docker run --rm --label owner=mujoco-90 \
+  --network container:warehouse --ipc container:warehouse \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy ros2 topic pub --rate 20 \
   /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
 ```

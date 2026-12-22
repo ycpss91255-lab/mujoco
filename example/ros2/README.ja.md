@@ -66,11 +66,11 @@ skip であり failure ではありません）。
 <a id="run-with-mujoco"></a>
 ## MuJoCo シーンに接続する
 
-rc1 は走行と関節状態の取得に対応しています。カメラ画像には rc2 で予定されているセンサー対応が必要です。 [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.ja.md#warehouse-pushback)
+[倉庫のセンサー実測値とコマンド](../README.ja.md#warehouse-sensors)
 
 ```bash
 docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
@@ -81,7 +81,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-センサー対応の rc2 イメージを使う場合のみ、カメラフレームを受信するたびに `[FRAME OK]` のログが 1 行出ます。別の
+カメラフレームを受信するたびに `[FRAME OK]` のログが 1 行出ます。別の
 コンテナで動作指令を配信します。
 
 ```bash

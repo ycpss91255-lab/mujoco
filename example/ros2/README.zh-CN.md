@@ -63,11 +63,11 @@ skip，因为 base image 没有那个可选工具 -- 那是 skip，不是 failur
 <a id="run-with-mujoco"></a>
 ## 连接 MuJoCo 场景
 
-rc1 支持行驶和关节反馈。相机图像需要等待计划支持传感器的 rc2。 [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.zh-CN.md#warehouse-pushback)
+[仓库传感器实测结果和命令](../README.zh-CN.md#warehouse-sensors)
 
 ```bash
 docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
@@ -78,7 +78,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-仅在使用支持传感器的 rc2 镜像时，每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
+每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
 运动指令：
 
 ```bash

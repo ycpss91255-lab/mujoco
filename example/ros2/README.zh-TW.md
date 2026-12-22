@@ -63,11 +63,11 @@ skip，因為 base image 沒有那個選用工具 -- 那是 skip，不是 failur
 <a id="run-with-mujoco"></a>
 ## 連接 MuJoCo 場景
 
-rc1 支援行駛與關節回饋。相機影像需等到預計支援感測器的 rc2。 [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.zh-TW.md#warehouse-pushback)
+[倉庫感測器實測結果與指令](../README.zh-TW.md#warehouse-sensors)
 
 ```bash
 docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
@@ -78,7 +78,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-只有使用支援感測器的 rc2 映像檔時，每收到一張相機影像，你會看到一行 `[FRAME OK]` log。在另一個容器發布
+每收到一張相機影像，你會看到一行 `[FRAME OK]` log。在另一個容器發布
 運動指令：
 
 ```bash

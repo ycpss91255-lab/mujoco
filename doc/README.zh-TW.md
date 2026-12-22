@@ -59,10 +59,10 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 若要推動地上的棧板，請在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 映像層設定 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 並啟動倉庫場景，再從另一個終端透過 `/cmd_vel` 傳送前進速度。 [`warehouse_pushback.yaml`](../example/README.zh-TW.md#warehouse-pushback)
 
-以摘要鎖定的 rc1 映像檔
+[倉庫感測器實測結果與指令](../example/README.zh-TW.md#warehouse-sensors)
 
 ```text
-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b
 ```
 
 未指定外掛時，留空不設 `MJ_ROS` 或設為 `0` 即可不使用 ROS。`MJ_ROS=1` 會阻止啟動。
@@ -155,7 +155,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒煙測試
 
-串流測試檢查 WebSocket 狀態、模型資產和驗證。`script/ci/ros_example.sh` 使用 `mujoco_ros_io v0.1.0-rc1` 檢查 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
+串流測試檢查 WebSocket 狀態、模型資產和驗證。`script/ci/ros_example.sh` 使用 `mujoco_ros_io v0.1.0-rc2` 檢查 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
 
 ```bash
 bash script/ci/stream_smoke.sh

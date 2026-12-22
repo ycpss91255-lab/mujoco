@@ -96,10 +96,10 @@ Depth uses contiguous `float32` images in meters, with `+inf` for background pix
 
 To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. [`warehouse_pushback.yaml`](example/README.md#warehouse-pushback)
 
-Pinned rc1 image
+[Warehouse sensor measurements and commands](example/README.md#warehouse-sensors)
 
 ```text
-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b
 ```
 
 With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `MJ_ROS=1` stops startup.
@@ -197,7 +197,7 @@ cap = "NET_ADMIN"
 ## Smoke tests
 
 The stream smoke test checks WebSocket motion, model assets, and authentication.
-`script/ci/ros_example.sh` checks ROS topics using `mujoco_ros_io v0.1.0-rc1`. The
+`script/ci/ros_example.sh` checks ROS topics using `mujoco_ros_io v0.1.0-rc2`. The
 headless smoke test checks that simulation time advances and Ctrl-C stops the
 workload.
 
