@@ -101,7 +101,7 @@ workload_case() {
   local uid="$1" gid="$2" suffix owner
   output="$(mktemp -d)"
   suffix="${output##*.}"
-  container="mujoco-51-uid-${uid}-${gid}-${suffix,,}"
+  container="mujoco-uid-${uid}-${gid}-${suffix,,}"
   image="mujoco-uid-test:$container"
   chmod 1777 "$output"
 
@@ -119,9 +119,18 @@ workload_case() {
       [[ "$(id -un)" == demo && "$(id -u):$(id -g)" == "$1:$2" ]]
       [[ "$HOME" == /home/demo && -w "$HOME" ]]
       sudo -n true
+      workspace="$(mktemp -d)"
+      trap "rm -rf -- \"\$workspace\"" EXIT
+      printf "WS_PATH=%s\n" "$workspace" > "$workspace/.env.generated"
+      FILE_PATH="$workspace" bash script/init_mujoco_dirs.sh --quiet
+      for directory in /etc/mujoco "$workspace/ros/log"; do
+        probe="$(mktemp "$directory/.uid-matrix.XXXXXXXX")"
+        printf "%s:%s\n" "$1" "$2" > "$probe"
+        rm -- "$probe"
+      done
       mj-up headless --steps 10
       bash script/ci/unit.sh
-      printf "headless simulation and unit tests passed\n" > /output/result
+      printf "directory writes, headless simulation, and unit tests passed\n" > /output/result
     ' uid-matrix "$uid" "$gid"
 
   owner="$(stat -c '%u:%g' "$output/result")"

@@ -378,7 +378,8 @@ COPY framework /opt/mujoco/framework
 COPY example /opt/mujoco/example
 COPY --chmod=0755 script/mj-up /opt/mujoco/script/mj-up
 COPY script/host_yaml.sh /usr/local/lib/host_yaml.sh
-RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up && mkdir -p /etc/mujoco
+RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up \
+    && install -d -o "${USER_NAME}" -g "${USER_GROUP}" /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
 ENV MUJOCO_GL=egl
 ENV ROS_DOMAIN_ID=37 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
