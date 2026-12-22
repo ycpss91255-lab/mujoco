@@ -3,6 +3,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 export PYTHONPATH="$root/framework:$root${PYTHONPATH:+:$PYTHONPATH}"
 export MJ_MODEL="${MJ_MODEL:-$root/example/models/pendulum/pendulum.xml}"
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-37}"
+export ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-LOCALHOST}"
 # A Docker exec does not inherit environment changes made by PID 1.
 if [[ -f /entrypoint.sh && ( "${1:-}" == gui || "${MJ_ROS:-0}" == 1 || -n "${MJ_IO_PLUGIN:-}" ) ]]; then
   # shellcheck source=/dev/null
