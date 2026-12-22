@@ -24,6 +24,15 @@ def test_workflow_requires_simulation_smoke_and_browser():
     assert "needs: ci-rollup" in release
 
 
+def test_uid_matrix_trusts_only_mounted_checkout():
+    script = (ROOT / "script/ci/uid_matrix.sh").read_text()
+    workload = script.split("workload_case() {", 1)[1]
+    options = workload.split("docker run ", 1)[1].split('"$image"', 1)[0]
+    assert "--env GIT_CONFIG_COUNT=1" in options
+    assert "--env GIT_CONFIG_KEY_0=safe.directory" in options
+    assert "--env GIT_CONFIG_VALUE_0=/checkout" in options
+
+
 def test_rollup_requires_every_check_to_succeed_without_video():
     rollup = ROOT / "script/ci/rollup.sh"
     checks = {"TAG_FORMAT": "success", "ATTRIBUTION": "success", "DOCKER_BUILD": "success", "STREAM": "success", "UNIT": "success",

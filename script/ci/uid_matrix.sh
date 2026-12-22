@@ -113,6 +113,7 @@ workload_case() {
   docker run --rm --init --name "$container" --label owner=mujoco-51 \
     --mount "type=bind,source=$PWD,target=/checkout,readonly" \
     --mount "type=bind,source=$output,target=/output" \
+    --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/checkout \
     --workdir /checkout --env PYTHONDONTWRITEBYTECODE=1 --env PYTEST_ADDOPTS='-p no:cacheprovider' \
     "$image" bash -euxo pipefail -c '
       [[ "$(id -un)" == demo && "$(id -u):$(id -g)" == "$1:$2" ]]
