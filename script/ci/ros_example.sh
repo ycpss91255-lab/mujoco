@@ -13,7 +13,8 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${ROS_STREAM_IMAGE:-}" ]]; then
-  docker build --label "owner=$owner" --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream-ros-legacy --tag "$image" .
+  docker build --label "owner=$owner" --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
+    --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream-ros-legacy --tag "$image" .
 fi
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 image_env="$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image")"

@@ -21,6 +21,8 @@ just docker run -t stream -d
 just docker exec -t stream mj-up stream
 ```
 
+串流映像會將完整的 Git commit SHA 寫入 OCI 標籤 `org.opencontainers.image.revision` 與環境變數 `MUJOCO_REVISION`。直接使用 `docker build --target stream` 時，請傳入 `--build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)"`。若未提供 SHA 或格式錯誤，建置會失敗。標籤與環境變數記錄的是 `HEAD` 所指的提交，不反映未提交的變更。
+
 `devel` 提供開發 shell，`gui` 透過 X11 開啟 MuJoCo simulate，`headless` 以無介面模式執行物理模擬，`stream` 同時提供資產及狀態串流。
 
 `gui`、`headless` 和 `stream` 容器啟動後先待命。執行上述 exec 指令啟動模擬後，到 `http://127.0.0.1:5174/` 觀看。用 `just docker stop` 移除容器及檢視器。

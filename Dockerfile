@@ -625,6 +625,17 @@ HEALTHCHECK NONE
 CMD ["sleep", "infinity"]
 RUN --mount=type=bind,source=test/assert_ros_free.sh,target=/tmp/assert_ros_free.sh bash /tmp/assert_ros_free.sh
 ENV MJ_STREAM=1
+ARG MUJOCO_REVISION
+RUN case "${MUJOCO_REVISION}" in \
+      *[!0-9a-f]*) valid=false ;; \
+      *) valid=true ;; \
+    esac && \
+    if [ "${#MUJOCO_REVISION}" -ne 40 ] || [ "$valid" = false ]; then \
+      echo "MUJOCO_REVISION must be a full 40-character git commit SHA" >&2; \
+      exit 1; \
+    fi
+LABEL org.opencontainers.image.revision="${MUJOCO_REVISION}"
+ENV MUJOCO_REVISION="${MUJOCO_REVISION}"
 
 FROM stream AS stream-ros-legacy
 USER 0
