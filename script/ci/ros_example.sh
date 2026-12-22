@@ -4,21 +4,52 @@ cd "$(dirname "$0")/../.."
 work="$(mktemp -d)"
 name="mujoco-ros-${work##*.}"
 image="${STREAM_IMAGE:-mujoco-ros:${name,,}}"
+owner="${CONTAINER_OWNER:-mujoco-44}"
 cleanup() {
   if [[ "$?" != 0 ]]; then cat "$work"/*.log 2>/dev/null || true; fi
-  docker rm -f "$name-app" "$name-sim" >/dev/null 2>&1 || true
+  docker rm -f "$name-app" "$name-sim" "$name-default" >/dev/null 2>&1 || true
   if [[ -z "${STREAM_IMAGE:-}" ]]; then docker image rm "$image" >/dev/null 2>&1 || true; fi
   rm -rf -- "$work"
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$image" .
+  docker build --label "owner=$owner" --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$image" .
 fi
+port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+image_env="$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image")"
+grep -Fx 'ROS_DOMAIN_ID=37' <<<"$image_env"
+grep -Fx 'ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST' <<<"$image_env"
+docker run -d --init --name "$name-default" --label "owner=$owner" --network host \
+  -e "MJ_WS_PORT=$port" -e MJ_IO_PLUGIN=mjviz.ros:setup_ros "$image" \
+  mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
+base="http://127.0.0.1:$port"
+wait_for_scene() {
+  for ((attempt=0; attempt<80; attempt++)); do
+    if curl -fsS "$base/healthz" >/dev/null 2>&1; then return; fi
+    if [[ "$(docker inspect --format '{{.State.Running}}' "$1")" != true ]]; then break; fi
+    sleep .25
+  done
+  curl -fsS "$base/healthz"
+}
+list_topics() {
+  docker run --rm --label "owner=$owner" --network "$1" \
+    -e "ROS_DOMAIN_ID=$2" -e "ROS_AUTOMATIC_DISCOVERY_RANGE=$3" \
+    ros:jazzy ros2 topic list --no-daemon --spin-time 5
+}
+wait_for_scene "$name-default" || { docker logs "$name-default"; exit 1; }
+list_topics host 37 LOCALHOST | tee "$work/default-local.log"
+grep -Fx /clock "$work/default-local.log"
+grep -Fx /cmd_vel "$work/default-local.log"
+list_topics host 0 LOCALHOST | tee "$work/default-domain-zero.log"
+list_topics bridge 37 SUBNET | tee "$work/default-subnet.log"
+if grep -xE '/(clock|cmd_vel)' "$work/default-domain-zero.log" "$work/default-subnet.log"; then
+  exit 1
+fi
+docker rm -f "$name-default" >/dev/null
 export ROS_DOMAIN_ID
 ROS_DOMAIN_ID="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-docker run -d --init --name "$name-app" --label owner=mujoco-codex --network host --ipc host \
+docker run -d --init --name "$name-app" --label "owner=$owner" --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -v "$PWD/example/ros2/src:/ws/src:ro" \
   -w /ws ros:jazzy sleep infinity
 docker exec "$name-app" bash -ec '
@@ -28,7 +59,7 @@ docker exec "$name-app" bash -ec '
   colcon test-result --verbose
 ' >"$work/colcon.log" 2>&1
 tail -5 "$work/colcon.log"
-docker run -d --init --name "$name-sim" --label owner=mujoco-codex --network host --ipc host \
+docker run -d --init --name "$name-sim" --label "owner=$owner" --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -e "MJ_WS_PORT=$port" \
   -e MJ_IO_PLUGIN=mjviz.ros:setup_ros "$image"
 # Keep the live DDS participants in one container. The packages above

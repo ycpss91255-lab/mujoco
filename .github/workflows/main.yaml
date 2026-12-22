@@ -10,7 +10,20 @@ on:
   workflow_dispatch:
 
 jobs:
+  tag-format:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check release tag format
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: bash script/ci/check_release_tag.sh "$GITHUB_REF_NAME"
+
   call-docker-build:
+    needs: tag-format
     permissions:
       contents: read
     uses: ycpss91255-lab/base/.github/workflows/build-worker.yaml@v0.43.0-rc9
@@ -36,7 +49,19 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: bash .base/script/ci/check_commit_attribution.sh
 
+  privacy-scrub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 script/ci/check_privacy.py
+
   unit:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -45,13 +70,20 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Forbidden names scan
+        env:
+          FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}
+        run: python3 script/ci/check_forbidden_names.py --allow-unset
       - name: Build and run the MuJoCo test image
         run: |
           ./script/checkout_identity.sh isolate
           ./script/build.sh --no-prune -t test
           ./script/run.sh -t test -- bash script/ci/unit.sh
+      - name: Check default, custom, and colliding container IDs
+        run: bash script/ci/uid_matrix.sh
 
   stream-smoke:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -64,6 +96,7 @@ jobs:
         run: bash script/ci/stream_smoke.sh
 
   headless-smoke:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -76,6 +109,7 @@ jobs:
       - run: bash script/ci/headless_smoke.sh --check-frozen
 
   stream-visual-e2e:
+    needs: tag-format
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -96,6 +130,7 @@ jobs:
       - run: bash script/ci/ros_example.sh
 
   uid-matrix:
+    needs: tag-format
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -124,10 +159,28 @@ jobs:
           MATRIX_GID: ${{ matrix.gid }}
         run: bash script/ci/uid_matrix.sh "$MATRIX_UID" "$MATRIX_GID"
 
+  release-tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: github.ref_type == 'tag'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the formal tag against the validated RC
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: script/ci/check_release_tree.sh "$GITHUB_REF_NAME"
+
   ci-rollup:
     name: ci-rollup
     if: always()
-    needs: [commit-attribution, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, uid-matrix]
+    needs: [tag-format, commit-attribution, privacy-scrub, call-docker-build, unit, stream-smoke, headless-smoke, stream-visual-e2e, uid-matrix, release-tree]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -135,15 +188,18 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Require build, attribution, and every test job
+      - name: Require tag format, build, attribution, privacy, every test job, and the release-tree check
         env:
+          TAG_FORMAT: ${{ needs.tag-format.result }}
           ATTRIBUTION: ${{ needs.commit-attribution.result }}
+          PRIVACY: ${{ needs.privacy-scrub.result }}
           DOCKER_BUILD: ${{ needs.call-docker-build.result }}
           UNIT: ${{ needs.unit.result }}
           STREAM: ${{ needs.stream-smoke.result }}
           HEADLESS: ${{ needs.headless-smoke.result }}
           VISUAL: ${{ needs.stream-visual-e2e.result }}
           UID_MATRIX: ${{ needs.uid-matrix.result }}
+          RELEASE_TREE: ${{ needs.release-tree.result }}
         run: bash script/ci/rollup.sh
 
   call-release:

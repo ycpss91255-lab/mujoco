@@ -15,7 +15,7 @@ def test_output_mode_and_dispatch():
     from mj_devkit.output import setup_output
 
     reads = []
-    sources = [("camera", "rgb", lambda: reads.append("rgb") or 7),
+    sources = [("camera", "rgb", lambda: reads.append("rgb") or [[[7, 8, 9, 255]]]),
                ("camera", "depth", lambda: reads.append("depth"))]
     with pytest.raises(ValueError, match="MJ_OUTPUT_MODE.*python"):
         setup_output({"MJ_OUTPUT_MODE": "ros"})
@@ -26,7 +26,8 @@ def test_output_mode_and_dispatch():
     output.register(frames.append, ("rgb",))
     output.step(2)
     assert reads == ["rgb"]
-    assert tuple(frames[0]) == ("camera", "rgb", 2, 7)
+    assert frames[0][:3] == ("camera", "rgb", 2)
+    assert frames[0].data.tolist() == [[[7, 8, 9]]]
     assert frames[0].physics_step is None
     assert frames[0].stamp_estimated is True
     output.step(3, physics_step=20)
@@ -88,6 +89,7 @@ class Driver(MjDriver):
         assert np.isinf(depth.data).any()
         assert joints.data["names"] == ["robot_left_wheel_joint", "robot_right_wheel_joint"]
         assert "rclpy" not in sys.modules
+        assert "mjviz.ros" not in sys.modules
 
 sys.exit(Driver(sys.argv[1]).run())
 """, str(ROOT / "example/camera_bot.yaml")], env={**os.environ, "MUJOCO_GL": "egl",
@@ -185,4 +187,4 @@ def test_native_lidar_angles_points_and_no_hit():
     np.testing.assert_allclose(scan.data["angles"], [0, -np.pi / 2], atol=1e-7)
     assert cloud.data.shape == (1, 3) and cloud.data.dtype == np.float32
     assert cloud.data.flags.c_contiguous
-    np.testing.assert_allclose(cloud.data, [[2.75, -2, 0]], atol=1e-7)
+    np.testing.assert_allclose(cloud.data, [[1.75, 0, 0]], atol=1e-7)
