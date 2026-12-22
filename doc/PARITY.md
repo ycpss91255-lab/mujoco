@@ -30,7 +30,7 @@ MuJoCo owns physics and the mjviz.v1 HTTP/WebSocket transport. The browser sidec
 | 3.5 | Scene YAML declarative assembly | Present. `framework/mj_devkit/scene.py`, `test/test_scene.py`, and `doc/adr/0004-scene-staging.md` |
 | 3.6 | Per-sensor YAML camera config **[premise≠actual]** | Present. `test/test_scene.py` rejects YAML sensors. `framework/mj_devkit/output.py` discovers MJCF sensors. |
 | 3.7 | Output mode and Python output hub **[premise≠actual]** | Present. `framework/mj_devkit/output.py` and `test/test_output.py` |
-| 3.8 | ROS output as a plugin | Present. `framework/mj_devkit/io.py`, `mjviz/ros.py` and `script/ci/ros_example.sh` |
+| 3.8 | ROS output as a plugin | Present. `framework/mj_devkit/io.py`, `mujoco_ros_io:setup` and `script/ci/ros_example.sh` |
 | 3.9 | Extra engine args env var | N/A. The engine is loaded in process and has no launcher argv. |
 | 3.10 | Livestream mode env | Present. `MJ_STREAM=1` in the stream stage enables the driver transport. See `Dockerfile` and visual smoke. |
 | 3.11 | USD model introspection and joint drive | N/A. MJCF assets and the upstream conversion layer own joint physics and gains. |

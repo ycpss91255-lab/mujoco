@@ -50,7 +50,7 @@ def lifecycle(monkeypatch, tmp_path):
         events.append(("plugin", model, data, kwargs))
         return Plugin(data)
 
-    monkeypatch.setattr(io, "load_io_plugin", lambda legacy_ros: hook)
+    monkeypatch.setattr(io, "load_io_plugin", lambda: hook)
     monkeypatch.setattr(output, "setup_output", setup_output)
     monkeypatch.setattr(mjviz, "setup_output", setup_output, raising=False)
     return events, setup_output, entry
@@ -58,7 +58,7 @@ def lifecycle(monkeypatch, tmp_path):
 
 def test_attach_io_registers_existing_hub_after_adding_close(lifecycle):
     events, setup_output, _ = lifecycle
-    sim = SimpleNamespace(model=object(), data=object(), config=SimpleNamespace(ros=False, chassis=None))
+    sim = SimpleNamespace(model=object(), data=object(), config=SimpleNamespace(chassis=None))
     sim.output = setup_output(model=sim.model, data=sim.data)
 
     with ExitStack() as stack:
@@ -80,7 +80,7 @@ def test_attach_io_registers_existing_hub_after_adding_close(lifecycle):
 def test_attach_io_without_hub_does_not_create_one(lifecycle):
     events, _, _ = lifecycle
     sim = SimpleNamespace(model=object(), data=object(), output=None,
-                          config=SimpleNamespace(ros=False, chassis=None))
+                          config=SimpleNamespace(chassis=None))
     with ExitStack() as stack:
         io.attach_io(sim, stack.callback)
         assert sim.output is None

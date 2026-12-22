@@ -134,7 +134,7 @@ MOCK
 
 @test "changed CI scripts run unit and their runtime scopes" {
   for entry in headless_progress.py:headless_smoke.sh scene_terminal.py:headless_smoke.sh \
-    stream_smoke.sh:stream_smoke.sh checkout_smoke.sh:stream_smoke.sh ros_probe.py:stream_smoke.sh \
+    stream_smoke.sh:stream_smoke.sh checkout_smoke.sh:stream_smoke.sh ros_probe.py:ros_example.sh \
     stream_visual_e2e.sh:stream_visual_e2e.sh record_viewer.py:stream_visual_e2e.sh \
     ros_motion_probe.py:ros_example.sh; do
     path="script/ci/${entry%:*}"

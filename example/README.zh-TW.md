@@ -23,11 +23,15 @@
 
 這個基本幾何場景包含移動底座、後推式貨架和三個藍色棧板。機器人模型配有前向相機、三射線光達、加速度計及陀螺儀。
 
-若要透過 ROS 傳送前進速度，請在啟動 `stream-ros-legacy` 前在 `.env.local` 中設定 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。請在另一個終端機執行最後一個指令。
+若要推動地上的棧板，請在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 映像層設定 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 並啟動倉庫場景，再從另一個終端透過 `/cmd_vel` 傳送前進速度。 rc1 支援行駛與關節回饋。相機影像需等到預計支援感測器的 rc2。
 
 ```bash
-just docker build -t stream-ros-legacy
-just docker run -t stream-ros-legacy -d
-MJ_SCENE_STAGE=stream-ros-legacy just run scene example/warehouse_pushback.yaml
-just docker exec -t stream-ros-legacy /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
+docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
+```
+
+```bash
+docker exec warehouse /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 \
+  /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
 ```

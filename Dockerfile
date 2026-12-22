@@ -402,7 +402,6 @@ RUN ln -s /opt/mujoco/script/mj-up /usr/local/bin/mj-up \
     && install -d -o "${USER_NAME}" -g "${USER_GROUP}" /etc/mujoco
 ENV MJ_PYTHON=/opt/mujoco-venv/bin/python
 ENV MUJOCO_GL=egl
-ENV ROS_DOMAIN_ID=37 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 
 ARG USER="${USER_NAME}"
 ARG GROUP="${USER_GROUP}"
@@ -636,16 +635,6 @@ RUN case "${MUJOCO_REVISION}" in \
     fi
 LABEL org.opencontainers.image.revision="${MUJOCO_REVISION}"
 ENV MUJOCO_REVISION="${MUJOCO_REVISION}"
-
-FROM stream AS stream-ros-legacy
-USER 0
-COPY --from=ros:jazzy /etc/apt/sources.list.d/ros2.sources /etc/apt/sources.list.d/ros2.sources
-RUN /usr/local/libexec/base/apt-retry.sh 4 15 -- apt-get install -y --no-install-recommends \
-      ros-jazzy-ros-base ros-jazzy-rosgraph-msgs \
-    && apt-get clean && rm -rf /var/lib/apt/lists/* \
-    && dpkg-query -W > /usr/local/share/base/packages.txt
-ARG USER
-USER "${USER}"
 
 FROM ${TEST_TOOLS_IMAGE} AS test-tools-stage
 

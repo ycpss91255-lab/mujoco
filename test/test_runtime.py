@@ -23,7 +23,7 @@ def test_launcher_validates_model_and_runs_headless(tmp_path):
 
 def test_pendulum_has_mesh_and_moves():
     from mjviz import Config, Simulation
-    sim = Simulation(Config(PENDULUM, 0, 60, "", False))
+    sim = Simulation(Config(PENDULUM, 0, 60, ""))
     assert "meshes/bob.obj" in sim.manifest["files"]
     initial = sim.data.qpos.copy()
     mujoco.mj_step(sim.model, sim.data, nstep=250)
@@ -42,16 +42,8 @@ def test_probe_rejects_static_model():
     require_motion((1.,), (2.,))
 
 
-def test_ros_publisher_points_to_legacy_stage_without_rclpy(monkeypatch):
-    from mjviz.ros import RosPublisher
-
-    monkeypatch.setitem(sys.modules, "rclpy", None)
-    with pytest.raises(ImportError, match=r"stream-ros-legacy.*#43"):
-        RosPublisher()
-
-
-def test_ros_joint_state_maps_only_scalar_joints():
-    from mjviz.ros import joint_state
+def test_joint_state_maps_only_scalar_joints():
+    from mj_devkit.joint_state import joint_state
     model = mujoco.MjModel.from_xml_string(
         '<mujoco><worldbody><body><freejoint/><geom size=".1"/></body>'
         '<body><joint name="slide" type="slide"/><geom size=".1"/></body>'
@@ -116,3 +108,20 @@ def test_launcher_loads_relative_mjcf_from_model_path(tmp_path):
     }
     subprocess.run([ROOT / "script/mj-up", "headless", "--steps", "1"], check=True,
                    env=environment, cwd=tmp_path)
+
+
+@pytest.mark.parametrize("setting,plugin", [(None, ""), ("0", ""), ("1", ""), ("1", "missing:setup")])
+def test_mj_ros_startup(setting, plugin):
+    environment = os.environ | {"MJ_PYTHON": sys.executable, "MJ_MODEL": str(PENDULUM)}
+    if plugin:
+        environment["MJ_IO_PLUGIN"] = plugin
+    if setting is not None:
+        environment["MJ_ROS"] = setting
+    result = subprocess.run([ROOT / "script/mj-up", "headless", "--steps", "1"],
+                            env=environment, capture_output=True, text=True, timeout=10)
+    if setting == "1":
+        assert result.returncode != 0
+        assert "MJ_IO_PLUGIN" in result.stderr and "mujoco_ros_io" in result.stderr
+        assert "mjviz.ros" not in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr

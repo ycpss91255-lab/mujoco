@@ -44,7 +44,7 @@ environment: {{ground_plane: false, light: false}}
 """)
     stage = tmp_path / "stage"
     entry = build_mjcf(load_scene(source), stage)
-    sim = Simulation(Config(entry, 9010, 60, "", False))
+    sim = Simulation(Config(entry, 9010, 60, ""))
     assert sim.model.nbody == 6
     assert sim.model.nq == 15
     assert sim.manifest["files"] == ["assets/robot/meshes/bob.obj", "scene.xml"]

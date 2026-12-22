@@ -46,9 +46,11 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 出力
 
-`MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。付属の `mjviz.ros:setup_ros` は時刻と関節状態を配信し、[Jazzy のカメラロボット](../example/ros2/README.ja.md)に対応します。`MJ_ROS=1` は非推奨の別名です。どちらの設定も、[#43](https://github.com/ycpss91255-lab/mujoco/issues/43) で ROS I/O がシミュレーターの外に移るまでは `stream-ros-legacy` をビルドして実行してください。
+`MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。
 
-ROS 2 のデフォルトはドメイン 37 およびローカルホスト内の探索です。同じホスト上の ROS Jazzy クライアントには `ROS_DOMAIN_ID=37` と `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` を設定します。サブネット探索を使うには、`.env.local` に `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` を設定してシミュレーターのコンテナを再作成し、各クライアントに同じ探索範囲とドメインを設定します。イメージの外で直接起動する場合は、Jazzy の `setup.bash` を読み込む前に必要な環境変数をエクスポートします。探索範囲が未設定の場合、Jazzy は `SUBNET` を設定します。現在、倉庫シーンのロボットを操作するには `MJ_IO_PLUGIN=mjviz.ros:setup_ros` が必要です。
+床のパレットを押すには、[mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) レイヤーで `MJ_IO_PLUGIN=mujoco_ros_io:setup` を指定して倉庫シーンを起動し、別の端末から `/cmd_vel` に前進速度を送ります。 [`warehouse_pushback.yaml`](../example/README.ja.md#warehouse-pushback)
+
+プラグインを指定せずに `MJ_ROS` を未設定または `0` にすると ROS なしで動作します。`MJ_ROS=1` では起動できません。
 
 <a id="stream-configuration"></a>
 ## 配信設定
@@ -64,15 +66,14 @@ ROS 2 のデフォルトはドメイン 37 およびローカルホスト内の�
 | `MJ_WS_PORT` | `9010` | HTTP と WebSocket のポート |
 | `MJ_WS_RATE_HZ` | `60` | クライアントごとの最大フレームレート（1–1000 の整数） |
 | `MJ_WS_AUTH_KEY` | 空 | WebSocket の最初のメッセージで使う認証キー（任意） |
-| `MJ_IO_PLUGIN` | 空 | Python IO プラグイン（任意）。`mjviz.ros:setup_ros` には `stream-ros-legacy` が必要です。 |
-| `MJ_ROS` | `0` | 同梱の ROS IO プラグインの非推奨エイリアス (`stream-ros-legacy`) |
+| `MJ_IO_PLUGIN` | 空 | 任意の Python I/O プラグイン (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | `network.public_ip` が未設定の場合にブラウザーが接続するシミュレーターのホスト |
 | `SERVE_PORT` | `5174` | ビューアの HTTP ポート |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 実行フックで使うビューアイメージを上書き |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | `1` にするとバックグラウンド配信の起動後フックを省略 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | `1` にするとチェックアウトの識別チェックを無効化 |
 
-`stream-ros-legacy` で `MJ_ROS=1` にすると `/clock` と `/joint_states` を配信します。ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
+ビューアの接続先は `ws://SIM_HOST:9010/ws` です。
 
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
 
@@ -81,7 +82,7 @@ ROS 2 のデフォルトはドメイン 37 およびローカルホスト内の�
 <a id="upstream-distribution"></a>
 ## MuJoCo 公式配布版との違い
 
-MuJoCo 3.12.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを ROS 2 Jazzy コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは ROS Jazzy の `ros-jazzy-mujoco-vendor` パッケージに含まれる `simulate` を起動します。Python ステージは pip パッケージの `mujoco==3.12.0` を使います。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+MuJoCo 3.12.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを Ubuntu 24.04 コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは MuJoCo 3.12.0に含まれる `simulate` を起動します。Python ステージは pip パッケージの `mujoco==3.12.0` を使います。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
 
 ビルドとパッケージの定義 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
 
@@ -139,7 +140,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## スモークテスト
 
-ストリームのテストでは WebSocket の状態、モデル資産、認証を確認します。`script/ci/ros_example.sh` は `stream-ros-legacy` で ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
+ストリームのテストでは WebSocket の状態、モデル資産、認証を確認します。`script/ci/ros_example.sh` は `mujoco_ros_io v0.1.0-rc1` で ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
 
 ```bash
 bash script/ci/stream_smoke.sh

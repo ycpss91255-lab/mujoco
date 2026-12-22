@@ -46,9 +46,11 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 <a id="python-output"></a>
 ## Python 輸出
 
-`MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。內附的 `mjviz.ros:setup_ros` 發布時鐘與關節狀態，並支援 [Jazzy 相機機器人](../example/ros2/README.zh-TW.md)。`MJ_ROS=1` 是已棄用的別名。在 [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) 將 ROS I/O 移出模擬器前，這兩種設定都需要建置並執行 `stream-ros-legacy`。
+`MJ_OUTPUT_MODE=python` 使用 Python 回呼。透過 `self.output.register(callback, ("rgb", "joint_state"))` 訂閱輸出。在啟動容器前於 `.env.local` 設定 `MJ_IO_PLUGIN=module:function`。外掛在 `setup` 前接收 `model, data, config`。
 
-ROS 2 預設使用網域 37，且僅在本機探索。同一主機上的 ROS Jazzy 用戶端需設定 `ROS_DOMAIN_ID=37` 與 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`。若要啟用子網路探索，請在 `.env.local` 設定 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新建立模擬容器，並讓各用戶端使用相同的探索範圍與網域。在映像檔外直接啟動時，請先匯出所需的環境變數，再載入 Jazzy 的 `setup.bash`。若未設定探索範圍，Jazzy 會設為 `SUBNET`。目前要駕駛倉庫場景中的機器人，必須設定 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+若要推動地上的棧板，請在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 映像層設定 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 並啟動倉庫場景，再從另一個終端透過 `/cmd_vel` 傳送前進速度。 [`warehouse_pushback.yaml`](../example/README.zh-TW.md#warehouse-pushback)
+
+未指定外掛時，留空不設 `MJ_ROS` 或設為 `0` 即可不使用 ROS。`MJ_ROS=1` 會阻止啟動。
 
 <a id="stream-configuration"></a>
 ## 串流設定
@@ -64,15 +66,14 @@ ROS 2 預設使用網域 37，且僅在本機探索。同一主機上的 ROS Jaz
 | `MJ_WS_PORT` | `9010` | HTTP 與 WebSocket 連接埠 |
 | `MJ_WS_RATE_HZ` | `60` | 每個用戶端的最高影格率（1–1000 的整數） |
 | `MJ_WS_AUTH_KEY` | 空白 | 選用的 WebSocket 首則訊息驗證金鑰 |
-| `MJ_IO_PLUGIN` | 空白 | 選用的 Python IO 外掛。`mjviz.ros:setup_ros` 需要 `stream-ros-legacy`。 |
-| `MJ_ROS` | `0` | 內附 ROS IO 外掛的已棄用別名 (`stream-ros-legacy`) |
+| `MJ_IO_PLUGIN` | 空白 | 選用的 Python I/O 外掛 (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | 未設定 `network.public_ip` 時，供瀏覽器連線的模擬器主機 |
 | `SERVE_PORT` | `5174` | 檢視器的 HTTP 連接埠 |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 覆寫執行掛鉤使用的檢視器映像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 設為 `1` 可略過背景串流啟動後的掛鉤 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 設為 `1` 可停用工作副本的識別檢查 |
 
-在 `stream-ros-legacy` 中，`MJ_ROS=1` 啟用 `/clock` 和 `/joint_states`。檢視器連線至 `ws://SIM_HOST:9010/ws`。
+檢視器連線至 `ws://SIM_HOST:9010/ws`。
 
 參考[通訊協定](PROTOCOL.md)、[測試](test/TEST.md)、[更新記錄](changelog/CHANGELOG.md)及[組織設定](ORG_SETUP.md)。
 
@@ -81,7 +82,7 @@ ROS 2 預設使用網域 37，且僅在本機探索。同一主機上的 ROS Jaz
 <a id="upstream-distribution"></a>
 ## 與 MuJoCo 官方發行版的差異
 
-MuJoCo 3.12.0 官方發行版提供物理引擎與原生工具，上游也發布 Python 繫結。此儲存庫在 ROS 2 Jazzy 容器中安裝固定版本的上游 Python 套件，並提供 `mj-up` 啟動器、場景組裝與驅動程式生命週期，以及透過 HTTP/WebSocket 傳送狀態的串流與獨立的瀏覽器檢視器。GUI 階段啟動 ROS Jazzy 的 `ros-jazzy-mujoco-vendor` 套件提供的 `simulate`。Python 階段使用 pip 套件 `mujoco==3.12.0`。[官方發行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+MuJoCo 3.12.0 官方發行版提供物理引擎與原生工具，上游也發布 Python 繫結。此儲存庫在 Ubuntu 24.04 容器中安裝固定版本的上游 Python 套件，並提供 `mj-up` 啟動器、場景組裝與驅動程式生命週期，以及透過 HTTP/WebSocket 傳送狀態的串流與獨立的瀏覽器檢視器。GUI 階段啟動 MuJoCo 3.12.0 的 `simulate`。Python 階段使用 pip 套件 `mujoco==3.12.0`。[官方發行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
 
 建置與套件定義 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
 
@@ -139,7 +140,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒煙測試
 
-串流測試檢查 WebSocket 狀態、模型資產和驗證。`script/ci/ros_example.sh` 使用 `stream-ros-legacy` 檢查 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
+串流測試檢查 WebSocket 狀態、模型資產和驗證。`script/ci/ros_example.sh` 使用 `mujoco_ros_io v0.1.0-rc1` 檢查 ROS 主題。無介面測試檢查模擬時間是否前進，以及 Ctrl-C 是否停止工作負載。
 
 ```bash
 bash script/ci/stream_smoke.sh

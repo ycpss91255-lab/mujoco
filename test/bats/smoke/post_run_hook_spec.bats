@@ -99,9 +99,3 @@ STUB
   grep -Fx 'rm -f compose-stream-id' "$DOCKER_CALLS"
   [[ "$output" != *'unexpected Docker command'* ]]
 }
-
-@test "detached legacy ROS stream launches the viewer" {
-  run bash "$REPO/script/hooks/post/run.sh" -t stream-ros-legacy -d
-  [ "$status" -eq 0 ]
-  [[ "$output" == *'docker run --rm -d --name demo-mujoco-mjv-side'* ]]
-}

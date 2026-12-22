@@ -63,25 +63,16 @@ skip, not a failure).
 <a id="run-with-mujoco"></a>
 ## Run with a MuJoCo scene
 
-The simulator defaults to domain 37 and localhost-only discovery. Run the clients on the simulator host with host networking. For intentional subnet discovery, set `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` in `.env.local`, recreate the simulator container, and pass the same setting and domain to the clients.
-
-Driving the warehouse scene currently requires `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
+The rc1 layer supports driving and joint feedback. Camera images require a sensor-enabled layer planned for rc2. [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.md#warehouse-pushback)
 
 ```bash
-# .env.local for the MuJoCo container
-MJ_IO_PLUGIN=mjviz.ros:setup_ros
+docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
 ```bash
-just docker build -t stream-ros-legacy
-just docker run -t stream-ros-legacy -d
-MJ_SCENE_STAGE=stream-ros-legacy just run scene example/camera_bot.yaml
-```
-
-Start a scene that publishes camera images and subscribes to velocity commands on the same DDS domain as these nodes. With the default topics, run:
-
-```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
@@ -91,7 +82,7 @@ You should see one `[FRAME OK]` log line per received camera frame. In
 another container, publish motion:
 
 ```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'

@@ -3,9 +3,9 @@
 Accepted. `MJ_OUTPUT_MODE` accepts `python`. Sensor readers and callbacks
 run in the simulator, and rendering is deferred until a subscriber requests
 a camera frame. `MJ_IO_PLUGIN=module:function` initializes optional IO
-after model loading and before the workload starts. The reference plugin
-uses ROS 2 Jazzy for clock, joints and the example camera and drive.
-`MJ_ROS=1` remains a deprecated alias.
+after model loading and before the workload starts. The external mujoco_ros_io layer
+provides `MJ_IO_PLUGIN=mujoco_ros_io:setup` for ROS 2 Jazzy.
+`MJ_ROS=1` fails at startup.
 
 ## OutputHub
 
