@@ -6,15 +6,15 @@
 [run]   .env         : [local path not retained]
 [run]   compose.yaml : [local path not retained]
 [run] Identity
-[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   user         : user (uid=1000)  group=user (gid=1000)
 [run]   hardware     : x86_64
-[run]   image / tag  : cyc/mujoco-mujoco-180cb18ee218
+[run]   image / tag  : local/mujoco-mujoco-180cb18ee218
 [run]   project      : mujoco-mujoco-180cb18ee218
 [run]   workspace    : [local path not retained]
 [run] Variables
-[run]   ${USER_NAME} = cyc
+[run]   ${USER_NAME} = user
 [run]   ${USER_UID}  = 1000
-[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GROUP} = user
 [run]   ${USER_GID}  = 1000
 [run]   ${WS_PATH}   = [local path not retained]
 [run] setup.toml

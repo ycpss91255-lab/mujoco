@@ -80,7 +80,8 @@ esac
     assert all(resource.exists() for resource in other_resources)
     assert not (commands / "unexpected").exists()
     assert (output / "copied").exists() == (status == 0)
-    assert "owner=mujoco-ci" in (commands / "run-args").read_text().splitlines()
+    args = (commands / "run-args").read_text().splitlines()
+    assert args[args.index("--label") + 1].split("=", 1) == ["owner", "mujoco-ci"]
 
 
 @pytest.mark.parametrize(
