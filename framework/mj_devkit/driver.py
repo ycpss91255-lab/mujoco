@@ -13,6 +13,7 @@ from dataclasses import replace
 
 class MjDriver:
     MODEL = None
+    ignore_sigterm_on_exit = False
 
     def __init__(self, model=None):
         if model is not None:
@@ -57,6 +58,8 @@ class MjDriver:
             with ExitStack() as cleanup:
                 for signum in (signal.SIGINT, signal.SIGTERM):
                     previous = signal.signal(signum, self._stop)
+                    if self.ignore_sigterm_on_exit and signum == signal.SIGTERM:
+                        previous = signal.SIG_IGN
                     cleanup.callback(signal.signal, signum, previous)
                 self._prepare(cleanup)
                 cleanup.callback(self.shutdown)

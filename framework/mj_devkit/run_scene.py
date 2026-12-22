@@ -52,6 +52,8 @@ def main(argv=None):
         driver = build_driver(args.model, args.driver)
     except (OSError, ValueError) as error:
         parser.exit(1, f"run_scene: {error}\n")
+    if __name__ == "__main__":
+        driver.ignore_sigterm_on_exit = True
     return driver.run()
 
 
