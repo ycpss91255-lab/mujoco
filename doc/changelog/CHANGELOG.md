@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.0-rc1
+
+- Publish the tagged `stream` image to GHCR after CI verifies the commit is on main. GitHub release notes include the image digest for downstream builds.
+
 ## Unreleased
 
 - Add scoped local checks and an opt-in pre-push hook.

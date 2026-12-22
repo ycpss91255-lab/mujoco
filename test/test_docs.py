@@ -15,7 +15,7 @@ def heading_ids(text):
 def test_readme_heading_parity():
     groups = [
         ([ROOT / "README.md", *sorted((ROOT / "doc").glob("README.*.md"))],
-         ["prerequisites", "run", "scenes-and-drivers", "python-output", "stream-configuration",
+         ["prerequisites", "release-image", "run", "scenes-and-drivers", "python-output", "stream-configuration",
           "upstream-distribution", "stopping-a-workload", "caches", "physics", "related-repositories",
           "container-permissions", "smoke-tests", "testing-toolkit", "pr-checklist"]),
         ([ROOT / "example/README.md", *sorted((ROOT / "example").glob("README.*.md"))],

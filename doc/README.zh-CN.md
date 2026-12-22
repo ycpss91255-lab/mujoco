@@ -11,6 +11,15 @@
 
 若要达到 60 fps，请使用启用硬件加速 WebGL 的浏览器。软件 WebGL 的画面刷新率可能较低。
 
+<a id="release-image"></a>
+## 发布镜像
+
+从 `v0.1.0-rc1` 起，每个发布标签都会将 `stream` 镜像发布到 `ghcr.io/ycpss91255-lab/mujoco:<tag>`。要固定版本，请将 GitHub 发布说明中的完整镜像引用复制到 Dockerfile 的 `FROM` 中，或直接拉取镜像。请将下方的 `<digest>` 替换为 `sha256:` 后的 64 位十六进制数字。
+
+```sh
+docker pull 'ghcr.io/ycpss91255-lab/mujoco@sha256:<digest>'
+```
+
 <a id="run"></a>
 ## 运行
 

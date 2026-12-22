@@ -238,10 +238,93 @@ jobs:
         run: bash script/ci/rollup.sh
 
   call-release:
-    needs: ci-rollup
+    needs: [ci-rollup, verify-tag-on-main]
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
     uses: ycpss91255-lab/base/.github/workflows/release-worker.yaml@v0.43.0-rc9
     with:
       archive_name_prefix: mujoco
+
+  verify-tag-on-main:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the tagged commit on main
+        run: |
+          bash script/ci/check_release_tag.sh "$GITHUB_REF_NAME"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::$GITHUB_SHA is not on origin/main"
+            exit 1
+          }
+
+  publish-image:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [ci-rollup, verify-tag-on-main, call-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ghcr.io/ycpss91255-lab/mujoco:${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      pin: ${{ steps.notes.outputs.pin }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build and push the tagged stream image
+        id: push
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh release view "$GITHUB_REF_NAME" >/dev/null
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --target stream --build-arg "MUJOCO_REVISION=$GITHUB_SHA" \
+            --tag "$IMAGE" --push --metadata-file "$RUNNER_TEMP/build.json" .
+          digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/build.json")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Record and verify the release image
+        id: notes
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        shell: bash
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || {
+            echo "::error::Missing or invalid push digest"
+            exit 1
+          }
+          pin="$IMAGE@$DIGEST"
+          notes="$RUNNER_TEMP/notes.md"
+          body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body |
+            sed '/^Stream image: `ghcr\.io\/ycpss91255-lab\/mujoco:/d')
+          printf '%s\n\nStream image: `%s`\n' "$body" "$pin" > "$notes"
+          gh release edit "$GITHUB_REF_NAME" --notes-file "$notes"
+          gh release view "$GITHUB_REF_NAME" --json body --jq .body | grep -F -- "$pin"
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+
+  release-gate:
+    if: always() && startsWith(github.ref, 'refs/tags/')
+    needs: publish-image
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require successful publication and a recorded digest
+        env:
+          RESULT: ${{ needs.publish-image.result }}
+          PIN: ${{ needs.publish-image.outputs.pin }}
+        run: |
+          image="ghcr.io/ycpss91255-lab/mujoco:$GITHUB_REF_NAME"
+          if [[ "$RESULT" != success || ! "$PIN" =~ ^"$image"@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Image publication result=$RESULT, missing or unverified pin for $image"
+            exit 1
+          fi
