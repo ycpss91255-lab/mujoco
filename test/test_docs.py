@@ -57,6 +57,8 @@ def test_contributing_guide():
         ".base/",
     ):
         assert f"`{exception}`" in rule[1], exception
+    assert "rebase on or merge the latest `origin/main`" in text
+    assert "`dry_run`" in text
     links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
     for link in links:
         url = urlsplit(link)
@@ -77,6 +79,7 @@ def test_contributing_guide():
         "doc/test/TEST.md",
         "doc/test/TEST.md#measure-browser-frame-and-stream-rates",
         ".github/workflows/base-version-monitor.yaml",
+        ".github/workflows/bot-mujoco-version.yaml",
     } <= set(links)
 
 

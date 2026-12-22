@@ -14,7 +14,7 @@ Preserve existing comments that come from the project template or upstream sourc
 
 ## Start with an issue
 
-Open or find an issue before starting work. Keep each pull request scoped to that issue and use `Closes #N` in the description. Rebase on the latest `origin/main` before opening the pull request.
+Open or find an issue before starting work. Keep each pull request scoped to that issue and use `Closes #N` in the description. Before opening the pull request, rebase on or merge the latest `origin/main`.
 
 Use your GitHub-provided noreply address for both the author and committer. Set `user.name` and `user.email` in the repository and check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` before committing. Omit AI attribution from commits, pull requests, and evidence.
 
@@ -54,3 +54,5 @@ Report the frame rate, input and retained frame counts, and consecutive duplicat
 ## Maintain CI
 
 The [Base Version Monitor workflow](.github/workflows/base-version-monitor.yaml) checks the vendored base pin and opens a tracking issue when a newer stable base release is available. It uses the built-in token with read access to contents and write access to issues. Run the workflow manually from Actions when checking the monitor after a pin or workflow change.
+
+The [Bot: MuJoCo Version workflow](.github/workflows/bot-mujoco-version.yaml) checks for new MuJoCo releases every Monday. Its tracking job has write access to Actions, repository contents, and pull requests. To preview an update without writing or publishing changes, run the workflow manually from Actions with `dry_run` enabled.
