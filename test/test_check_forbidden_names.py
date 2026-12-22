@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "script/ci/check_forbidden_names.py"
@@ -94,14 +95,33 @@ def test_default_root_scans_checkout():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_unit_job_runs_forbidden_names_scan_before_container_build():
-    workflow = (ROOT / ".github/workflows/main.yaml").read_text()
-    unit = workflow.split("\n  unit:\n", 1)[1].split("\n  stream-smoke:\n", 1)[0]
-    step = "      - name: Forbidden names scan\n"
-    assert step in unit, "Missing forbidden names scan in unit job"
-    before, guard = unit.split(step, 1)
-    assert "uses: actions/checkout@" in before
-    scan_step, rest = guard.split("      - name:", 1)
-    assert "FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}" in scan_step
-    assert "run: python3 script/ci/check_forbidden_names.py --allow-unset" in scan_step
-    assert "./script/build.sh" in rest
+@pytest.fixture
+def unit_steps():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/main.yaml").read_text())
+    return workflow["jobs"]["unit"]["steps"]
+
+
+@pytest.fixture
+def scan_step(unit_steps):
+    step, = (step for step in unit_steps if step.get("name") == "Forbidden names scan")
+    return step
+
+
+def test_unit_job_runs_forbidden_names_scan_before_container_build(unit_steps, scan_step):
+    index = unit_steps.index(scan_step)
+    assert any(step.get("uses", "").startswith("actions/checkout@") for step in unit_steps[:index])
+    assert any("./script/build.sh" in step.get("run", "") for step in unit_steps[index + 1:])
+    assert scan_step["env"]["FORBIDDEN_NAMES"] == "${{ secrets.FORBIDDEN_NAMES }}"
+
+
+def test_forbidden_names_scan_is_strict_by_default(scan_step):
+    assert "if" not in scan_step
+    assert "continue-on-error" not in scan_step
+    assert scan_step["run"] == 'python3 script/ci/check_forbidden_names.py ${SCAN_FLAG:+"$SCAN_FLAG"}'
+
+
+def test_only_dependabot_pull_requests_allow_unset(scan_step):
+    assert scan_step["env"].get("SCAN_FLAG") == (
+        "${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request' "
+        "&& '--allow-unset' || '' }}"
+    )
