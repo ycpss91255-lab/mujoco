@@ -68,3 +68,33 @@ sys.exit(Frozen(sys.argv[1]).run())
     )
     assert result.returncode == 1
     assert "positive timestep" in result.stderr
+
+
+@pytest.mark.parametrize("fail_shutdown", [False, True])
+def test_scene_late_sigterm_after_ctrl_c(tmp_path, fail_shutdown):
+    driver = tmp_path / "driver.py"
+    driver.write_text("""
+import atexit
+import os
+import signal
+from mj_devkit import MjDriver
+
+class Driver(MjDriver):
+    def setup(self, model, data):
+        atexit.register(signal.raise_signal, signal.SIGTERM)
+        signal.raise_signal(signal.SIGINT)
+
+    def shutdown(self):
+        print("shutdown", flush=True)
+        if os.environ["FAIL_SHUTDOWN"] == "1":
+            raise RuntimeError("shutdown failed")
+""")
+    result = subprocess.run(
+        [sys.executable, "-m", "mj_devkit.run_scene",
+         "example/models/pendulum/pendulum.xml", "--driver", driver],
+        cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "framework"),
+                       "FAIL_SHUTDOWN": str(int(fail_shutdown))},
+        capture_output=True, text=True, timeout=10,
+    )
+    assert "shutdown" in result.stdout
+    assert result.returncode == int(fail_shutdown), result.stderr
