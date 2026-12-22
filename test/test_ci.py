@@ -318,7 +318,7 @@ def test_tag_publication():
     checkout, push, notes = publish["steps"]
     assert checkout["with"]["ref"] == "${{ github.sha }}"
     for option in ("docker login ghcr.io", "--target stream", '--build-arg "MUJOCO_REVISION=$GITHUB_SHA"',
-                   "--push", "--metadata-file", "containerimage.digest"):
+                   '--build-arg "TEST_TOOLS_IMAGE=$tools"', "--push", "--metadata-file", "containerimage.digest"):
         assert option in push["run"]
     assert notes["env"]["DIGEST"] == "${{ steps.push.outputs.digest }}"
     assert publish["outputs"]["pin"] == "${{ steps.notes.outputs.pin }}"

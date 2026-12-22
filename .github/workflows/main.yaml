@@ -289,8 +289,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           gh release view "$GITHUB_REF_NAME" >/dev/null
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tools=$(bash .base/script/ci/testtools_image.sh)
           docker buildx build --target stream --build-arg "MUJOCO_REVISION=$GITHUB_SHA" \
-            --tag "$IMAGE" --push --metadata-file "$RUNNER_TEMP/build.json" .
+            --build-arg "TEST_TOOLS_IMAGE=$tools" --tag "$IMAGE" --push --metadata-file "$RUNNER_TEMP/build.json" .
           digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/build.json")
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Record and verify the release image
