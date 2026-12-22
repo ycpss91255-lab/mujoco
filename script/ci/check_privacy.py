@@ -18,6 +18,13 @@ RESOURCE_OWNERS = {
 }
 REGISTRIES = {"docker.io", "ghcr.io", "nvcr.io"}
 ACCOUNT = r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
+PUBLIC_EMAIL = "54975526+ycpss91255@users.noreply.github.com"
+EXAMPLE_DOMAINS = {"example.com", "example.net", "example.org"}
+EMAIL = re.compile(r"(?<![\w.+%-])[\w.+%-]+@(?:[\w-]+\.)+[a-zA-Z]{2,}\b(?!@|\.[\w-])")
+EXAMPLE_IDENTITY = re.compile(
+    r"""(?i)(?:\bcopyright\s+(?:\(c\)\s+)?\d{4}\s+|\bmaintainer\s*=\s*["']|<maintainer\b[^>]*>\s*)"""
+    + "(" + ACCOUNT + ")"
+)
 SCRATCH = re.compile(re.escape("/tmp/" + "claude-"))
 HOME = re.compile(r"/home/(" + ACCOUNT + r")(?![\w.-])")
 IDENTITY = re.compile(
@@ -86,7 +93,12 @@ def build_accounts(line):
         yield from pattern.findall(line)
 
 
-def violations(line):
+def violations(line, example=False):
+    for address in EMAIL.findall(line):
+        if address != PUBLIC_EMAIL and address.split("@")[1].lower() not in EXAMPLE_DOMAINS:
+            yield "email"
+    if example and any(name not in FAKE_ACCOUNTS | {"ycpss91255"} for name in EXAMPLE_IDENTITY.findall(line)):
+        yield "user identity"
     if SCRATCH.search(line):
         yield "scratch path"
     if any(name not in FAKE_ACCOUNTS for name in HOME.findall(line)):
@@ -140,7 +152,7 @@ def main():
             continue
         scanned += 1
         for number, line in enumerate(content.decode(errors="replace").splitlines(), 1):
-            for category in violations(line):
+            for category in violations(line, name.startswith("example/")):
                 print(f"{name}:{number}: {category}", file=sys.stderr)
                 matches += 1
     print(f"Privacy check scanned {scanned} tracked text files and found {matches} violations.")
