@@ -45,6 +45,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Forbidden names scan
+        env:
+          FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}
+        run: python3 script/ci/check_forbidden_names.py --allow-unset
       - name: Build and run the MuJoCo test image
         run: |
           ./script/checkout_identity.sh isolate
