@@ -116,6 +116,7 @@ def test_launcher_loads_relative_mjcf_from_model_path(tmp_path):
     ("1", "", "headless"),
     ("1", "missing:setup", "headless"),
     ("1", "", "scene"),
+    ("1", "", "stream"),
 ])
 def test_mj_ros_startup(setting, plugin, mode):
     environment = os.environ | {"MJ_PYTHON": sys.executable, "MJ_MODEL": str(PENDULUM)}
@@ -123,7 +124,11 @@ def test_mj_ros_startup(setting, plugin, mode):
         environment["MJ_IO_PLUGIN"] = plugin
     if setting is not None:
         environment["MJ_ROS"] = setting
-    args = [ROOT / "example/warehouse_pushback.yaml"] if mode == "scene" else ["--steps", "1"]
+    args = {
+        "headless": ["--steps", "1"],
+        "scene": [ROOT / "example/warehouse_pushback.yaml"],
+        "stream": [],
+    }[mode]
     result = subprocess.run([ROOT / "script/mj-up", mode, *args],
                             env=environment, capture_output=True, text=True, timeout=10)
     if setting == "1":
