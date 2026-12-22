@@ -10,6 +10,9 @@ updates:
         patterns:
           - "*"
   - package-ecosystem: pip
+    ignore:
+      - dependency-name: "mujoco"
+        update-types: ["version-update:semver-major"]
     directory: /
     schedule:
       interval: weekly
