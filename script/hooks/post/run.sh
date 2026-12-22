@@ -5,7 +5,8 @@ script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=/dev/null
 source "$script_root/run_options.sh"
 run_options "$@"
-[[ "${target:-}" == stream && "${detach:-}" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
+stage="${target:-}"
+[[ ( "$stage" == stream || "$stage" == stream-ros-legacy ) && "${detach:-}" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
 repo_root="${FILE_PATH:-$(pwd -P)}"
 # shellcheck source=/dev/null
 source "$script_root/viewer_lifecycle.sh"
@@ -15,10 +16,10 @@ viewer_identity "$repo_root"
 # Populated by viewer_identity.
 : "${viewer_name:?}" "${project:?}"
 if [[ "${POST_RUN_DRYRUN:-0}" == 1 ]]; then
-  stream_name="$project-stream-1"
+  stream_name="$project-$stage-1"
 else
   stream_name="$(docker ps --quiet --filter "label=com.docker.compose.project=$project" \
-    --filter label=com.docker.compose.service=stream --filter label=com.docker.compose.oneoff=False)"
+    --filter "label=com.docker.compose.service=$stage" --filter label=com.docker.compose.oneoff=False)"
   if [[ -z "$stream_name" || "$stream_name" == *$'\n'* ]]; then
     printf "[viewer] Expected one running stream service for project %s\n" "$project" >&2
     exit 1

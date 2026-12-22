@@ -76,9 +76,9 @@ MJ_IO_PLUGIN=mjviz.ros:setup_ros
 ```
 
 ```bash
-# From the MuJoCo repository root, after building the stream stage
-just docker run -t stream -d
-MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
+just docker build -t stream-ros-legacy
+just docker run -t stream-ros-legacy -d
+MJ_SCENE_STAGE=stream-ros-legacy just run scene example/camera_bot.yaml
 ```
 
 ノードと同じ DDS ドメインで、カメラ画像を配信して速度指令を購読するシーンを起動します。デフォルトのトピックを使う場合は次を実行します。

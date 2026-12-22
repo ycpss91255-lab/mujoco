@@ -73,9 +73,9 @@ MJ_IO_PLUGIN=mjviz.ros:setup_ros
 ```
 
 ```bash
-# From the MuJoCo repository root, after building the stream stage
-just docker run -t stream -d
-MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
+just docker build -t stream-ros-legacy
+just docker run -t stream-ros-legacy -d
+MJ_SCENE_STAGE=stream-ros-legacy just run scene example/camera_bot.yaml
 ```
 
 Start a scene that publishes camera images and subscribes to velocity commands on the same DDS domain as these nodes. With the default topics, run:
