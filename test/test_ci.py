@@ -287,14 +287,12 @@ def test_dependabot_config_parses_and_directories_exist():
         assert target.is_relative_to(ROOT) and target.is_dir(), directory
 
 
-def test_dependabot_pip_ignores_only_mujoco_major_updates():
+def test_dependabot_pip_ignores_all_mujoco_updates():
     import yaml
 
     config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
     pip, = (update for update in config["updates"] if update["package-ecosystem"] == "pip")
-    assert pip.get("ignore") == [
-        {"dependency-name": "mujoco", "update-types": ["version-update:semver-major"]},
-    ]
+    assert pip.get("ignore") == [{"dependency-name": "mujoco"}]
     assert "mujoco==3.12.0" in (ROOT / "requirements.txt").read_text().splitlines()
 
 
