@@ -37,7 +37,7 @@ Checkout overrides are in [local path not retained]
 {"timestamp":"2026-12-08T01:16:14.773182Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1018,"thread.id":"318","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
 {"timestamp":"2026-12-08T01:16:14.789375Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1033,"thread.id":"318","display":"[setup] these files sit directly under [local path not retained] and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
 {"timestamp":"2026-12-08T01:16:14.816412Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":2516,"thread.id":"318","display":".env / .env.generated / compose.yaml updated"}}
-[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-5f0d9b463354  WS=[local path not retained]
+[setup] USER=user (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-5f0d9b463354  WS=[local path not retained]
   mkdir -p [local path not retained]
 [run] ────────────────────────────────────────────────────────────
 [run] Files
@@ -46,15 +46,15 @@ Checkout overrides are in [local path not retained]
 [run]   .env         : [local path not retained]
 [run]   compose.yaml : [local path not retained]
 [run] Identity
-[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   user         : user (uid=1000)  group=user (gid=1000)
 [run]   hardware     : x86_64
-[run]   image / tag  : cyc/mujoco-mujoco-5f0d9b463354
+[run]   image / tag  : local/mujoco-mujoco-5f0d9b463354
 [run]   project      : mujoco-mujoco-5f0d9b463354
 [run]   workspace    : [local path not retained]
 [run] Variables
-[run]   ${USER_NAME} = cyc
+[run]   ${USER_NAME} = user
 [run]   ${USER_UID}  = 1000
-[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GROUP} = user
 [run]   ${USER_GID}  = 1000
 [run]   ${WS_PATH}   = [local path not retained]
 [run] setup.toml
@@ -110,7 +110,7 @@ Checkout overrides are in [local path not retained]
 {"timestamp":"2026-12-08T01:16:34.978734Z","severity_text":"INFO","severity_number":9,"body":"config_components_provisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1018,"thread.id":"3191","display":"[setup] config components provisioned (dev bind-mount / deploy bake): shell","count":"1"}}
 {"timestamp":"2026-12-08T01:16:34.995581Z","severity_text":"WARN","severity_number":13,"body":"config_files_unprovisioned","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":1033,"thread.id":"3191","display":"[setup] these files sit directly under [local path not retained] and are provisioned by NEITHER half of the config channel (it works per component directory): host.yaml.example. Move them under config/<component>/ to have them bind-mounted in development and baked at deploy.","count":"1"}}
 {"timestamp":"2026-12-08T01:16:35.250756Z","severity_text":"INFO","severity_number":9,"body":"env_regenerated","attributes":{"service.name":"setup","service.lang":"bash","code.filepath":"[local path not retained]","code.lineno":2516,"thread.id":"3191","display":".env / .env.generated / compose.yaml updated"}}
-[setup] USER=cyc (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-19ef378f2904  WS=[local path not retained]
+[setup] USER=user (1000:1000)  GPU=false/off  GUI=false/off  IMAGE=mujoco-mujoco-19ef378f2904  WS=[local path not retained]
 [run] ────────────────────────────────────────────────────────────
 [run] Files
 [run]   setup.toml   : [local path not retained]
@@ -118,15 +118,15 @@ Checkout overrides are in [local path not retained]
 [run]   .env         : [local path not retained]
 [run]   compose.yaml : [local path not retained]
 [run] Identity
-[run]   user         : cyc (uid=1000)  group=cyc (gid=1000)
+[run]   user         : user (uid=1000)  group=user (gid=1000)
 [run]   hardware     : x86_64
-[run]   image / tag  : cyc/mujoco-mujoco-19ef378f2904
+[run]   image / tag  : local/mujoco-mujoco-19ef378f2904
 [run]   project      : mujoco-mujoco-19ef378f2904
 [run]   workspace    : [local path not retained]
 [run] Variables
-[run]   ${USER_NAME} = cyc
+[run]   ${USER_NAME} = user
 [run]   ${USER_UID}  = 1000
-[run]   ${USER_GROUP} = cyc
+[run]   ${USER_GROUP} = user
 [run]   ${USER_GID}  = 1000
 [run]   ${WS_PATH}   = [local path not retained]
 [run] setup.toml
