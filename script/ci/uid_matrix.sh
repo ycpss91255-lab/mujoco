@@ -2,14 +2,24 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-run_id="$$-${RANDOM}"
-image="mujoco-52:uid-matrix-${run_id}"
-fixture="${image}-upstream"
-container="mujoco-52-uid-matrix-${run_id}"
+image=""
+fixture=""
+container=""
+output=""
 
 cleanup() {
-  docker rm -f "$container" >/dev/null 2>&1 || true
-  docker image rm "$image" "$fixture" >/dev/null 2>&1 || true
+  if [[ -n "$container" ]]; then
+    docker rm -f "$container" >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$image" ]]; then
+    docker image rm "$image" >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$fixture" ]]; then
+    docker image rm "$fixture" >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$output" ]]; then
+    rm -rf -- "$output"
+  fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -65,11 +75,17 @@ PROBE
   docker image rm "$image"
 }
 
-check_case default 1000 1000 0 0 /home/ubuntu
-check_case custom 23453 23454 0 0 '' \
-  --build-arg USER_UID=23453 --build-arg USER_GID=23454
+identity_cases() {
+  local run_id="$$-${RANDOM}"
+  image="mujoco-52:uid-matrix-${run_id}"
+  fixture="${image}-upstream"
+  container="mujoco-52-uid-matrix-${run_id}"
 
-docker build --label owner=mujoco-52 --tag "$fixture" - <<'FIXTURE'
+  check_case default 1000 1000 0 0 /home/ubuntu
+  check_case custom 23453 23454 0 0 '' \
+    --build-arg USER_UID=23453 --build-arg USER_GID=23454
+
+  docker build --label owner=mujoco-52 --tag "$fixture" - <<'FIXTURE'
 FROM osrf/ros:jazzy-desktop-full
 RUN groupadd -g 23452 upstream && \
     useradd -m -s /bin/bash -u 23451 -g upstream upstream
@@ -77,5 +93,48 @@ USER upstream
 RUN printf 'preserved\n' > /home/upstream/inherited-file
 FIXTURE
 
-check_case collision 23451 1000 23451 23452 /home/upstream \
-  --build-arg "BASE_IMAGE=${fixture}" --build-arg USER_UID=23451 --build-arg USER_GID=1000
+  check_case collision 23451 1000 23451 23452 /home/upstream \
+    --build-arg "BASE_IMAGE=${fixture}" --build-arg USER_UID=23451 --build-arg USER_GID=1000
+}
+
+workload_case() {
+  local uid="$1" gid="$2" suffix owner
+  output="$(mktemp -d)"
+  suffix="${output##*.}"
+  container="mujoco-51-uid-${uid}-${gid}-${suffix,,}"
+  image="mujoco-uid-test:$container"
+  chmod 1777 "$output"
+
+  local tools_image="${TEST_TOOLS_IMAGE:-ghcr.io/ycpss91255-lab/test-tools:v0.43.0-rc9}"
+  docker build --target devel-test --tag "$image" --label owner=mujoco-51 \
+    --build-arg "TEST_TOOLS_IMAGE=$tools_image" --build-arg USER_NAME=demo \
+    --build-arg "USER_UID=$uid" --build-arg "USER_GID=$gid" .
+
+  docker run --rm --init --name "$container" --label owner=mujoco-51 \
+    --mount "type=bind,source=$PWD,target=/checkout,readonly" \
+    --mount "type=bind,source=$output,target=/output" \
+    --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/checkout \
+    --workdir /checkout --env PYTHONDONTWRITEBYTECODE=1 --env PYTEST_ADDOPTS='-p no:cacheprovider' \
+    "$image" bash -euxo pipefail -c '
+      [[ "$(id -un)" == demo && "$(id -u):$(id -g)" == "$1:$2" ]]
+      [[ "$HOME" == /home/demo && -w "$HOME" ]]
+      sudo -n true
+      mj-up headless --steps 10
+      bash script/ci/unit.sh
+      printf "headless simulation and unit tests passed\n" > /output/result
+    ' uid-matrix "$uid" "$gid"
+
+  owner="$(stat -c '%u:%g' "$output/result")"
+  printf 'UID:GID %s:%s, bind-mounted result owned by %s: ' "$uid" "$gid" "$owner"
+  cat "$output/result"
+  [[ "$owner" == "$uid:$gid" ]]
+}
+
+if [[ "$#" == 0 ]]; then
+  identity_cases
+elif [[ "$#" == 2 && "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[1-9][0-9]*$ ]]; then
+  workload_case "$1" "$2"
+else
+  printf 'Usage: %s [UID GID]\n' "$0" >&2
+  exit 2
+fi
