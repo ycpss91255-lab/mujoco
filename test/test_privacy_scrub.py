@@ -117,6 +117,14 @@ def test_local_registry_distinguishes_image_from_namespace(repository):
 @pytest.mark.parametrize(("name", "content", "category"), [
     ("package.xml", '<maintainer email="first.last+dev@' + 'mail.invalid">ycpss91255</maintainer>', "email"),
     ("app.cpp", f"// Copyright 2026 {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("app.cpp", f"// Copyright 2025-2026 {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("app.cpp", f"// Copyright (C) 2025-2026 {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("app.cpp", f"// Copyright 2026, {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("app.cpp", f"// Copyright © 2026 {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("app.cpp", f"// Copyright (c) 2025 – 2026, {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("setup.py", f"author='{SYNTHETIC_ACCOUNT}',", "user identity"),
+    ("package.xml", f"<author>{SYNTHETIC_ACCOUNT}</author>", "user identity"),
+    ("package.xml", '<author email="user@' + f'example.org">{SYNTHETIC_ACCOUNT}</author>', "user identity"),
     ("package.xml", '<maintainer email="user@' + f'example.org">{SYNTHETIC_ACCOUNT}</maintainer>', "user identity"),
     ("setup.py", f"maintainer='{SYNTHETIC_ACCOUNT}',", "user identity"),
 ])
@@ -129,6 +137,9 @@ def test_rejects_private_example_identity(repository, name, content, category):
 def test_accepts_public_example_identity(repository):
     result = scan(repository, "\n".join([
         "# Copyright 2026 ycpss91255",
+        "// Copyright © 2025 – 2026, ycpss91255",
+        "author='ycpss91255',",
+        '<author email="54975526+ycpss91255@users.noreply.github.com">ycpss91255</author>',
         "maintainer='ycpss91255',",
         '<maintainer email="54975526+ycpss91255@users.noreply.github.com">ycpss91255</maintainer>',
         "user@" + "example.org",

@@ -22,7 +22,9 @@ PUBLIC_EMAIL = "54975526+ycpss91255@users.noreply.github.com"
 EXAMPLE_DOMAINS = {"example.com", "example.net", "example.org"}
 EMAIL = re.compile(r"(?<![\w.+%-])[\w.+%-]+@(?:[\w-]+\.)+[a-zA-Z]{2,}\b(?!@|\.[\w-])")
 EXAMPLE_IDENTITY = re.compile(
-    r"""(?i)(?:\bcopyright\s+(?:\(c\)\s+)?\d{4}\s+|\bmaintainer\s*=\s*["']|<maintainer\b[^>]*>\s*)"""
+    r"(?i)(?:\bcopyright\s+(?:(?:©|\(c\))\s*)?\d{4}(?:\s*[-–]\s*\d{4})?,?\s+"
+    r"""|\b(?:maintainer|author)\s*=\s*["']"""
+    r"|<(?:maintainer|author)\b[^>]*>\s*)"
     + "(" + ACCOUNT + ")"
 )
 SCRATCH = re.compile(re.escape("/tmp/" + "claude-"))
