@@ -16,15 +16,18 @@ def repository(tmp_path, monkeypatch):
     return tmp_path
 
 
-def scan(repository, content):
-    (repository / "evidence.log").write_text(content)
-    subprocess.run(["git", "add", "-f", "evidence.log"], cwd=repository, check=True)
+def scan(repository, content, name="evidence.log"):
+    path = repository / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content)
+    subprocess.run(["git", "add", "-f", name], cwd=repository, check=True)
     return subprocess.run(
         [sys.executable, CHECK], cwd=repository, capture_output=True, text=True,
     )
 
 
 @pytest.mark.parametrize(("category", "content"), [
+    ("email", "other@" + "users.noreply.github.com"),
     ("scratch path", "/tmp/" + "claude-123/s/456/scratchpad"),
     ("home path", f"/home/{SYNTHETIC_ACCOUNT}/work"),
     ("home path", f"/home/{1}{SYNTHETIC_ACCOUNT}/work"),
@@ -96,7 +99,30 @@ def test_accepts_neutral_examples_and_ignores_untracked_and_vendored_files(repos
         'groupadd -g "1000" "user" && useradd -m "${USER_NAME}"',
         'echo "root ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers',
         "groups=1000(user),27(sudo)",
+        "sed s@" + "archive.ubuntu.com@mirror@g",
         "owner=mujoco-52 /home/upstream",
         "USER_NAME=user USER_GROUP=root USER_NAME=${USER_NAME}",
     ]))
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(("name", "content", "category"), [
+    ("package.xml", '<maintainer email="first.last+dev@' + 'mail.invalid">ycpss91255</maintainer>', "email"),
+    ("app.cpp", f"// Copyright 2026 {SYNTHETIC_ACCOUNT}", "user identity"),
+    ("package.xml", '<maintainer email="user@' + f'example.org">{SYNTHETIC_ACCOUNT}</maintainer>', "user identity"),
+    ("setup.py", f"maintainer='{SYNTHETIC_ACCOUNT}',", "user identity"),
+])
+def test_rejects_private_example_identity(repository, name, content, category):
+    result = scan(repository, content, f"example/{name}")
+    assert result.returncode == 1, result.stderr
+    assert result.stderr.strip() == f"example/{name}:1: {category}"
+
+
+def test_accepts_public_example_identity(repository):
+    result = scan(repository, "\n".join([
+        "# Copyright 2026 ycpss91255",
+        "maintainer='ycpss91255',",
+        '<maintainer email="54975526+ycpss91255@users.noreply.github.com">ycpss91255</maintainer>',
+        "user@" + "example.org",
+    ]), "example/package.xml")
     assert result.returncode == 0, result.stderr
