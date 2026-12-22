@@ -1,0 +1,6 @@
+Source frames: 600
+Distinct source SHA-256 hashes: 449
+Source frames after mpdecimate hi=0:lo=0:frac=0: 449
+Measured source sampling: 60.00 fps
+Measured distinct source frames: 44.90 fps
+Measured decimated source frames: 44.90 fps

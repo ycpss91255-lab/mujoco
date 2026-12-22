@@ -1,0 +1,3 @@
+[09:44:02.047] GL renderer: D3D12 (NVIDIA GeForce RTX 5070 Ti)
+[09:44:02.064] Output 'headless' enabled with head(s) headless
+[09:44:02.067] xserver listening on display :0
