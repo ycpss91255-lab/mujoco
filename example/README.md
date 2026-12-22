@@ -26,7 +26,7 @@ The primitive warehouse scene stages a mobile base, a push-back fixture with thr
 To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal.
 
 ```bash
-docker run --rm --label owner=mujoco-90 --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
   ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
@@ -43,7 +43,7 @@ The rc2 image has no ROS CLI. Run this Jazzy client in another terminal before d
 | `/robot_chassis/scan` | 35.569 | `len(ranges) = 3` |
 
 ```bash
-docker run --rm --label owner=mujoco-90 \
+docker run --rm \
   --network container:warehouse --ipc container:warehouse \
   --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
   -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy bash -ec '
@@ -61,7 +61,7 @@ done
 ### `/cmd_vel`
 
 ```bash
-docker run --rm --label owner=mujoco-90 \
+docker run --rm \
   --network container:warehouse --ipc container:warehouse \
   --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
   -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy ros2 topic pub --rate 20 \
