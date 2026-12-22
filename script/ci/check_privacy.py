@@ -14,7 +14,7 @@ IMAGE_NAMESPACES = {
 }
 RESOURCE_OWNERS = {
     "claude-r14-mujoco", "claude-r4verify", "codex-r5sim-679669", "mujoco-checkout-smoke",
-    "mujoco-52", "mujoco-codex", "mujoco-parity", "mujoco-viewer", "verify-r11-claude",
+    "mujoco-51", "mujoco-52", "mujoco-codex", "mujoco-parity", "mujoco-viewer", "verify-r11-claude",
 }
 REGISTRIES = {"docker.io", "ghcr.io", "nvcr.io", "localhost:5000"}
 ACCOUNT = r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*"
