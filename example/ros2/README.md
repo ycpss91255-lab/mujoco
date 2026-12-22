@@ -63,11 +63,11 @@ skip, not a failure).
 <a id="run-with-mujoco"></a>
 ## Run with a MuJoCo scene
 
-The rc1 layer supports driving and joint feedback. Camera images require a sensor-enabled layer planned for rc2. [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.md#warehouse-pushback)
+[Warehouse sensor measurements and commands](../README.md#warehouse-sensors)
 
 ```bash
 docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
@@ -78,7 +78,7 @@ docker run --rm --network container:camera-bot --ipc container:camera-bot --user
   ros2 run example_app_py camera_subscriber'
 ```
 
-With the sensor-enabled rc2 image, expect one `[FRAME OK]` log line per received camera frame. In
+Expect one `[FRAME OK]` log line per received camera frame. In
 another container, publish motion:
 
 ```bash

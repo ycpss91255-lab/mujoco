@@ -368,3 +368,14 @@ gh() {
         subprocess.run(command, cwd=tmp_path, env=env | {"DIGEST": digest}, check=True)
         assert release.read_text() == f"Original notes\n\nStream image: `{image}@{digest}`\n"
         assert output.read_text().splitlines()[-1] == f"pin={image}@{digest}"
+
+
+def test_ros_example_requires_sensor_messages():
+    script = (ROOT / "script/ci/ros_example.sh").read_text()
+    assert "Deferred" not in script
+    assert "ros2 run example_app_py camera_subscriber" in script
+    assert "640x480 encoding=rgb8" in script
+    assert "/camera_bot/camera/depth/image_raw" in script
+    assert "/robot_chassis/scan" in script
+    assert "m.encoding" in script
+    assert "len(m.ranges)" in script

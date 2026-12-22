@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 work="$(mktemp -d)"
 name="mujoco-ros-${work##*.}"
-image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78}"
-owner="${CONTAINER_OWNER:-mujoco-43}"
+image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b}"
+owner="${CONTAINER_OWNER:-mujoco-90}"
 cleanup() {
   if [[ "$?" != 0 ]]; then cat "$work"/*.log 2>/dev/null || true; fi
   docker rm -f "$name-app" "$name-sim" "$name-default" >/dev/null 2>&1 || true
@@ -12,7 +12,7 @@ cleanup() {
 }
 trap cleanup EXIT
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-docker run -d --init --name "$name-default" --label "owner=$owner" --network host \
+docker run -d --init --name "$name-default" --ipc host --label "owner=$owner" --network host \
   -e "MJ_WS_PORT=$port" -e MJ_IO_PLUGIN=mujoco_ros_io:setup "$image" \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 base="http://127.0.0.1:$port"
@@ -41,6 +41,14 @@ list_topics bridge 73 SUBNET | tee "$work/default-subnet.log"
 if grep -xE '/(clock|cmd_vel)' "$work/default-domain-zero.log" "$work/default-subnet.log"; then
   exit 1
 fi
+docker run --rm --label "owner=$owner" --network host --ipc host \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST \
+  ros:jazzy bash -ec '
+    timeout 20 ros2 topic echo --once --no-daemon --no-arr /camera_bot/camera/depth/image_raw sensor_msgs/msg/Image \
+      --filter "m.width == 640 and m.height == 480 and m.encoding == \"32FC1\" and len(m.data) == 1228800"
+    timeout 20 ros2 topic echo --once --no-daemon /robot_chassis/scan sensor_msgs/msg/LaserScan \
+      --filter "len(m.ranges) == 3"
+  '
 docker rm -f "$name-default" >/dev/null
 export ROS_DOMAIN_ID
 ROS_DOMAIN_ID="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"
@@ -58,12 +66,11 @@ tail -5 "$work/colcon.log"
 docker run -d --init --name "$name-sim" --label "owner=$owner" --network host --ipc host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -e "MJ_WS_PORT=$port" \
   -e MJ_IO_PLUGIN=mujoco_ros_io:setup "$image" sleep infinity
-docker exec "$name-sim" mj-up headless --steps 2000 >"$work/headless.log" 2>&1 &
+docker exec "$name-sim" /usr/local/lib/base/entrypoint.sh mj-up headless --steps 2000 >"$work/headless.log" 2>&1 &
 headless_sim=$!
-docker exec -i "$name-sim" /usr/local/lib/base/entrypoint.sh \
-  /opt/mujoco-venv/bin/python - < script/ci/ros_probe.py
+docker exec -i --user 1000:1000 -e HOME=/tmp "$name-app" /ros_entrypoint.sh python3 - < script/ci/ros_probe.py
 wait "$headless_sim"
-docker exec "$name-sim" mj-up scene /opt/mujoco/example/camera_bot.yaml >"$work/sim.log" 2>&1 &
+docker exec "$name-sim" /usr/local/lib/base/entrypoint.sh mj-up scene /opt/mujoco/example/camera_bot.yaml >"$work/sim.log" 2>&1 &
 sim=$!
 base="http://127.0.0.1:$port"
 for ((attempt=0; attempt<80; attempt++)); do
@@ -72,18 +79,23 @@ for ((attempt=0; attempt<80; attempt++)); do
   sleep .25
 done
 curl -fsS "$base/healthz"
-docker exec "$name-sim" bash -ec '
+docker exec --user 1000:1000 -e HOME=/tmp "$name-app" bash -ec '
   source /opt/ros/jazzy/setup.bash
   timeout 15 ros2 topic echo /joint_states sensor_msgs/msg/JointState --once --no-daemon
 ' >"$work/joints.log"
 grep -F robot_left_wheel_joint "$work/joints.log"
 docker exec -i "$name-sim" /opt/mujoco-venv/bin/python - "$base" <script/ci/ros_motion_probe.py >"$work/motion.log" 2>&1 &
 probe=$!
-docker exec "$name-sim" bash -ec '
+docker exec --user 1000:1000 -e HOME=/tmp "$name-app" bash -ec '
   source /opt/ros/jazzy/setup.bash
   timeout 12 ros2 topic pub --wait-matching-subscriptions 1 --times 20 --rate 10 \
     /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.3}}"
 ' >"$work/cmd.log" 2>&1
 wait "$probe"
 cat "$work/motion.log"
-echo 'Deferred until mujoco_ros_io rc2 with sensor support: camera_subscriber 640x480 encoding=rgb8'
+docker exec --user 1000:1000 -e HOME=/tmp "$name-app" bash -ec '
+  source /opt/ros/jazzy/setup.bash
+  source install/setup.bash
+  timeout -s INT -k 3 10 ros2 run example_app_py camera_subscriber || test "$?" = 124
+' >"$work/camera.log" 2>&1
+grep -m1 -E '\[FRAME OK\].*640x480 encoding=rgb8' "$work/camera.log"
