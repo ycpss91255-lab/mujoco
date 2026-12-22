@@ -119,7 +119,7 @@ With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `M
 | `MJ_IO_PLUGIN` | Empty | Optional Python I/O plugin (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | Viewer image override for the run hook |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea` | Viewer image override for the run hook |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | Set to `1` to skip the detached stream post-run hook |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | Set to `1` to opt out of the checkout identity guard |
 

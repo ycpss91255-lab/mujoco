@@ -84,7 +84,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d33
 | `MJ_IO_PLUGIN` | 空 | 任意の Python I/O プラグイン (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | `network.public_ip` が未設定の場合にブラウザーが接続するシミュレーターのホスト |
 | `SERVE_PORT` | `5174` | ビューアの HTTP ポート |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 実行フックで使うビューアイメージを上書き |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea` | 実行フックで使うビューアイメージを上書き |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | `1` にするとバックグラウンド配信の起動後フックを省略 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | `1` にするとチェックアウトの識別チェックを無効化 |
 

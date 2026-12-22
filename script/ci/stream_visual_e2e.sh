@@ -4,10 +4,12 @@ cd "$(dirname "$0")/../.."
 source script/viewer_image.sh
 viewer_image="${VIEWER_IMAGE:-$pinned_image}"
 if [[ "${1:-}" == --check-viewer-image ]]; then
-  tag="${viewer_image##*/}"
-  if [[ "$viewer_image" == *@* || "$tag" != *:* ]] ||
+  reference="${viewer_image%%@*}"
+  tag="${reference##*/}"
+  if [[ "$viewer_image" == *@* && ! "${viewer_image#*@}" =~ ^sha256:[0-9a-f]{64}$ ]] ||
+     [[ "$tag" != *:* ]] ||
      ! bash script/ci/check_release_tag.sh "v${tag#*:}" 2>/dev/null; then
-    printf 'error: unsupported viewer image tag in %s: expected X.Y.Z or X.Y.Z-rcN\n' "$viewer_image" >&2
+    printf 'error: unsupported viewer image tag in %s: expected X.Y.Z or X.Y.Z-rcN with optional @sha256 digest\n' "$viewer_image" >&2
     exit 2
   fi
   docker manifest inspect "$viewer_image" >/dev/null || {

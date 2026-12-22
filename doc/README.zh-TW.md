@@ -84,7 +84,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d33
 | `MJ_IO_PLUGIN` | 空白 | 選用的 Python I/O 外掛 (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | 未設定 `network.public_ip` 時，供瀏覽器連線的模擬器主機 |
 | `SERVE_PORT` | `5174` | 檢視器的 HTTP 連接埠 |
-| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | 覆寫執行掛鉤使用的檢視器映像 |
+| `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea` | 覆寫執行掛鉤使用的檢視器映像 |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | 設為 `1` 可略過背景串流啟動後的掛鉤 |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | 設為 `1` 可停用工作副本的識別檢查 |
 

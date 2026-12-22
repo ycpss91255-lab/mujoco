@@ -11,7 +11,7 @@ setup() {
 @test "detached stream launches pinned viewer with defaults and project suffix" {
   run bash "$REPO/script/hooks/post/run.sh" -t stream -d
   [ "$status" -eq 0 ]
-  [[ "$output" == *'docker pull ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2'$'\n'* ]]
+  [[ "$output" == *'docker pull ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea'$'\n'* ]]
   [[ "$output" == *'docker run --rm -d --name demo-mujoco-mjv-side --network=host'* ]]
   [[ "$output" == *"com.docker.compose.project=local-mujoco-side"* ]]
   [[ "$output" == *'-e MJ_WS_HOST=127.0.0.1 -e MJ_WS_PORT=9010 -e SERVE_PORT=5174'* ]]
@@ -94,7 +94,7 @@ STUB
   [ "$status" -eq 42 ]
   [[ "$output" == *'stub: registry unavailable'* ]]
   [[ "$output" == *'mujoco-viewer:test'* ]]
-  [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2'* ]]
+  [[ "$output" == *'ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea'* ]]
   [[ "$output" == *'MJ_VIEWER_IMAGE'* ]]
   grep -Fx 'rm -f compose-stream-id' "$DOCKER_CALLS"
   [[ "$output" != *'unexpected Docker command'* ]]

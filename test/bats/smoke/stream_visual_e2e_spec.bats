@@ -4,7 +4,7 @@ setup() {
   REPO="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
   export PATH="$BATS_TEST_TMPDIR:$PATH"
   export MISSING_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:999.999.999
-  export DEFAULT_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2
+  export DEFAULT_IMAGE=ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea
   cat > "$BATS_TEST_TMPDIR/docker" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
