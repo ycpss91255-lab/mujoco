@@ -60,7 +60,7 @@ async def simulate():
     from mjviz import Config, Simulation, create_app
 
     scene = Path(__file__).with_name("sensors.xml")
-    sim = Simulation(Config(scene, 0, 30, "", False))
+    sim = Simulation(Config(scene, 0, 30, ""))
     sim.output = setup_output({}, model=sim.model, data=sim.data)
     frames = []
     sim.output.register(frames.append)
@@ -98,7 +98,7 @@ def run_without_ros():
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("std_msgs")
     asyncio.run(simulate())
-    assert "mjviz.ros" not in sys.modules, "Python output imported the optional mjviz.ros bridge"
+    assert "mujoco_ros_io" not in sys.modules, "Python output imported the optional mujoco_ros_io plugin"
 
 
 def test_stream_and_output_without_ros():

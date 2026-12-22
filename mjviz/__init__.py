@@ -30,11 +30,13 @@ class Config:
     port: int
     rate: int
     key: str
-    ros: bool
     chassis: Chassis | None = None
 
     @classmethod
     def from_env(cls, env=os.environ):
+        if env.get("MJ_ROS", "0") != "0":
+            raise ValueError("MJ_ROS has been removed. Use MJ_IO_PLUGIN=mujoco_ros_io:setup "
+                             "with the mujoco_ros_io layer.")
         settings = {}
         stream_env = Path(env.get("MJ_STREAM_ENV_FILE", "/etc/mujoco/stream.env"))
         try:
@@ -65,11 +67,8 @@ class Config:
         key = env.get("MJ_WS_AUTH_KEY", "")
         if key and not re.fullmatch(r"[A-Za-z0-9._~-]{1,256}", key):
             raise ValueError("MJ_WS_AUTH_KEY contains invalid characters or length")
-        ros = env.get("MJ_ROS", "0")
-        if ros not in ("0", "1"):
-            raise ValueError("MJ_ROS must be 0 or 1")
         return cls(entry.resolve(), integer("MJ_WS_PORT", "9010", 65535),
-                   integer("MJ_WS_RATE_HZ", "60", 1000), key, ros == "1")
+                   integer("MJ_WS_RATE_HZ", "60", 1000), key)
 
 
 class Peer:

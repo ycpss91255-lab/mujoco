@@ -16,11 +16,11 @@ select_scopes() {
         printf 'docs\n' ;;
       script/ci/headless_*|script/ci/scene_terminal.py)
         printf 'unit\nheadless\n' ;;
-      script/ci/stream_smoke.sh|script/ci/checkout_smoke.sh|script/ci/ros_probe.py)
+      script/ci/stream_smoke.sh|script/ci/checkout_smoke.sh)
         printf 'unit\nstream\n' ;;
       script/ci/stream_visual_e2e.sh|script/ci/record_viewer*)
         printf 'unit\nvisual\n' ;;
-      script/ci/ros_example.sh|script/ci/ros_motion_probe.py)
+      script/ci/ros_example.sh|script/ci/ros_probe.py|script/ci/ros_motion_probe.py)
         printf 'unit\nros\n' ;;
       example/ros2/*)
         printf 'ros\n' ;;

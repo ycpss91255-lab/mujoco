@@ -23,11 +23,15 @@ The pendulum demonstrates a moving hinge and a mesh asset.
 
 The primitive warehouse scene stages a mobile base, a push-back fixture with three blue pallets, and a fourth pallet on the floor in front of the base. The robot model includes a forward camera, a three-ray lidar, and an accelerometer and gyro.
 
-Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting `stream-ros-legacy`. Run the scene and publish a forward velocity from a second terminal to push the floor pallet. The wheel controller stops after 0.5 s of simulated time without a command.
+To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. The rc1 layer supports driving and joint feedback. Camera images require a sensor-enabled layer planned for rc2.
 
 ```bash
-just docker build -t stream-ros-legacy
-just docker run -t stream-ros-legacy -d
-MJ_SCENE_STAGE=stream-ros-legacy just run scene example/warehouse_pushback.yaml
-just docker exec -t stream-ros-legacy /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
+docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
+```
+
+```bash
+docker exec warehouse /usr/local/lib/base/entrypoint.sh ros2 topic pub --rate 20 \
+  /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
 ```

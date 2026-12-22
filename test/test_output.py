@@ -89,7 +89,7 @@ class Driver(MjDriver):
         assert np.isinf(depth.data).any()
         assert joints.data["names"] == ["robot_left_wheel_joint", "robot_right_wheel_joint"]
         assert "rclpy" not in sys.modules
-        assert "mjviz.ros" not in sys.modules
+        assert "mujoco_ros_io" not in sys.modules
 
 sys.exit(Driver(sys.argv[1]).run())
 """, str(ROOT / "example/camera_bot.yaml")], env={**os.environ, "MUJOCO_GL": "egl",

@@ -4,15 +4,10 @@ import importlib
 import math
 import os
 import re
-import warnings
 
 
-def load_io_plugin(legacy_ros=False):
+def load_io_plugin():
     path = os.getenv("MJ_IO_PLUGIN", "")
-    if not path and legacy_ros:
-        warnings.warn("MJ_ROS is deprecated; use MJ_IO_PLUGIN=mjviz.ros:setup_ros",
-                      DeprecationWarning, stacklevel=2)
-        path = "mjviz.ros:setup_ros"
     if not path:
         return None
     if not re.fullmatch(r"[\w.]+:\w+", path):
@@ -99,7 +94,7 @@ def _command_step(model, data, chassis, plugin):
 
 
 def attach_io(sim, cleanup):
-    hook = load_io_plugin(sim.config.ros)
+    hook = load_io_plugin()
     if hook is None:
         return
     publisher = hook(sim.model, sim.data, sim.config)

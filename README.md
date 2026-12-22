@@ -41,7 +41,6 @@ The stream image records the full Git commit SHA in the OCI label `org.openconta
 | gui | Native MuJoCo simulate with X11 |
 | headless | Real-time physics loop |
 | stream | Physics, HTTP manifest and assets, and WebSocket state |
-| stream-ros-legacy | Stream image with the optional Jazzy runtime for the bundled ROS plugin |
 
 Open the viewer at `http://127.0.0.1:5174/`. The detached run starts an idle
 MuJoCo container and the viewer. The exec starts the bundled pendulum.
@@ -87,7 +86,7 @@ Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside 
 
 The ROS desktop base previously exposed Pillow (`PIL`) 10.2.0, SciPy 1.11.4, OpenCV (`cv2`) 4.6.0, and Matplotlib 3.6.3 through the simulator venv’s system site-packages. The ROS-free stages no longer include these packages. Install any that your driver or plugin imports into the Python environment used to run it.
 
-`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`. The bundled `mjviz.ros:setup_ros` publishes clock and joints and supports the [camera bot Jazzy examples](example/ros2/README.md). `MJ_ROS=1` remains a deprecated alias. Build and run `stream-ros-legacy` for either setting until [#43](https://github.com/ycpss91255-lab/mujoco/issues/43) moves ROS I/O out of the simulator.
+`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`.
 
 Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The default loop reports the completed physics step for built-in sensor readings after refreshing the state at that step. Custom readers use the supplied readout time and are marked estimated. For a manual `output.step(stamp)` call the step is unknown unless you pass `physics_step=step`.
 
@@ -95,7 +94,15 @@ Isaac exposes these fields in its [Python output API](https://github.com/ycpss91
 
 Depth uses contiguous `float32` images in meters, with `+inf` for background pixels. IMU orientation uses `(w, x, y, z)`. A lidar site casts along local +Z. The 2D scan returns paired `float32` ranges in meters and world XY azimuths in radians, in MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of world XYZ hit positions in meters.
 
-ROS 2 uses domain 37 and localhost-only discovery by default. A same-host ROS Jazzy client must use `ROS_DOMAIN_ID=37` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. To opt into subnet discovery, set `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET` in `.env.local`, recreate the simulator container, and use the same discovery range and domain on each client. For direct launches outside the image, export the desired settings before sourcing Jazzy's `setup.bash`, which supplies `SUBNET` when the range is unset. Driving the warehouse scene currently requires `MJ_IO_PLUGIN=mjviz.ros:setup_ros`.
+To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. [`warehouse_pushback.yaml`](example/README.md#warehouse-pushback)
+
+Pinned rc1 image
+
+```text
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78
+```
+
+With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `MJ_ROS=1` stops startup.
 
 <a id="stream-configuration"></a>
 ## Stream configuration
@@ -109,8 +116,7 @@ ROS 2 uses domain 37 and localhost-only discovery by default. A same-host ROS Ja
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
-| `MJ_IO_PLUGIN` | Empty | Optional Python IO plugin. `mjviz.ros:setup_ros` requires `stream-ros-legacy`. |
-| `MJ_ROS` | `0` | Deprecated alias for the bundled ROS IO plugin, available in `stream-ros-legacy` |
+| `MJ_IO_PLUGIN` | Empty | Optional Python I/O plugin (`module:function`) |
 | `MJ_WS_HOST` | `127.0.0.1` | Browser-reachable simulator host when `network.public_ip` is absent |
 | `SERVE_PORT` | `5174` | Viewer HTTP port |
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc2` | Viewer image override for the run hook |
@@ -132,7 +138,7 @@ See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
 <a id="upstream-distribution"></a>
 ## Differences from the official MuJoCo distribution
 
-The official MuJoCo 3.12.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a ROS 2 Jazzy container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage runs `simulate` from the ROS Jazzy `ros-jazzy-mujoco-vendor` package. The Python stages use the pip package `mujoco==3.12.0`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+The official MuJoCo 3.12.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a Ubuntu 24.04 container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage runs `simulate` from the upstream release. The Python stages use the pip package `mujoco==3.12.0`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
 
 Build and package definitions ([Dockerfile](Dockerfile), [requirements.txt](requirements.txt)).
 
@@ -191,7 +197,7 @@ cap = "NET_ADMIN"
 ## Smoke tests
 
 The stream smoke test checks WebSocket motion, model assets, and authentication.
-`script/ci/ros_example.sh` checks ROS topics using `stream-ros-legacy`. The
+`script/ci/ros_example.sh` checks ROS topics using `mujoco_ros_io v0.1.0-rc1`. The
 headless smoke test checks that simulation time advances and Ctrl-C stops the
 workload.
 

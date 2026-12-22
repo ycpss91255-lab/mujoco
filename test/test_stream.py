@@ -13,7 +13,7 @@ def test_configuration(tmp_path):
     model = tmp_path / "model.xml"
     model.touch()
     config = Config.from_env({"MJ_MODEL": str(model)})
-    assert (config.port, config.rate, config.key, config.ros) == (9010, 60, "", False)
+    assert (config.port, config.rate, config.key) == (9010, 60, "")
     for key, value in [("MJ_WS_PORT", "0"), ("MJ_WS_PORT", "65536"),
                        ("MJ_WS_RATE_HZ", "1.0"), ("MJ_WS_RATE_HZ", "1001"),
                        ("MJ_WS_AUTH_KEY", "a\n"), ("MJ_ROS", "maybe")]:
@@ -32,7 +32,7 @@ def test_stream(tmp_path):
     (tmp_path / "private.txt").write_text("not an asset")
 
     async def scenario():
-        sim = Simulation(Config(model, 0, 25, "test-key", False))
+        sim = Simulation(Config(model, 0, 25, "test-key"))
         assert sim.manifest == Simulation(sim.config).manifest
         runner = web.AppRunner(create_app(sim))
         await runner.setup()

@@ -134,7 +134,7 @@ robot:
         plugin.data = data
         return plugin
 
-    monkeypatch.setattr(io, "load_io_plugin", lambda legacy_ros: hook)
+    monkeypatch.setattr(io, "load_io_plugin", lambda: hook)
 
     class Driver(MjDriver):
         def setup(self, model, data):

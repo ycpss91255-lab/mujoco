@@ -58,11 +58,11 @@ jobs repeat their checks against a driver that steps no physics. Headless must
 reject the missing time progress, and Chromium must reject a ready canvas
 whose pixels remain static. Native frame fixtures check depth orientation and
 background, IMU channel and quaternion order, and lidar hit and miss values.
-`script/ci/ros_example.sh` builds `stream-ros-legacy` and checks ROS topics
-on an isolated ROS domain. Set `ROS_STREAM_IMAGE` (formerly `STREAM_IMAGE`
-for this script) to reuse an existing legacy image. The script builds and
-tests both app packages in `ros:jazzy`, publishes velocity for two seconds,
-and checks base displacement and a 640×480 image. The README test checks the heading anchors and language
+`script/ci/ros_example.sh` uses the digest-pinned mujoco_ros_io rc1 layer
+to check domain isolation, clock progress, joint feedback and motion under
+`/cmd_vel`. Set `ROS_STREAM_IMAGE` to reuse a local copy. Both application
+packages build and test in `ros:jazzy`. The live 640×480 RGB subscriber
+check awaits sensor support in rc2. The README test checks the heading anchors and language
 links across the root and both example README sets.
 
 ## Run-hook smoke tests
@@ -110,7 +110,7 @@ MJ_VIEWER_IMAGE=mujoco-viewer:local just docker run -t stream -d
 MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 ```
 
-Set `MJ_IO_PLUGIN=mjviz.ros:setup_ros` in `.env.local` before starting `stream-ros-legacy`. Start the [Jazzy velocity publisher and camera subscriber](../../example/ros2/README.md#run-with-mujoco) in another terminal. Then run the recorder with the viewer URL, substituting
+For ROS commands, see the [Jazzy example](../../example/ros2/README.md#run-with-mujoco). Run the recorder with the viewer URL, substituting
 your selected serve port.
 
 ```bash

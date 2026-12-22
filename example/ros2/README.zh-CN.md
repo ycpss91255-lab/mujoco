@@ -63,35 +63,26 @@ skip，因为 base image 没有那个可选工具 -- 那是 skip，不是 failur
 <a id="run-with-mujoco"></a>
 ## 连接 MuJoCo 场景
 
-仿真器默认使用域 37，且仅在本机发现节点。请在仿真器所在的主机上使用 host 网络运行客户端。如需启用子网发现，请在 `.env.local` 设置 `ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`、重新创建仿真容器，并让客户端使用相同的发现范围和域。
-
-目前要驾驶仓库场景中的机器人，必须设置 `MJ_IO_PLUGIN=mjviz.ros:setup_ros`。
+rc1 支持行驶和关节反馈。相机图像需要等待计划支持传感器的 rc2。 [`MJ_IO_PLUGIN=mujoco_ros_io:setup`](../README.zh-CN.md#warehouse-pushback)
 
 ```bash
-# .env.local for the MuJoCo container
-MJ_IO_PLUGIN=mjviz.ros:setup_ros
+docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc1@sha256:1ada1e56192ba76b30981cc5cef2a8ae53f1c13627960ce9a1e5db3cd8de2d78 \
+  mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
 ```bash
-just docker build -t stream-ros-legacy
-just docker run -t stream-ros-legacy -d
-MJ_SCENE_STAGE=stream-ros-legacy just run scene example/camera_bot.yaml
-```
-
-在与节点相同的 DDS domain 启动会发布相机图像并订阅速度指令的场景。如果使用默认 topic，请运行：
-
-```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
 ```
 
-每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
+仅在使用支持传感器的 rc2 镜像时，每收到一张相机图像，你会看到一行 `[FRAME OK]` log。在另一个容器发布
 运动指令：
 
 ```bash
-docker run --rm --net=host -e ROS_DOMAIN_ID=37 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'

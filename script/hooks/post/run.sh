@@ -6,7 +6,7 @@ script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$script_root/run_options.sh"
 run_options "$@"
 stage="${target:-}"
-[[ ( "$stage" == stream || "$stage" == stream-ros-legacy ) && "${detach:-}" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
+[[ "$stage" == stream && "${detach:-}" == 1 && "${MJ_SKIP_STREAM_POST_RUN:-0}" != 1 ]] || exit 0
 repo_root="${FILE_PATH:-$(pwd -P)}"
 # shellcheck source=/dev/null
 source "$script_root/viewer_lifecycle.sh"
