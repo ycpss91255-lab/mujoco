@@ -1,0 +1,3 @@
+["build", "--label", "owner=$OWNER", "--build-arg", "TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9", "--target", "gui", "--tag", "NAME:gui", "."]
+["build", "--label", "owner=$OWNER", "--build-arg", "GUI_IMAGE=NAME:gui", "--tag", "NAME:test", "test/gui"]
+["run", "--init", "--name", "NAME", "--label", "owner=$OWNER", "-e", "LIBGL_ALWAYS_SOFTWARE=1", "-v", "$ROOT/test/gui/probe.sh:/gui-probe.sh:ro", "NAME:test", "timeout", "-k", "10", "120", "xvfb-run", "-a", "-s", "-screen 0 1440x810x24 +extension GLX +render -noreset", "bash", "/gui-probe.sh"]

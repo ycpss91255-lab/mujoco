@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source script/ci/docker_opts.sh
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1])')"
 suffix="$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
 container="mujoco-smoke-$suffix"
@@ -14,13 +15,13 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
+  docker_build --label owner=mujoco-codex "${docker_labels[@]}" --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
     --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 \
     --target stream --tag "$image" .
   owned_image=1
   bash script/ci/image_revision.sh "$image"
 fi
-docker run -d --init --name "$container" --label owner=mujoco-codex --network host \
+docker run -d --init --name "$container" --label owner=mujoco-codex "${docker_labels[@]}" --network host \
   -e "MJ_WS_PORT=$port" -e MJ_WS_AUTH_KEY "$image"
 bash script/ci/wait_idle.sh "$container"
 [[ "$(docker exec "$container" pgrep -c -f mjviz || [[ "$?" == 1 ]])" == 0 ]]

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source script/ci/docker_opts.sh
 work="$(mktemp -d)"
 export PROJECT_NAME="mujoco-headless-${work##*.}"
 PROJECT_NAME="${PROJECT_NAME,,}"
@@ -13,7 +14,7 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${HEADLESS_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-parity --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target headless --tag "$image" .
+  docker_build --label owner=mujoco-parity "${docker_labels[@]}" --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target headless --tag "$image" .
 fi
 
 # Use an isolated Compose project and the checkout's actual recipe and wrappers.
