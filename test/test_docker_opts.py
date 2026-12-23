@@ -89,7 +89,7 @@ def test_docker_argv(commands, monkeypatch, script, labels, builder):
     result = run_script(commands, script)
     stopped = {"stream_smoke", "headless_smoke", "checkout_smoke", "uid_workload"}
     assert result.returncode == (42 if script in stopped else 0), result.stderr
-    log = (commands / "calls").read_bytes().decode().replace(str(ROOT), "$ROOT")
+    log = (commands / "calls").read_bytes().decode()
     log = re.sub(r"mujoco-ros-\w+|mujoco-gui-local-1-\d+", "NAME", log)
     log = re.sub(r"(?<=uid-matrix-)\d+-\d+", "ID", log)
     log = re.sub(r"(mujoco-(?:headless-|visual-|checkout-viewer:|uid-23453-23454-))\w+", r"\1ID", log)
@@ -97,7 +97,10 @@ def test_docker_argv(commands, monkeypatch, script, labels, builder):
     actual = [call.split("\0") for call in log.split("\0\1")[:-1]]
     fixture = ROOT / f"test/fixtures/{script}.argv"
     owner = {"ros_example": "mujoco-90", "gui_runtime": "mujoco-ci"}.get(script, "mujoco-codex")
-    expected = [json.loads(line) for line in fixture.read_text().replace("$OWNER", owner).splitlines()]
+    expected = [
+        [arg.replace("$OWNER", owner).replace("$ROOT", str(ROOT)) for arg in json.loads(line)]
+        for line in fixture.read_text().splitlines()
+    ]
     for call in expected:
         if labels:
             index = call.index("--label") + 2
