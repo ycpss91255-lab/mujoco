@@ -27,14 +27,14 @@ To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https:/
 
 ```bash
 docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
 <a id="warehouse-sensors"></a>
 ### Warehouse sensor measurements and commands
 
-The rc2 image has no ROS CLI. Run this Jazzy client in another terminal before driving. These measurements reflect the varying load on one WSL2 host with an NVIDIA GeForce RTX 5070 Ti (D3D12 renderer). These observations are not expected rates. The first rate column gives the range of final averages from three 10 s runs per topic. The second rate column gives the range from independent runs.
+The rc3 image has no ROS CLI. Run this Jazzy client in another terminal before driving. The rates below were measured with `mujoco_ros_io v0.1.0-rc2` and reflect the varying load on one WSL2 host with an NVIDIA GeForce RTX 5070 Ti (D3D12 renderer). These observations are not expected rates. The first rate column gives the range of final averages from three 10 s runs per topic. The second rate column gives the range from independent runs.
 
 | Topic | Three runs (Hz) | Independent runs (Hz) | `ros2 topic echo --once` |
 | --- | ---: | ---: | --- |

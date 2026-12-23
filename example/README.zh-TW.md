@@ -27,14 +27,14 @@
 
 ```bash
 docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
 <a id="warehouse-sensors"></a>
 ### 倉庫感測器實測結果與指令
 
-rc2 映像檔未包含 ROS CLI。行駛前，請在另一個終端執行以下 Jazzy 用戶端。以下數據僅反映一台 WSL2 主機（NVIDIA GeForce RTX 5070 Ti，D3D12 算繪器）在量測時不同負載下的表現，並非預期頻率。表中分別列出每個主題量測 3 次（每次 10 秒）所得的最終平均頻率範圍與獨立量測的範圍。
+rc3 映像檔未包含 ROS CLI。行駛前，請在另一個終端執行以下 Jazzy 用戶端。以下頻率使用 `mujoco_ros_io v0.1.0-rc2` 量測，僅反映一台 WSL2 主機（NVIDIA GeForce RTX 5070 Ti，D3D12 算繪器）在量測時不同負載下的表現，並非預期頻率。表中分別列出每個主題量測 3 次（每次 10 秒）所得的最終平均頻率範圍與獨立量測的範圍。
 
 | Topic | 3 次量測 (Hz) | 獨立量測 (Hz) | `ros2 topic echo --once` |
 | --- | ---: | ---: | --- |

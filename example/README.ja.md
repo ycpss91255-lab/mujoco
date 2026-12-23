@@ -27,14 +27,14 @@
 
 ```bash
 docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
 <a id="warehouse-sensors"></a>
 ### 倉庫のセンサー実測値とコマンド
 
-rc2 イメージには ROS CLI がないため、走行前に別の端末で次の Jazzy クライアントを実行します。以下は WSL2 ホスト 1 台（NVIDIA GeForce RTX 5070 Ti、D3D12 レンダラー）で測定時の負荷に応じて変動した実測値で、期待値ではありません。各トピックを 10 秒ずつ 3 回測定したときの最終平均値の範囲と、別途測定した範囲を示します。
+rc3 イメージには ROS CLI がないため、走行前に別の端末で次の Jazzy クライアントを実行します。以下は `mujoco_ros_io v0.1.0-rc2` を使用して WSL2 ホスト 1 台（NVIDIA GeForce RTX 5070 Ti、D3D12 レンダラー）で測定時の負荷に応じて変動した実測値で、期待値ではありません。各トピックを 10 秒ずつ 3 回測定したときの最終平均値の範囲と、別途測定した範囲を示します。
 
 | Topic | 3 回の測定 (Hz) | 独立した測定 (Hz) | `ros2 topic echo --once` |
 | --- | ---: | ---: | --- |
