@@ -67,7 +67,7 @@ skip, not a failure).
 
 ```bash
 docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 

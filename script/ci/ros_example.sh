@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 work="$(mktemp -d)"
 name="mujoco-ros-${work##*.}"
-image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc2@sha256:76a7d4aa9e52f4a9d40dc0d3354401660bb25cba60a200e0a2371a12dc02224b}"
+image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e}"
 owner="${CONTAINER_OWNER:-mujoco-90}"
 cleanup() {
   if [[ "$?" != 0 ]]; then cat "$work"/*.log 2>/dev/null || true; fi
