@@ -2,6 +2,7 @@
 # Exercise Compose and the sidecar lifecycle without relying on a viewer release.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+source "$root/script/ci/docker_opts.sh"
 image="${1:?stream image required}"
 work="$(mktemp -d)"
 suffix="${work##*.}"
@@ -20,7 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker build --label owner=mujoco-checkout-smoke --build-arg "STREAM_IMAGE=$image" --tag "$viewer" - <<'DOCKER'
+docker_build --label owner=mujoco-checkout-smoke "${docker_labels[@]}" --build-arg "STREAM_IMAGE=$image" --tag "$viewer" - <<'DOCKER'
 ARG STREAM_IMAGE
 FROM ${STREAM_IMAGE}
 ENTRYPOINT []

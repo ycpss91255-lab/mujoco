@@ -13,6 +13,12 @@ bash script/ci/stream_visual_e2e.sh --check-frozen
 bash script/ci/ros_example.sh
 ```
 
+For local runs, set `MUJOCO_DOCKER_LABELS` to space-separated `key=value`
+pairs (for example, `a=1 b=2`) to add labels alongside the owner on images
+and containers. Keys must be nonempty. Set `MUJOCO_DOCKER_BUILDER` to a
+builder name to use `docker buildx build --builder NAME --load`. With both
+variables unset, CI scripts use `docker build` and add only the owner label.
+
 ## Local checks and pre-push
 
 Run `./script/test --all` to build the `devel-test` image and run ShellCheck,
