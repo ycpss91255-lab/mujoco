@@ -1,0 +1,1 @@
+["build", "--label", "owner=mujoco-checkout-smoke", "--build-arg", "STREAM_IMAGE=stream", "--tag", "mujoco-checkout-viewer:ID", "-"]

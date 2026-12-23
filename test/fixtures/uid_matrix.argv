@@ -1,0 +1,7 @@
+["build", "--label", "owner=mujoco-52", "--target", "devel-base", "--build-arg", "TEST_TOOLS_IMAGE=scratch", "--tag", "mujoco-52:uid-matrix-ID", "."]
+["run", "--rm", "-i", "--label", "owner=mujoco-52", "--name", "mujoco-52-uid-matrix-ID", "--user", "user", "--entrypoint", "/bin/bash", "mujoco-52:uid-matrix-ID", "-eu", "-s", "--", "default", "1000", "1000", "0", "0", "/home/ubuntu"]
+["build", "--label", "owner=mujoco-52", "--target", "devel-base", "--build-arg", "TEST_TOOLS_IMAGE=scratch", "--tag", "mujoco-52:uid-matrix-ID", "--build-arg", "USER_UID=23453", "--build-arg", "USER_GID=23454", "."]
+["run", "--rm", "-i", "--label", "owner=mujoco-52", "--name", "mujoco-52-uid-matrix-ID", "--user", "user", "--entrypoint", "/bin/bash", "mujoco-52:uid-matrix-ID", "-eu", "-s", "--", "custom", "23453", "23454", "0", "0", ""]
+["build", "--label", "owner=mujoco-52", "--tag", "mujoco-52:uid-matrix-ID-upstream", "-"]
+["build", "--label", "owner=mujoco-52", "--target", "devel-base", "--build-arg", "TEST_TOOLS_IMAGE=scratch", "--tag", "mujoco-52:uid-matrix-ID", "--build-arg", "BASE_IMAGE=mujoco-52:uid-matrix-ID-upstream", "--build-arg", "USER_UID=23451", "--build-arg", "USER_GID=1000", "."]
+["run", "--rm", "-i", "--label", "owner=mujoco-52", "--name", "mujoco-52-uid-matrix-ID", "--user", "user", "--entrypoint", "/bin/bash", "mujoco-52:uid-matrix-ID", "-eu", "-s", "--", "collision", "23451", "1000", "23451", "23452", "/home/upstream"]

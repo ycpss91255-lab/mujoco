@@ -14,8 +14,10 @@ bash script/ci/ros_example.sh
 ```
 
 For local runs, set `MUJOCO_DOCKER_LABELS` to space-separated `key=value`
-pairs (for example, `a=1 b=2`) to add labels alongside the owner on images
-and containers. Keys must be nonempty. Set `MUJOCO_DOCKER_BUILDER` to a
+pairs (for example, `a=1 b=2`) to add labels alongside the owner on direct
+`docker build` and `docker run` calls. Keys must be nonempty. These settings
+do not apply to Compose, including containers started by headless smoke,
+checkout smoke, or the viewer recording's stream launcher. Set `MUJOCO_DOCKER_BUILDER` to a
 builder name to use `docker buildx build --builder NAME --load`. With both
 variables unset, CI scripts use `docker build` and add only the owner label.
 
