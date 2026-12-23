@@ -1,0 +1,2 @@
+["build", "--label", "owner=$OWNER", "--target", "runtime", "--tag", "mujoco-viewer-demo:1234", "viewer-src"]
+["run", "-d", "--name", "mujoco-demo-1234", "--label", "owner=$OWNER", "--network", "host", "-e", "MJ_WS_HOST=127.0.0.1", "-e", "MJ_WS_PORT=1234", "-e", "MJ_WS_AUTH_KEY=", "-e", "SERVE_PORT=tcp://127.0.0.1:5678", "mujoco-viewer-demo:1234"]

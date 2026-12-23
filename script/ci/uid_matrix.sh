@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+source script/ci/docker_opts.sh
 
 image=""
 fixture=""
@@ -29,9 +30,9 @@ check_case() {
   local case_name="$1" uid="$2" gid="$3" base_uid="$4" base_gid="$5" old_home="$6"
   shift 6
 
-  docker build --label owner=mujoco-52 --target devel-base \
+  docker_build --label owner=mujoco-52 "${docker_labels[@]}" --target devel-base \
     --build-arg TEST_TOOLS_IMAGE=scratch --tag "$image" "$@" .
-  docker run --rm -i --label owner=mujoco-52 --name "$container" --user user \
+  docker run --rm -i --label owner=mujoco-52 "${docker_labels[@]}" --name "$container" --user user \
     --entrypoint /bin/bash "$image" -eu -s -- \
     "$case_name" "$uid" "$gid" "$base_uid" "$base_gid" "$old_home" <<'PROBE'
 assert_equal() {
@@ -85,7 +86,7 @@ identity_cases() {
   check_case custom 23453 23454 0 0 '' \
     --build-arg USER_UID=23453 --build-arg USER_GID=23454
 
-  docker build --label owner=mujoco-52 --tag "$fixture" - <<'FIXTURE'
+  docker_build --label owner=mujoco-52 "${docker_labels[@]}" --tag "$fixture" - <<'FIXTURE'
 FROM osrf/ros:jazzy-desktop-full
 RUN groupadd -g 23452 upstream && \
     useradd -m -s /bin/bash -u 23451 -g upstream upstream
@@ -106,11 +107,11 @@ workload_case() {
   chmod 1777 "$output"
 
   local tools_image="${TEST_TOOLS_IMAGE:-ghcr.io/ycpss91255-lab/test-tools:v0.43.0-rc9}"
-  docker build --target devel-test --tag "$image" --label owner=mujoco-51 \
+  docker_build --target devel-test --tag "$image" --label owner=mujoco-51 "${docker_labels[@]}" \
     --build-arg "TEST_TOOLS_IMAGE=$tools_image" --build-arg USER_NAME=demo \
     --build-arg "USER_UID=$uid" --build-arg "USER_GID=$gid" .
 
-  docker run --rm --init --name "$container" --label owner=mujoco-51 \
+  docker run --rm --init --name "$container" --label owner=mujoco-51 "${docker_labels[@]}" \
     --mount "type=bind,source=$PWD,target=/checkout,readonly" \
     --mount "type=bind,source=$output,target=/output" \
     --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/checkout \

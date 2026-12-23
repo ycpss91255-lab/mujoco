@@ -1,0 +1,4 @@
+["build", "--label", "owner=$OWNER", "--build-arg", "MUJOCO_REVISION=revision", "--build-arg", "TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9", "--target", "stream", "--tag", "mujoco-smoke:1234", "."]
+["run", "--rm", "--label", "owner=$OWNER", "--entrypoint", "printenv", "mujoco-smoke:1234", "MUJOCO_REVISION"]
+["build", "--label", "owner=$OWNER", "--build-arg", "TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9", "--target", "stream", "."]
+["run", "-d", "--init", "--name", "mujoco-smoke-1234", "--label", "owner=$OWNER", "--network", "host", "-e", "MJ_WS_PORT=1234", "-e", "MJ_WS_AUTH_KEY", "mujoco-smoke:1234"]

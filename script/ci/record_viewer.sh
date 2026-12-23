@@ -14,6 +14,8 @@ if [[ -n "${RUNNING_VIEWER_URL:-}" ]]; then
   exit 0
 fi
 
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+source "$root/script/ci/docker_opts.sh"
 suffix="$(python3 -c 'import secrets; print(secrets.token_hex(6))')"
 read -r sim_port view_port < <(python3 - <<'PY'
 import socket
@@ -33,12 +35,12 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${VIEWER_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --target runtime --tag "$image" "$VIEWER_SRC"
+  docker_build --label owner=mujoco-codex "${docker_labels[@]}" --target runtime --tag "$image" "$VIEWER_SRC"
   own_image=1
 fi
 MJ_WS_PORT="$sim_port" MJ_WS_AUTH_KEY='' MJ_IO_PLUGIN= script/mj-up stream &
 sim_pid=$!
-docker run -d --name "$name" --label owner=mujoco-codex --network host \
+docker run -d --name "$name" --label owner=mujoco-codex "${docker_labels[@]}" --network host \
   -e MJ_WS_HOST=127.0.0.1 -e "MJ_WS_PORT=$sim_port" -e MJ_WS_AUTH_KEY= \
   -e "SERVE_PORT=tcp://127.0.0.1:$view_port" "$image"
 for ((attempt=0; attempt<60; attempt++)); do

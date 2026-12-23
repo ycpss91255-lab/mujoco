@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source script/ci/docker_opts.sh
 source script/viewer_image.sh
 viewer_image="${VIEWER_IMAGE:-$pinned_image}"
 if [[ "${1:-}" == --check-viewer-image ]]; then
@@ -36,7 +37,7 @@ cleanup() {
 }
 trap cleanup EXIT
 if [[ -z "${STREAM_IMAGE:-}" ]]; then
-  docker build --label owner=mujoco-codex --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
+  docker_build --label owner=mujoco-codex "${docker_labels[@]}" --build-arg "MUJOCO_REVISION=$(git rev-parse HEAD)" \
     --build-arg TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9 --target stream --tag "$sim_image" .
 fi
 read -r sim_port viewer_port < <(python3 - <<'PY'
@@ -49,9 +50,9 @@ with socket.socket() as sim, socket.socket() as viewer:
 PY
 )
 driver="$PWD/test/fixtures/frozen_driver.py"
-docker run -d --init --network host --name "$name-sim" --label owner=mujoco-codex \
+docker run -d --init --network host --name "$name-sim" --label owner=mujoco-codex "${docker_labels[@]}" \
   -v "$driver:/tmp/frozen_driver.py:ro" -e "MJ_WS_PORT=$sim_port" "$sim_image"
-docker run -d --network host --name "$name-viewer" --label owner=mujoco-codex \
+docker run -d --network host --name "$name-viewer" --label owner=mujoco-codex "${docker_labels[@]}" \
   -e MJ_WS_HOST=127.0.0.1 -e "MJ_WS_PORT=$sim_port" \
   -e "SERVE_PORT=tcp://127.0.0.1:$viewer_port" "$viewer_image"
 base="http://127.0.0.1:$sim_port"

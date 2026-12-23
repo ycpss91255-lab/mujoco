@@ -1,0 +1,3 @@
+["build", "--label", "owner=$OWNER", "--build-arg", "MUJOCO_REVISION=revision", "--build-arg", "TEST_TOOLS_IMAGE=test-tools:v0.43.0-rc9", "--target", "stream", "--tag", "mujoco-visual:mujoco-visual-ID", "."]
+["run", "-d", "--init", "--network", "host", "--name", "mujoco-visual-ID-sim", "--label", "owner=$OWNER", "-v", "$ROOT/test/fixtures/frozen_driver.py:/tmp/frozen_driver.py:ro", "-e", "MJ_WS_PORT=1234", "mujoco-visual:mujoco-visual-ID"]
+["run", "-d", "--network", "host", "--name", "mujoco-visual-ID-viewer", "--label", "owner=$OWNER", "-e", "MJ_WS_HOST=127.0.0.1", "-e", "MJ_WS_PORT=1234", "-e", "SERVE_PORT=tcp://127.0.0.1:5678", "viewer"]
