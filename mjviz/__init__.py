@@ -19,7 +19,7 @@ from mj_devkit.io import attach_io
 from mj_devkit.output import setup_output
 from mj_devkit.scene import Chassis
 
-VERSION = "3.12.0"
+VERSION = "4.2.0"
 PROTOCOL = "mjviz.v1"
 SIMULATION = web.AppKey("simulation", object)
 

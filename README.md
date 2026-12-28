@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](doc/README.zh-TW.md) · [简体中文](doc/README.zh-CN.md) · [日本語](doc/README.ja.md)
 
-MuJoCo 3.12.0 development container. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
+MuJoCo 4.2.0 development container. The stream stage steps physics and publishes model assets and state through one HTTP/WebSocket port. The browser sidecar loads the same MJCF in WASM and draws the received state.
 
 <a id="prerequisites"></a>
 ## Prerequisites
@@ -138,7 +138,7 @@ See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
 <a id="upstream-distribution"></a>
 ## Differences from the official MuJoCo distribution
 
-The official MuJoCo 3.12.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a Ubuntu 24.04 container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage runs `simulate` from the upstream release. The Python stages use the pip package `mujoco==3.12.0`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+The official MuJoCo 4.2.0 release provides the engine and native tools, and upstream publishes Python bindings. This checkout installs the pinned upstream Python package in a Ubuntu 24.04 container. It adds the `mj-up` launcher, scene assembly and driver lifecycle, and an HTTP/WebSocket state stream with a separate browser viewer. The GUI stage runs `simulate` from the upstream release. The Python stages use the pip package `mujoco==4.2.0`. [Official release](https://github.com/google-deepmind/mujoco/releases/tag/4.2.0)
 
 Build and package definitions ([Dockerfile](Dockerfile), [requirements.txt](requirements.txt)).
 

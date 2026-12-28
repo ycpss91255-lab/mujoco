@@ -46,7 +46,7 @@ def test_stream(tmp_path):
                     manifest = await response.json()
                     assert response.headers["Access-Control-Allow-Origin"] == "*"
                 assert manifest == {
-                    "protocol": "mjviz.v1", "mujoco_version": "3.12.0", "entry": "entry.xml",
+                    "protocol": "mjviz.v1", "mujoco_version": "4.2.0", "entry": "entry.xml",
                     "files": ["body.xml", "entry.xml"], "model_sha256": sim.manifest["model_sha256"],
                 }
                 async with client.head(base + "/model/body.xml") as response:

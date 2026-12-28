@@ -33,7 +33,7 @@ async def probe(base, key):
         async with client.get(base + "/model/manifest.json") as response:
             manifest = await response.json()
         digest = hashlib.sha256()
-        assert manifest["protocol"] == "mjviz.v1" and manifest["mujoco_version"] == "3.12.0"
+        assert manifest["protocol"] == "mjviz.v1" and manifest["mujoco_version"] == "4.2.0"
         assert manifest["entry"] in manifest["files"]
         for path in sorted(manifest["files"]):
             async with client.get(base + "/model/" + path) as response:
