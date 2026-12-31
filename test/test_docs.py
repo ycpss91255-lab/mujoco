@@ -136,3 +136,9 @@ def test_warehouse_rate_measurements(readme):
         ("robot_chassis/scan", "33.4–37.2"),
     ):
         assert any(topic in line and rates in line for line in section.splitlines())
+
+
+def test_readme_lidar_parent_body_frame():
+    text = (ROOT / "README.md").read_text()
+    assert "azimuths in the parent body's XY plane" in text
+    assert "hit positions in the parent body frame" in text

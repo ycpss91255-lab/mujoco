@@ -188,3 +188,33 @@ def test_native_lidar_angles_points_and_no_hit():
     assert cloud.data.shape == (1, 3) and cloud.data.dtype == np.float32
     assert cloud.data.flags.c_contiguous
     np.testing.assert_allclose(cloud.data, [[1.75, 0, 0]], atol=1e-7)
+
+
+def test_native_lidar_parent_body_frame():
+    import mujoco
+    import numpy as np
+
+    from mj_devkit.output import setup_output
+
+    model = mujoco.MjModel.from_xml_string("""
+    <mujoco>
+      <worldbody>
+        <body name="scan" pos="3 4 1" euler="0 0 90">
+          <site name="beam" pos=".5 .25 .5" zaxis="0 1 0"/>
+        </body>
+        <geom type="sphere" pos=".5 4.5 1.5" size=".25"/>
+      </worldbody>
+      <sensor>
+        <rangefinder site="beam"/>
+      </sensor>
+    </mujoco>
+    """)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    frames = []
+    output = setup_output(model=model, data=data, cameras=(), joint=False, imu=False)
+    output.register(frames.append)
+    output.step(.25)
+    scan, cloud = frames
+    np.testing.assert_allclose(scan.data["angles"], [np.pi / 2])
+    np.testing.assert_allclose(cloud.data, [[.5, 2.25, .5]])
