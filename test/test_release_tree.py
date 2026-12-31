@@ -59,15 +59,27 @@ def test_matching_tree_with_distinct_commit_passes(candidate):
         assert args[args.index(flag) + 1] == value
 
 
-def test_changed_file_fails_even_if_older_rc_matches(candidate):
-    (candidate / "payload").write_text("planted change\n")
+@pytest.mark.parametrize(("other", "highest"), [("rc9", "rc10"), ("rc011", "rc011")])
+@pytest.mark.parametrize("promote_highest", [True, False])
+def test_only_highest_numeric_rc_passes(candidate, other, highest, promote_highest):
+    (candidate / "payload").write_text("changed\n")
     git(candidate, "commit", "-qam", "change payload")
-    git(candidate, "tag", FINAL)
-    git(candidate, "tag", "v1.2.0-rc9")
+    other_tag = f"{FINAL}-{other}"
+    highest_tag = f"{FINAL}-{highest}"
+    git(candidate, "tag", other_tag)
+    lower_tag = RC if highest_tag == other_tag else other_tag
+    git(candidate, "tag", FINAL, highest_tag if promote_highest else lower_tag)
     result = check(candidate)
-    assert result.returncode == 1
-    assert f"differs from {RC} tree" in result.stderr
-    assert not (candidate.parent / "gh-args").exists()
+    gh_args = candidate.parent / "gh-args"
+    if promote_highest:
+        assert result.returncode == 0, result.stderr
+        args = gh_args.read_text().splitlines()
+        assert args[args.index("--branch") + 1] == highest_tag
+        assert args[args.index("--commit") + 1] == git(candidate, "rev-parse", f"{highest_tag}^{{commit}}")
+    else:
+        assert result.returncode == 1
+        assert f"differs from {highest_tag} tree" in result.stderr
+        assert not gh_args.exists()
 
 
 @pytest.mark.parametrize(("conclusion", "status"), [("", "0"), ("failure", "0"), ("success", "1")])
@@ -80,10 +92,12 @@ def test_unvalidated_rc_fails(candidate, monkeypatch, conclusion, status):
 
 def test_missing_rc_fails(candidate):
     git(candidate, "tag", "-d", RC)
+    git(candidate, "tag", f"{FINAL}-rc12extra")
     git(candidate, "tag", FINAL)
     result = check(candidate)
     assert result.returncode == 1
     assert f"No RC tag found for {FINAL}" in result.stderr
+    assert not (candidate.parent / "gh-args").exists()
 
 
 @pytest.mark.parametrize("tag", [RC, "v1.2.1"])

@@ -51,6 +51,14 @@ ffmpeg -i demo.mp4 -map 0:v:0 -an -f framehash -hash sha256 demo.framehash
 
 Report the frame rate, input and retained frame counts, and consecutive duplicate hashes in the evidence table. Link the video, frame hashes, and any measurement charts. For changes without an on-screen effect, mark the visual evidence as not applicable.
 
+## Promote a release candidate
+
+1. The lead tags a commit on `main` as `vX.Y.Z-rcN` and pushes the tag. If the contents change, the lead cuts a new candidate with a higher number.
+2. Wait for the latest `main.yaml` push run to succeed for the numerically highest candidate of that version. For example, `v1.2.0-rc011` outranks `v1.2.0-rc10`. Keep the original spelling when looking up the tag.
+3. The maintainer creates and pushes the final `vX.Y.Z` tag on the validated candidate's commit. For example, after fetching tags, run `git tag v1.2.0 'v1.2.0-rc011^{commit}'` and `git push origin refs/tags/v1.2.0`.
+
+For final `vX.Y.0` tags, `release-tree` requires a matching candidate, identical Git trees for the final and highest candidate, and a successful latest `main.yaml` push run for that candidate's exact tag and commit. The commits may differ if the trees match. RC tags and patch releases with a nonzero patch number use regular CI.
+
 ## Maintain CI
 
 The [Base Version Monitor workflow](.github/workflows/base-version-monitor.yaml) checks the vendored base pin and opens a tracking issue when a newer stable base release is available. It uses the built-in token with read access to contents and write access to issues. Run the workflow manually from Actions when checking the monitor after a pin or workflow change.

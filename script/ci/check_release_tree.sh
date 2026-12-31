@@ -14,14 +14,12 @@ if [[ ${BASH_REMATCH[3]} != 0 || -n ${BASH_REMATCH[4]} ]]; then
 fi
 
 final_tree=$(git rev-parse --verify "refs/tags/${final}^{tree}")
-tags=$(git tag --list --sort=-version:refname "${final}-rc[0-9]*")
-rc=
-while IFS= read -r tag; do
-  if [[ ${tag#"${final}-rc"} =~ ^[0-9]+$ ]]; then
-    rc=$tag
-    break
-  fi
-done <<< "$tags"
+rc=$(
+  git tag --list "${final}-rc[0-9]*" |
+    awk -F '-rc' 'NF == 2 && $2 ~ /^[0-9]+$/ { print $2, $0 }' |
+    sort -nr |
+    awk 'NR == 1 { print $2 }'
+)
 if [[ -z $rc ]]; then
   echo "No RC tag found for ${final}" >&2
   exit 1
