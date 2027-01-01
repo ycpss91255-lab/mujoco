@@ -96,13 +96,15 @@ sys.exit(Driver(sys.argv[1]).run())
                        "PYTHONPATH": str(ROOT / "framework") + os.pathsep + str(ROOT)}, check=True)
 
 
-def test_native_imu_frame():
+@pytest.mark.parametrize("framequat", [False, True])
+def test_native_imu_frame(framequat):
     import mujoco
     import numpy as np
 
     from mj_devkit.output import setup_output
 
-    model = mujoco.MjModel.from_xml_string("""
+    orientation = '<framequat objtype="site" objname="imu"/>' if framequat else ""
+    model = mujoco.MjModel.from_xml_string(f"""
     <mujoco>
       <worldbody>
         <body><freejoint/><geom size=".1"/>
@@ -112,7 +114,7 @@ def test_native_imu_frame():
       <sensor>
         <accelerometer site="imu"/>
         <gyro site="imu"/>
-        <framequat objtype="site" objname="imu"/>
+        {orientation}
       </sensor>
     </mujoco>
     """)
@@ -121,6 +123,9 @@ def test_native_imu_frame():
     mujoco.mj_forward(model, data)
     frames = []
     output = setup_output(model=model, data=data, joint=False)
+    assert [(name, kind) for name, kind, _ in output.sources] == [("imu", "imu")]
+    if not framequat:
+        assert output.sources[0][2]()["orientation"] is None
     output.register(frames.append)
     output.step(.25)
     assert len(frames) == 1
@@ -129,7 +134,10 @@ def test_native_imu_frame():
     assert frame.data.keys() == {"lin_acc", "ang_vel", "orientation"}
     np.testing.assert_allclose(frame.data["lin_acc"], [0, 0, 0], atol=1e-7)
     np.testing.assert_allclose(frame.data["ang_vel"], [0, -1, 0], atol=1e-7)
-    np.testing.assert_allclose(frame.data["orientation"], [2**-.5, 0, 0, 2**-.5])
+    if framequat:
+        np.testing.assert_allclose(frame.data["orientation"], [2**-.5, 0, 0, 2**-.5])
+    else:
+        assert frame.data["orientation"] is None
 
 
 def test_native_depth_orientation_and_no_hit():

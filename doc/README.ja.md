@@ -57,6 +57,8 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` は Python コールバックを使用します。`self.output.register(callback, ("rgb", "joint_state"))` で出力を購読します。コンテナ起動前に `.env.local` で `MJ_IO_PLUGIN=module:function` を設定します。プラグインは `setup` の前に `model, data, config` を受け取ります。
 
+加速度計とジャイロの両方を持つサイトは IMU データを出力します。同じサイトに `framequat` がない場合、`orientation` は `None` になります。ROS ブリッジは REP-145 に従い、`orientation_covariance[0] = -1` を設定して姿勢が不明であることを示すべきです。
+
 床のパレットを押すには、[mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) レイヤーで `MJ_IO_PLUGIN=mujoco_ros_io:setup` を指定して倉庫シーンを起動し、別の端末から `/cmd_vel` に前進速度を送ります。 [`warehouse_pushback.yaml`](../example/README.ja.md#warehouse-pushback)
 
 [倉庫のセンサー実測値とコマンド](../example/README.ja.md#warehouse-sensors)

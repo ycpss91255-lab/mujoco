@@ -94,7 +94,11 @@ Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The de
 
 Isaac exposes these fields in its [Python output API](https://github.com/ycpss91255-lab/isaac/blob/fd987abfd2e0e0e8052edf4e7de42125ddcb5034/README.md#L303-L313). Its browser viewer's [stream entry point](https://github.com/ycpss91255-lab/omniverse_web_viewer/blob/364b39af9ab3d3aef08a42364c202cf1cfeb9547/apps/stream-only/src/main.ts#L19-L24) connects a WebRTC video element. Isaac's Python callback fields have no counterpart there, so browser wire metadata parity for these fields is N/A.
 
-Depth uses contiguous `float32` images in meters, with `+inf` for background pixels. IMU orientation uses `(w, x, y, z)`. A lidar site casts along local +Z. The 2D scan pairs ranges in meters with azimuths in the parent body's XY plane, measured in radians. Both arrays use `float32` and follow MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of XYZ hit positions in the parent body frame, measured in meters from the body origin.
+Depth uses contiguous `float32` images in meters, with `+inf` for background pixels.
+
+A site with both an accelerometer and a gyro provides an IMU source. IMU orientation uses `(w, x, y, z)`. Without a `framequat` on the same site, `orientation` is `None`. A ROS bridge should report unknown orientation by setting `orientation_covariance[0] = -1` per REP-145.
+
+A lidar site casts along local +Z. The 2D scan pairs ranges in meters with azimuths in the parent body's XY plane, measured in radians. Both arrays use `float32` and follow MJCF sensor order. MuJoCo rangefinders report `-1.0` for a miss. The 3D output omits misses and returns an `(N, 3)` `float32` array of XYZ hit positions in the parent body frame, measured in meters from the body origin.
 
 To push the floor pallet, run the warehouse scene in the [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) layer with `MJ_IO_PLUGIN=mujoco_ros_io:setup`. Send forward velocity on `/cmd_vel` from a second terminal. [`warehouse_pushback.yaml`](example/README.md#warehouse-pushback)
 

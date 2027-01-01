@@ -2,6 +2,7 @@ from pathlib import Path
 
 import mujoco
 
+from mj_devkit.output import setup_output
 from mj_devkit.scene import build_mjcf, load_scene
 
 
@@ -21,3 +22,19 @@ def test_warehouse_pushback_compiles_with_pallets_and_sensors(tmp_path):
         mujoco.mj_step(model, data)
     assert data.time > 0
     assert not any(data.warning.number)
+
+
+def test_warehouse_pushback_discovers_imu(tmp_path):
+    entry = Path("example/warehouse_pushback.yaml")
+    xml = build_mjcf(load_scene(entry), tmp_path, [entry.parent])
+    model = mujoco.MjModel.from_xml_path(str(xml))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    output = setup_output(model=model, data=data)
+    imus = {(name, kind): read for name, kind, read in output.sources if kind == "imu"}
+    assert list(imus) == [("robot_imu", "imu")]
+    reading = imus["robot_imu", "imu"]()
+    for field in ("lin_acc", "ang_vel"):
+        assert len(reading[field]) == 3
+        assert all(isinstance(value, float) for value in reading[field])
+    assert reading["orientation"] is None

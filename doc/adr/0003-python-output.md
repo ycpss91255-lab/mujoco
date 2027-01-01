@@ -23,7 +23,7 @@ The driver uses synchronized native reads after a completed step.
 | `rgb` | Contiguous `uint8` RGB array in `(height, width, 3)` order |
 | `depth` | Contiguous `float32` image-plane depth in meters, with infinity for background |
 | `joint_state` | Lists `names`, `positions`, `velocities`, `efforts` for scalar joints. Hinge units are rad, rad/s and N·m. Slide units are m, m/s and N. |
-| `imu` | Lists `lin_acc` (m/s²), `ang_vel` (rad/s), and `orientation` (w, x, y, z), from the corresponding MJCF site sensors |
+| `imu` | Lists `lin_acc` (m/s²) and `ang_vel` (rad/s). [`orientation`](../../README.md#python-output) is a list `(w, x, y, z)` or `None` if the site has no `framequat`. |
 | `lidar_2d` | Paired `float32` arrays `ranges` in meters and `angles` in radians in the rangefinder body's frame, with `-1` for no hit |
 | `lidar_3d` | Contiguous `float32` XYZ hit points in meters in the rangefinder body's frame |
 

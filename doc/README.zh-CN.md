@@ -57,6 +57,8 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 
 `MJ_OUTPUT_MODE=python` 使用 Python 回调。通过 `self.output.register(callback, ("rgb", "joint_state"))` 订阅输出。启动容器前在 `.env.local` 设置 `MJ_IO_PLUGIN=module:function`。插件在 `setup` 前接收 `model, data, config`。
 
+同时具有加速度计和陀螺仪的站点会输出 IMU 数据。如果同一站点没有 `framequat`，则 `orientation` 为 `None`。ROS 桥接器应按照 REP-145 设置 `orientation_covariance[0] = -1`，表示姿态未知。
+
 要推动地上的托盘，请在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 镜像层设置 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 并启动仓库场景，再从另一个终端通过 `/cmd_vel` 发送前进速度。 [`warehouse_pushback.yaml`](../example/README.zh-CN.md#warehouse-pushback)
 
 [仓库传感器实测结果和命令](../example/README.zh-CN.md#warehouse-sensors)
