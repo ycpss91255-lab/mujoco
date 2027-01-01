@@ -50,7 +50,8 @@ The sensor registration contract is implemented in
 | `register_output(hub)` | After the hook returns, when there is an active hub | Register sensor callbacks with the simulator-owned hub. |
 | `get_joint_commands()` | Immediately before each physics step | Return a mapping of compiled joint names to mappings with `position`, `velocity`, and/or `effort` in the joint units above. Return `None` or an empty mapping if there is no update. |
 | `get_cmd_vel()` | After joint commands, before each physics step when a chassis is configured | Return `(linear_x, angular_z)` in m/s and rad/s or `None`. A wheel target from this method takes precedence over a joint velocity target for the same wheel drive. |
-| `publish(model, data)` | After sensor callbacks at the output cadence, or after each step in the standalone headless CLI | Optional legacy IO callback, for example to publish the simulation clock. |
+| `publish_step(model, data)` | After MuJoCo advances and the step counter increments, including each stream catch-up step | Publish the completed state once per physics step in stream and headless modes. Exceptions propagate to the caller. |
+| `publish(model, data)` | After sensor callbacks, once per stream frame or per standalone headless step | Publish at the output cadence. If both methods are present, `publish_step` runs first. |
 | `close()` | On shutdown or stream reload | Unregister sensor callbacks and release plugin resources. |
 
 The simulator routes the matching command field to each supported
