@@ -38,6 +38,24 @@ def test_emit_normalizes_each_kind(kind, raw, expected):
             assert isinstance(actual, list) and actual == value
 
 
+@pytest.mark.parametrize("extra", [{}, {"orientation": None}])
+def test_normalize_imu_unknown_orientation(extra):
+    reading = dict(lin_acc=(1, 2, 3), ang_vel=(4, 5, 6), **extra)
+    assert output._normalize_imu(reading) == dict(
+        lin_acc=[1., 2., 3.], ang_vel=[4., 5., 6.], orientation=None)
+
+
+@pytest.mark.parametrize("field,size", [("lin_acc", 3), ("ang_vel", 3), ("orientation", 4)])
+def test_normalize_imu_validates_channels(field, size):
+    reading = dict(lin_acc=[0] * 3, ang_vel=[0] * 3)
+    if field != "orientation":
+        with pytest.raises(ValueError, match=field):
+            output._normalize_imu({key: value for key, value in reading.items() if key != field})
+    for length in (size - 1, size + 1):
+        with pytest.raises(ValueError, match=field):
+            output._normalize_imu({**reading, field: [0] * length})
+
+
 def test_filtered_emit_and_unregister_preserve_reader_timing():
     hub = output.setup_output({})
     assert callable(getattr(hub, "emit", None))

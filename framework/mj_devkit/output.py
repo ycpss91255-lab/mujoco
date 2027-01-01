@@ -66,6 +66,9 @@ def _normalize_imu(data):
     sizes = {"lin_acc": 3, "ang_vel": 3, "orientation": 4}
     out = {}
     for key, size in sizes.items():
+        if key == "orientation" and data.get(key) is None:
+            out[key] = None
+            continue
         if key not in data:
             raise ValueError(f"imu reading is missing {key!r}")
         values = [float(v) for v in data[key]]
@@ -253,7 +256,7 @@ class SensorReaders:
             if lidars and kind == types.mjSENS_RANGEFINDER:
                 scans[self.model.site_bodyid[obj]].append((i, obj))
         for site, channels in imus.items():
-            if len(channels) == len(fields):
+            if "lin_acc" in channels and "ang_vel" in channels:
                 name = self.model.site(site).name or f"site_{site}"
                 yield name, "imu", partial(self.imu, channels)
         for body, sensors in scans.items():
@@ -262,8 +265,10 @@ class SensorReaders:
                 yield name, kind, partial(self.lidar, body, sensors, kind)
 
     def imu(self, channels):
-        return {field: self.data.sensor(sensor).data.tolist()
-                for field, sensor in channels.items()}
+        reading = {field: self.data.sensor(sensor).data.tolist()
+                   for field, sensor in channels.items()}
+        reading.setdefault("orientation", None)
+        return reading
 
     def lidar(self, body, sensors, kind):
         import numpy as np
