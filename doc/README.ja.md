@@ -78,7 +78,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 | `MODEL_PATH` | 空 | MJCF と Scene YAML のアセットを検索するディレクトリ（コロン区切り） |
 | `MJ_STREAM` | stream ステージでは `1`、それ以外では `0` | `1` にすると `just run scene` が状態を配信 |
 | `MJ_OUTPUT_MODE` | `python` | Python コールバックの出力モード。指定できる値は `python` |
-| `MJ_WS_BIND` | IPv4 ループバック | HTTP と WebSocket の待ち受けアドレス。`network.public_ip` を設定すると、バックグラウンド起動時のフックが全 IPv4 インターフェース（`all`）を選択します。この変数に IPv4 アドレスまたは `all` を指定すると優先されます。認証キーは WebSocket のみに適用されます。 |
+| `MJ_WS_BIND` | IPv4 ループバック | HTTP と WebSocket の待ち受けアドレス。`network.public_ip` を設定すると、バックグラウンド起動時のフックが全 IPv4 インターフェース（`all`）を選択します。この変数に IPv4 アドレスまたは `all` を指定すると優先されます。 |
 | `MJ_WS_PORT` | `9010` | HTTP と WebSocket のポート |
 | `MJ_WS_RATE_HZ` | `60` | クライアントごとの最大フレームレート（1–1000 の整数） |
 | `MJ_WS_AUTH_KEY` | 空 | WebSocket の最初のメッセージで使う認証キー（任意） |
@@ -94,6 +94,14 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 [プロトコル](PROTOCOL.md)、[テスト](test/TEST.md)、[変更履歴](changelog/CHANGELOG.md)、[組織設定](ORG_SETUP.md)を参照してください。
 
 `config/host.yaml.example` を `config/host.yaml` にコピーし、ブラウザ接続先、ポート、更新頻度、認証キーを設定します。`.env.local` でシミュレーションの設定を上書きできます。`MJ_VIEWER_IMAGE` でローカルのビューアイメージを指定し、`MJ_SKIP_STREAM_POST_RUN=1` でビューアの起動を省略できます。
+
+### 配信のセキュリティ
+
+`MJ_WS_AUTH_KEY` は `/ws` の WebSocket のみを保護します。配信ポートに接続できる人は誰でも、キーなしで `/model/manifest.json` と `/model/{path}` を HTTP で取得できます。
+
+`MJ_WS_BIND=all` または `network.public_ip` で LAN に公開する前に、ファイアウォールでアクセスを制限するか、信頼できるインターフェースだけで待ち受けてください。`MJ_WS_HOST` にループバック以外のアドレスを指定する場合は、`MJ_WS_BIND` または `network.public_ip` も設定してください。省略すると、ビューアは LAN アドレスに接続しようとしますが、配信側はループバックでしか待ち受けません。
+
+ビューアのコンテナはホストのネットワークを使うため、既定では `SERVE_PORT`（`5174`）で全インターフェースからの接続を受け付けます。配信するのはビューアの静的ファイルのみです。JavaScript に設定したキーが含まれるため、このポートへのアクセスも制限してください。
 
 <a id="upstream-distribution"></a>
 ## MuJoCo 公式配布版との違い

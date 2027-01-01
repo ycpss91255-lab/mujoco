@@ -131,8 +131,6 @@ bridge network cannot use that loopback address. For LAN access, setting
 `network.public_ip` makes the detached stream hook select `MJ_WS_BIND=all`.
 An explicit `MJ_WS_BIND` takes precedence. If you bind to one interface,
 point the viewer at that address with `network.public_ip` or `MJ_WS_HOST`.
-Anyone who can reach the port can download the model over HTTP, even with
-`MJ_WS_AUTH_KEY` set.
 
 Copy `config/host.yaml.example` to `config/host.yaml` to configure the
 browser-reachable `network.public_ip`, `stream.ports.ws`,
@@ -145,6 +143,23 @@ in MJCF. The browser viewer owns its UI.
 
 See the [protocol](doc/PROTOCOL.md), [changelog](doc/changelog/CHANGELOG.md),
 [organization setup](doc/ORG_SETUP.md), and [parity matrix](doc/PARITY.md).
+
+### Stream security
+
+`MJ_WS_AUTH_KEY` protects only the `/ws` WebSocket. Anyone who can reach
+the stream port can download `/model/manifest.json` and `/model/{path}`
+over HTTP without the key.
+
+Before opening the stream to the LAN with `MJ_WS_BIND=all` or
+`network.public_ip`, restrict access with a firewall or bind to a trusted
+interface. For a non-loopback `MJ_WS_HOST`, set `MJ_WS_BIND` or
+`network.public_ip` too. Otherwise the viewer targets a LAN address while
+the stream listens only on loopback.
+
+The viewer container uses host networking, so `SERVE_PORT` (default
+`5174`) listens on all interfaces by default. It serves only static viewer
+files. Restrict access to this port too, since the viewer JavaScript
+includes the configured key.
 
 <a id="upstream-distribution"></a>
 ## Differences from the official MuJoCo distribution
