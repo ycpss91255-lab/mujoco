@@ -45,6 +45,7 @@ fi
 # Always replace the fallback file, including when the operator removed host.yaml.
 config="$(mktemp)"
 trap 'rm -f -- "$config"' EXIT
+[[ -z "$host" ]] || printf 'MJ_WS_BIND=all\n' >> "$config"
 [[ -z "$ws" ]] || printf 'MJ_WS_PORT=%s\n' "$ws" >> "$config"
 [[ -z "$rate" ]] || printf 'MJ_WS_RATE_HZ=%s\n' "$rate" >> "$config"
 [[ -z "$auth" ]] || printf 'MJ_WS_AUTH_KEY=%s\n' "$auth" >> "$config"

@@ -115,6 +115,7 @@ With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `M
 | `MODEL_PATH` | Empty | Colon-separated search roots for MJCF and Scene YAML assets |
 | `MJ_STREAM` | `1` in the stream stage, otherwise `0` | Set to `1` to serve state from `just run scene` |
 | `MJ_OUTPUT_MODE` | `python` | Python callback output mode. The supported value is `python`. |
+| `MJ_WS_BIND` | IPv4 loopback | HTTP and WebSocket listen address. Set an IPv4 address or `all` for all IPv4 interfaces. |
 | `MJ_WS_PORT` | `9010` | HTTP and WebSocket port |
 | `MJ_WS_RATE_HZ` | `60` | Maximum per-client frame rate, integer 1–1000 |
 | `MJ_WS_AUTH_KEY` | Empty | Optional WebSocket first-message key |
@@ -124,6 +125,14 @@ With no plugin, leaving `MJ_ROS` unset or setting it to `0` runs without ROS. `M
 | `MJ_VIEWER_IMAGE` | `ghcr.io/ycpss91255-lab/mujoco_web_viewer:0.1.0-rc3@sha256:7ab6b1b863ecccc97e6f3695c753064ae93136b2c20997b7438e2b4f376e92ea` | Viewer image override for the run hook |
 | `MJ_SKIP_STREAM_POST_RUN` | `0` | Set to `1` to skip the detached stream post-run hook |
 | `MJ_ALLOW_SHARED_IDENTITY` | `0` | Set to `1` to opt out of the checkout identity guard |
+
+The viewer and simulator share host loopback. A client in a separate Docker
+bridge network cannot use that loopback address. For LAN access, setting
+`network.public_ip` makes the detached stream hook select `MJ_WS_BIND=all`.
+An explicit `MJ_WS_BIND` takes precedence. If you bind to one interface,
+point the viewer at that address with `network.public_ip` or `MJ_WS_HOST`.
+Anyone who can reach the port can download the model over HTTP, even with
+`MJ_WS_AUTH_KEY` set.
 
 Copy `config/host.yaml.example` to `config/host.yaml` to configure the
 browser-reachable `network.public_ip`, `stream.ports.ws`,

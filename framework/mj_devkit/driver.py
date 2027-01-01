@@ -45,7 +45,7 @@ class MjDriver:
                 runner = web.AppRunner(create_app(self.sim, run_simulation=False),
                                        shutdown_timeout=2)
                 await runner.setup()
-                await web.TCPSite(runner, "0.0.0.0", self.sim.config.port).start()
+                await web.TCPSite(runner, self.sim.config.bind, self.sim.config.port).start()
             result = self.main()
             if inspect.isawaitable(result):
                 await result

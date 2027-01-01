@@ -59,6 +59,7 @@ stream:
 YAML
   run bash "$REPO/script/hooks/post/run.sh" --target stream --detach
   [ "$status" -eq 0 ]
+  grep -Fx 'MJ_WS_BIND=all' "$STREAM_ENV"
   grep -Fx 'MJ_WS_PORT=19010' "$STREAM_ENV"
   grep -Fx 'MJ_WS_RATE_HZ=42' "$STREAM_ENV"
   grep -F "cp $FILE_PATH/config/host.yaml compose-stream-id:/etc/host.yaml" "$DOCKER_LOG"
