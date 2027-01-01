@@ -1,11 +1,47 @@
 import asyncio
+import socket
 import struct
+import sys
 import time
+from ipaddress import IPv4Address
+from unittest.mock import AsyncMock, patch
 
 import aiohttp
 import pytest
 from aiohttp import web, WSMsgType
 from yarl import URL
+
+
+@pytest.mark.parametrize("mode", ["stream", "scene"])
+@pytest.mark.parametrize("public,override", [(False, False), (True, False), (True, True)])
+def test_stream_bind(tmp_path, monkeypatch, mode, public, override):
+    from mj_devkit.driver import MjDriver
+    from mjviz import __main__ as cli
+
+    model = tmp_path / "model.xml"
+    model.write_text("<mujoco/>")
+    settings = tmp_path / "stream.env"
+    settings.write_text("MJ_WS_BIND=all\n" if public else "")
+    monkeypatch.setenv("MJ_STREAM_ENV_FILE", str(settings))
+    monkeypatch.setenv("MJ_MODEL", str(model))
+    monkeypatch.setenv("MJ_STREAM", "1")
+    monkeypatch.delenv("MJ_WS_BIND", raising=False)
+    loopback = str(IPv4Address(socket.INADDR_LOOPBACK))
+    if override:
+        monkeypatch.setenv("MJ_WS_BIND", loopback)
+    expected = str(IPv4Address(socket.INADDR_ANY)) if public and not override else loopback
+    if mode == "stream":
+        monkeypatch.setattr(sys, "argv", ["mjviz", "stream"])
+        with patch.object(web, "run_app") as run_app:
+            cli.main()
+        assert run_app.call_args.kwargs["host"] == expected
+    else:
+        driver = MjDriver(model)
+        monkeypatch.setattr(driver, "main", AsyncMock())
+        with patch.object(web, "TCPSite") as site:
+            site.return_value.start = AsyncMock()
+            assert driver.run() == 0
+        assert site.call_args.args[1] == expected
 
 
 def test_configuration(tmp_path):
@@ -14,7 +50,8 @@ def test_configuration(tmp_path):
     model.touch()
     config = Config.from_env({"MJ_MODEL": str(model)})
     assert (config.port, config.rate, config.key) == (9010, 60, "")
-    for key, value in [("MJ_WS_PORT", "0"), ("MJ_WS_PORT", "65536"),
+    for key, value in [("MJ_WS_BIND", ""), ("MJ_WS_BIND", "invalid"),
+                       ("MJ_WS_PORT", "0"), ("MJ_WS_PORT", "65536"),
                        ("MJ_WS_RATE_HZ", "1.0"), ("MJ_WS_RATE_HZ", "1001"),
                        ("MJ_WS_AUTH_KEY", "a\n"), ("MJ_ROS", "maybe")]:
         with pytest.raises(ValueError, match=key):

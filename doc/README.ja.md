@@ -78,6 +78,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 | `MODEL_PATH` | 空 | MJCF と Scene YAML のアセットを検索するディレクトリ（コロン区切り） |
 | `MJ_STREAM` | stream ステージでは `1`、それ以外では `0` | `1` にすると `just run scene` が状態を配信 |
 | `MJ_OUTPUT_MODE` | `python` | Python コールバックの出力モード。指定できる値は `python` |
+| `MJ_WS_BIND` | IPv4 ループバック | HTTP と WebSocket の待ち受けアドレス。`network.public_ip` を設定すると、バックグラウンド起動時のフックが全 IPv4 インターフェース（`all`）を選択します。この変数に IPv4 アドレスまたは `all` を指定すると優先されます。認証キーは WebSocket のみに適用されます。 |
 | `MJ_WS_PORT` | `9010` | HTTP と WebSocket のポート |
 | `MJ_WS_RATE_HZ` | `60` | クライアントごとの最大フレームレート（1–1000 の整数） |
 | `MJ_WS_AUTH_KEY` | 空 | WebSocket の最初のメッセージで使う認証キー（任意） |

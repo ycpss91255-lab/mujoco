@@ -7,9 +7,11 @@ import json
 import math
 import os
 import re
+import socket
 import struct
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from ipaddress import IPv4Address
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -31,6 +33,7 @@ class Config:
     rate: int
     key: str
     chassis: Chassis | None = None
+    bind: str = str(IPv4Address(socket.INADDR_LOOPBACK))
 
     @classmethod
     def from_env(cls, env=os.environ):
@@ -46,7 +49,7 @@ class Config:
         else:
             for line in contents.splitlines():
                 name, separator, value = line.partition("=")
-                if separator and name in ("MJ_WS_PORT", "MJ_WS_RATE_HZ", "MJ_WS_AUTH_KEY"):
+                if separator and name in ("MJ_WS_BIND", "MJ_WS_PORT", "MJ_WS_RATE_HZ", "MJ_WS_AUTH_KEY"):
                     settings[name] = value
         settings.update(env)
         env = settings
@@ -67,8 +70,13 @@ class Config:
         key = env.get("MJ_WS_AUTH_KEY", "")
         if key and not re.fullmatch(r"[A-Za-z0-9._~-]{1,256}", key):
             raise ValueError("MJ_WS_AUTH_KEY contains invalid characters or length")
+        bind = env.get("MJ_WS_BIND", cls.bind)
+        try:
+            address = IPv4Address(socket.INADDR_ANY if bind == "all" else bind)
+        except ValueError as error:
+            raise ValueError("MJ_WS_BIND must be an IPv4 address or 'all'") from error
         return cls(entry.resolve(), integer("MJ_WS_PORT", "9010", 65535),
-                   integer("MJ_WS_RATE_HZ", "60", 1000), key)
+                   integer("MJ_WS_RATE_HZ", "60", 1000), key, bind=str(address))
 
 
 class Peer:

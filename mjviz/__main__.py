@@ -28,6 +28,7 @@ def main():
         config = Config.from_env()
         if args.print_config:
             print(f"MJ_MODEL={config.entry}")
+            print(f"MJ_WS_BIND={config.bind}")
             print(f"MJ_WS_PORT={config.port}")
             print(f"MJ_WS_RATE_HZ={config.rate}")
             print(f"MJ_WS_AUTH_KEY={'set' if config.key else 'unset'}")
@@ -69,7 +70,7 @@ def main():
                 loop.remove_signal_handler(signal.SIGHUP)
 
     app.cleanup_ctx.insert(0, setup)
-    web.run_app(app, host="0.0.0.0", port=config.port, shutdown_timeout=2)
+    web.run_app(app, host=config.bind, port=config.port, shutdown_timeout=2)
 
 
 if __name__ == "__main__":

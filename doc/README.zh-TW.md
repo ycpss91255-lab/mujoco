@@ -78,6 +78,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 | `MODEL_PATH` | 空白 | 以冒號分隔的 MJCF 和 Scene YAML 資產搜尋路徑 |
 | `MJ_STREAM` | stream 階段為 `1`，其他階段為 `0` | 設為 `1` 時，`just run scene` 會提供狀態串流 |
 | `MJ_OUTPUT_MODE` | `python` | Python 回呼輸出模式，支援值為 `python` |
+| `MJ_WS_BIND` | IPv4 回送位址 | HTTP 與 WebSocket 監聽位址。設定 `network.public_ip` 後，背景啟動鉤子會監聽所有 IPv4 介面（`all`）。可用此變數指定 IPv4 位址或 `all` 覆寫此設定。驗證金鑰僅保護 WebSocket。 |
 | `MJ_WS_PORT` | `9010` | HTTP 與 WebSocket 連接埠 |
 | `MJ_WS_RATE_HZ` | `60` | 每個用戶端的最高影格率（1–1000 的整數） |
 | `MJ_WS_AUTH_KEY` | 空白 | 選用的 WebSocket 首則訊息驗證金鑰 |
