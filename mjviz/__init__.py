@@ -89,6 +89,7 @@ class Simulation:
         self.seq = 0
         self.generation = 0
         self.publisher = None
+        self.publish_step = None
         self.apply_io_commands = None
         self.output = None
         self._model_io = None
@@ -164,6 +165,8 @@ class Simulation:
             self.apply_io_commands()
         mujoco.mj_step(self.model, self.data)
         self.physics_step += 1
+        if self.publish_step is not None:
+            self.publish_step(self.model, self.data)
         self.ready = True
 
     def publish_io(self, *, physics_step=None):

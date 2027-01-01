@@ -107,6 +107,8 @@ def attach_io(sim, cleanup):
         register_output(output)
     sim.publisher = publisher
     cleanup(setattr, sim, "publisher", None)
+    sim.publish_step = getattr(publisher, "publish_step", None)
+    cleanup(setattr, sim, "publish_step", None)
     sim.apply_io_commands = _command_step(
         sim.model, sim.data, getattr(sim.config, "chassis", None), publisher
     )

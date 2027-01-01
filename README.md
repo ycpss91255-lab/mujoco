@@ -86,7 +86,9 @@ Scene YAML resolves absolute paths, relative paths under `MODEL_PATH` or beside 
 
 The ROS desktop base previously exposed Pillow (`PIL`) 10.2.0, SciPy 1.11.4, OpenCV (`cv2`) 4.6.0, and Matplotlib 3.6.3 through the simulator venv’s system site-packages. The ROS-free stages no longer include these packages. Install any that your driver or plugin imports into the Python environment used to run it.
 
-`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with `publish(model, data)` and `close()`.
+`MJ_OUTPUT_MODE=python` selects callbacks. In a driver, register with `self.output.register(callback, ("rgb", "joint_state"))`. The default loop supplies timestamps in sim seconds and reads only subscribed sensor kinds. The kinds are `rgb`, `depth`, `joint_state`, `imu`, `lidar_2d` and `lidar_3d`. Set `MJ_IO_PLUGIN=module:function` in `.env.local` before starting the container. The hook receives `model, data, config` before driver setup and can return an object with [optional IO methods](doc/adr/0003-python-output.md#plugin-interface).
+
+Use `publish_step(model, data)` for updates such as simulation time or joint states after every physics step, including stream catch-up steps. Use `publish(model, data)` for updates after sensor callbacks, once per stream frame at `MJ_WS_RATE_HZ` or once per headless step. A plugin can implement both methods and release resources in `close()`.
 
 Python callbacks expose `frame.physics_step` and `frame.stamp_estimated`. The default loop reports the completed physics step for built-in sensor readings after refreshing the state at that step. Custom readers use the supplied readout time and are marked estimated. For a manual `output.step(stamp)` call the step is unknown unless you pass `physics_step=step`.
 
