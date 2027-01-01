@@ -24,6 +24,7 @@ MuJoCo owns physics and the mjviz.v1 HTTP/WebSocket transport. The browser sidec
 | 2.7 | Stream UI picture (`livestream.ui: scene\|ui`) | N/A. The browser viewer owns its UI. |
 | 2.8 | Physics engine selection | N/A. MuJoCo uses one engine and takes solver and integrator choices from MJCF. |
 | 2.9 | Stream auth and limits | Present. After optional `MJ_WS_AUTH_KEY` authentication, mjviz.v1 streams server-to-client only. It has no admin channel, so it needs no admin key. The multi-client server has no connection cap and queues only the latest frame per peer. See `doc/PROTOCOL.md` and `mjviz/__init__.py`. |
+| 2.10 | HTTP model access | Limited. In mjviz.v1 (frozen for v0.1.0), `MJ_WS_AUTH_KEY` protects only `/ws`. Anyone who can reach the stream port can read `/model/*` without authentication. HTTP authentication is planned for mjviz.v2 in v0.2 ([#117](https://github.com/ycpss91255-lab/mujoco/issues/117)). |
 | 3.1 | Importable framework package on `PYTHONPATH` | Present. `framework/mj_devkit/`, `setup.toml`, and `test/test_devkit.py` |
 | 3.2 | Driver base class lifecycle | Present. `framework/mj_devkit/driver.py` and `test/test_devkit.py` |
 | 3.3 | Default driver | Present. `framework/mj_devkit/default_driver.py` and `script/ci/headless_smoke.sh` |

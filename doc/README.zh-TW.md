@@ -78,7 +78,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 | `MODEL_PATH` | 空白 | 以冒號分隔的 MJCF 和 Scene YAML 資產搜尋路徑 |
 | `MJ_STREAM` | stream 階段為 `1`，其他階段為 `0` | 設為 `1` 時，`just run scene` 會提供狀態串流 |
 | `MJ_OUTPUT_MODE` | `python` | Python 回呼輸出模式，支援值為 `python` |
-| `MJ_WS_BIND` | IPv4 回送位址 | HTTP 與 WebSocket 監聽位址。設定 `network.public_ip` 後，背景啟動鉤子會監聽所有 IPv4 介面（`all`）。可用此變數指定 IPv4 位址或 `all` 覆寫此設定。驗證金鑰僅保護 WebSocket。 |
+| `MJ_WS_BIND` | IPv4 回送位址 | HTTP 與 WebSocket 監聽位址。設定 `network.public_ip` 後，背景啟動鉤子會監聽所有 IPv4 介面（`all`）。可用此變數指定 IPv4 位址或 `all` 覆寫此設定。 |
 | `MJ_WS_PORT` | `9010` | HTTP 與 WebSocket 連接埠 |
 | `MJ_WS_RATE_HZ` | `60` | 每個用戶端的最高影格率（1–1000 的整數） |
 | `MJ_WS_AUTH_KEY` | 空白 | 選用的 WebSocket 首則訊息驗證金鑰 |
@@ -94,6 +94,14 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 參考[通訊協定](PROTOCOL.md)、[測試](test/TEST.md)、[更新記錄](changelog/CHANGELOG.md)及[組織設定](ORG_SETUP.md)。
 
 複製 `config/host.yaml.example` 至 `config/host.yaml` 以設定瀏覽器連線主機、連接埠、更新速率及驗證金鑰。可在 `.env.local` 覆寫模擬參數。用 `MJ_VIEWER_IMAGE` 指定本機檢視器映像，或用 `MJ_SKIP_STREAM_POST_RUN=1` 跳過檢視器啟動。
+
+### 串流安全
+
+`MJ_WS_AUTH_KEY` 僅保護 `/ws` 的 WebSocket 連線。任何能連上串流連接埠的人都不需要金鑰，即可透過 HTTP 下載 `/model/manifest.json` 和 `/model/{path}`。
+
+使用 `MJ_WS_BIND=all` 或 `network.public_ip` 向區域網路開放串流前，請用防火牆限制存取，或只繫結至可信任的網路介面。如果 `MJ_WS_HOST` 指向非回送位址，還需設定 `MJ_WS_BIND` 或 `network.public_ip`。否則，檢視器會連到區域網路位址，但串流服務只監聽回送位址。
+
+檢視器容器使用主機網路，因此預設會在所有網路介面上監聽 `SERVE_PORT`（預設值為 `5174`）。此連接埠僅提供檢視器的靜態檔案。由於 JavaScript 包含設定的金鑰，請一併限制此連接埠的存取權限。
 
 <a id="upstream-distribution"></a>
 ## 與 MuJoCo 官方發行版的差異

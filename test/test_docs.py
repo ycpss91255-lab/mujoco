@@ -138,6 +138,25 @@ def test_warehouse_rate_measurements(readme):
         assert any(topic in line and rates in line for line in section.splitlines())
 
 
+@pytest.mark.parametrize(("name", "scope", "firewall", "loopback", "static", "interfaces"), [
+    ("README.md", "protects only", "firewall", "loopback", "only static viewer files", "all interfaces"),
+    ("doc/README.ja.md", "のみを保護", "ファイアウォール", "ループバック", "静的ファイルのみ", "全インターフェース"),
+    ("doc/README.zh-CN.md", "只保护", "防火墙", "回环", "只提供查看器的静态文件", "所有网络接口"),
+    ("doc/README.zh-TW.md", "僅保護", "防火牆", "回送", "僅提供檢視器的靜態檔案", "所有網路介面"),
+], ids=["en", "ja", "zh-CN", "zh-TW"])
+def test_stream_security(name, scope, firewall, loopback, static, interfaces):
+    text = (ROOT / name).read_text()
+    stream = text.split('id="stream-configuration"')[1].split('id="upstream-distribution"')[0]
+    paragraphs = [" ".join(p.split()) for p in stream.split("\n\n")]
+    for terms in (
+        ("MJ_WS_AUTH_KEY", "/ws", scope, "/model/manifest.json", "/model/{path}"),
+        ("MJ_WS_BIND=all", "network.public_ip", firewall),
+        ("MJ_WS_HOST", "MJ_WS_BIND", "network.public_ip", loopback),
+        ("SERVE_PORT", "5174", static, interfaces),
+    ):
+        assert any(all(term in p for term in terms) for p in paragraphs), terms
+
+
 def test_readme_lidar_parent_body_frame():
     text = (ROOT / "README.md").read_text()
     assert "azimuths in the parent body's XY plane" in text
@@ -151,6 +170,8 @@ def test_readme_lidar_parent_body_frame():
     ("2.6", ("5174", "Gazebo", "same host")),
     ("2.9", ("no admin key", "no admin channel", "server-to-client", "no connection cap",
              "latest frame per peer")),
+    ("2.10", ("MJ_WS_AUTH_KEY", "/ws", "/model/*", "without authentication", "mjviz.v1", "v0.1.0",
+              "mjviz.v2", "v0.2", "[#117](https://github.com/ycpss91255-lab/mujoco/issues/117)")),
     ("3.5", ("only `visible`", "Replicator", "ground `usd_path`", "portable subset",
              "`variant`", "sibling MJCF")),
     ("3.7", ("simulator owns the `OutputHub`", "`self.output`", "`setup_output`", "`Output.step`")),
