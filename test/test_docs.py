@@ -142,3 +142,25 @@ def test_readme_lidar_parent_body_frame():
     text = (ROOT / "README.md").read_text()
     assert "azimuths in the parent body's XY plane" in text
     assert "hit positions in the parent body frame" in text
+
+
+@pytest.mark.parametrize(("row_id", "phrases"), [
+    ("1.6", ('gpu_mode = "off"', "CPU physics", "NVIDIA GPU")),
+    ("1.11", ('shm_size = ""', "16 GiB", "Kit media pipeline")),
+    ("2.5", ("SERVE_PORT", "5174", "5173", "Gazebo")),
+    ("2.6", ("5174", "Gazebo", "same host")),
+    ("2.9", ("no admin key", "no admin channel", "server-to-client", "no connection cap",
+             "latest frame per peer")),
+    ("3.5", ("only `visible`", "Replicator", "ground `usd_path`", "portable subset",
+             "`variant`", "sibling MJCF")),
+    ("3.7", ("simulator owns the `OutputHub`", "`self.output`", "`setup_output`", "`Output.step`")),
+    ("4.6", ("ROS_DOMAIN_ID", ".env.local", "neither simulator", "per checkout")),
+    ("6.6", ("GPU runners", "pinned wheel", "mujoco==3.12.0", "no in-image upstream suite")),
+])
+def test_parity_reason(row_id, phrases):
+    lines = (ROOT / "doc/PARITY.md").read_text().splitlines()
+    rows = [line for line in lines if line.startswith(f"| {row_id} |")]
+    assert len(rows) == 1
+    evidence = rows[0].split("|", 3)[3]
+    for phrase in phrases:
+        assert phrase in evidence
