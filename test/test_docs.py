@@ -1,3 +1,5 @@
+from collections import Counter
+import csv
 import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -128,14 +130,21 @@ def test_warehouse_rate_measurements(readme):
     text = readme.read_text()
     section = text.split('id="warehouse-sensors"', 1)[1].split("```", 1)[0]
     context = section.split("|", 1)[0]
-    for condition in ("WSL2", "NVIDIA GeForce RTX 5070 Ti", "D3D12"):
+    for condition in ("cr-server-002", "llvmpipe", "v0.1.0-rc4"):
         assert condition in context
-    for topic, rates in (
-        ("color/image_raw", "17.3–18.8"),
-        ("depth/image_raw", "19.8–22.5"),
-        ("robot_chassis/scan", "33.4–37.2"),
-    ):
-        assert any(topic in line and rates in line for line in section.splitlines())
+    loop = text.split("for topic in ", 1)[1].split(";", 1)[0].split()
+    evidence = ROOT / "doc/verification/evidence/ros-rc4/receipts.csv"
+    with evidence.open() as stream:
+        counts = Counter((row["topic"], row["run"]) for row in csv.DictReader(stream))
+    for topic in ("/robot_camera_color/image_raw", "/robot_camera_depth/image_raw",
+                  "/robot_chassis/scan", "/robot_imu/data"):
+        assert topic in loop
+        rates = [counts[topic, run] / 10 for run in ("1", "2", "3")]
+        independent = counts[topic, "independent"] / 10
+        assert min(*rates, independent) > 0
+        assert f"| `{topic}` | {min(rates):.1f}–{max(rates):.1f} | {independent:.1f} |" in section
+    assert "orientation_covariance[0] = -1" in section
+    assert "warehouse-preview.mp4" in section
 
 
 @pytest.mark.parametrize(("name", "scope", "firewall", "loopback", "static", "interfaces"), [
@@ -185,3 +194,10 @@ def test_parity_reason(row_id, phrases):
     evidence = rows[0].split("|", 3)[3]
     for phrase in phrases:
         assert phrase in evidence
+
+
+@pytest.mark.parametrize("readme", sorted((ROOT / "example/ros2").glob("README*.md")))
+def test_camera_topic_override(readme):
+    text = readme.read_text()
+    assert "/<namespace>/<camera>_color/image_raw" in text
+    assert "/jetbot/" not in text
