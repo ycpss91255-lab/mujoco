@@ -372,8 +372,13 @@ def test_ros_example_requires_sensor_messages():
     script = (ROOT / "script/ci/ros_example.sh").read_text()
     assert "Deferred" not in script
     assert "ros2 run example_app_py camera_subscriber" in script
-    assert "640x480 encoding=rgb8" in script
-    assert "/camera_bot/camera/depth/image_raw" in script
+    assert "640x480 encoding=rgb8 frame_id=robot_camera_color" in script
+    assert "/robot_camera_depth/image_raw" in script
     assert "/robot_chassis/scan" in script
     assert "m.encoding" in script
-    assert "len(m.ranges)" in script
+    assert "len(m.ranges) == 3" in script
+    assert "/robot_imu/data" in script
+    assert "m.orientation_covariance[0] == -1" in script
+    assert "--ipc" not in script
+    assert "range=LOCALHOST domain=0" in script
+    assert "/etc/mujoco_ros_io/fastdds-localhost.xml" in script

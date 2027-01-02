@@ -37,8 +37,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 
-# Default image topic for a camera in the /camera_bot namespace.
-DEFAULT_CAMERA_TOPIC = '/camera_bot/camera/color/image_raw'
+DEFAULT_CAMERA_TOPIC = '/robot_camera_color/image_raw'
 
 
 def describe_image(msg: Image) -> str:

@@ -64,7 +64,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 [仓库传感器实测结果和命令](../example/README.zh-CN.md#warehouse-sensors)
 
 ```text
-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46
 ```
 
 未指定插件时，不设置 `MJ_ROS` 或将其设为 `0` 即可不使用 ROS。`MJ_ROS=1` 会阻止启动。
@@ -166,7 +166,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## 冒烟测试
 
-串流测试检查 WebSocket 状态、模型资产和认证。`script/ci/ros_example.sh` 使用 `mujoco_ros_io v0.1.0-rc3` 检查 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
+串流测试检查 WebSocket 状态、模型资产和认证。`script/ci/ros_example.sh` 使用 `mujoco_ros_io v0.1.0-rc4` 检查 ROS 话题。无界面测试检查仿真时间是否推进，以及 Ctrl-C 是否停止工作负载。
 
 ```bash
 bash script/ci/stream_smoke.sh

@@ -66,11 +66,12 @@ jobs repeat their checks against a driver that steps no physics. Headless must
 reject the missing time progress, and Chromium must reject a ready canvas
 whose pixels remain static. Native frame fixtures check depth orientation and
 background, IMU channel and quaternion order, and lidar hit and miss values.
-`script/ci/ros_example.sh` uses the digest-pinned mujoco_ros_io rc3 layer
+`script/ci/ros_example.sh` uses the digest-pinned mujoco_ros_io rc4 layer
 to check domain isolation, clock progress, joint feedback and motion under
 `/cmd_vel`. Set `ROS_STREAM_IMAGE` to reuse a local copy. Both application
 packages build and test in `ros:jazzy`. The live checks require 640×480 RGB
-and depth images and a laser scan. The README test checks heading anchors and language
+and depth images, a three-range laser scan and an IMU with unknown orientation.
+The README test checks heading anchors and language
 links across the root and both example README sets.
 
 ## Run-hook smoke tests

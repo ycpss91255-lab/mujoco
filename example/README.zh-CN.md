@@ -26,46 +26,64 @@
 要推动地上的托盘，请在 [mujoco_ros_io](https://github.com/ycpss91255-lab/mujoco_ros_io) 镜像层设置 `MJ_IO_PLUGIN=mujoco_ros_io:setup` 并启动仓库场景，再从另一个终端通过 `/cmd_vel` 发送前进速度。
 
 ```bash
-docker run --rm --ipc shareable --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
+docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46 \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 ```
 
 <a id="warehouse-sensors"></a>
 ### 仓库传感器实测结果和命令
 
-rc3 镜像不含 ROS CLI。行驶前，请在另一个终端运行以下 Jazzy 客户端。以下频率使用 `mujoco_ros_io v0.1.0-rc2` 测得，仅反映一台 WSL2 主机（NVIDIA GeForce RTX 5070 Ti，D3D12 渲染器）在测量时不同负载下的表现，并非预期频率。表中分别列出每个话题测量 3 次（每次 10 秒）所得的最终平均频率范围和独立测量的范围。
+在 cr-server-002（CPU，llvmpipe）上使用 `mujoco_ros_io v0.1.0-rc4` 同时统计四个话题的接收量。每次重新启动场景，发送 0.12 m/s 的速度指令，预热 3 秒后采样 10 秒。下表列出三次测量的范围和第四次独立测量的结果。整组测量前后的平均负载为 `15.64 10.20 4.83` → `22.97 13.50 6.42`。彩色、深度和扫描的接收频率高于之前的 WSL 结果，主机和测量方法也有变化。
 
-| Topic | 3 次测量 (Hz) | 独立测量 (Hz) | `ros2 topic echo --once` |
+以下 Jazzy 客户端逐个检查话题。它与模拟器共享网络命名空间，使用随镜像提供的配置文件和 `SYSTEM_DEFAULT` 通过回环 UDP 通信。
+
+| Topic | 3 次测量 (Hz) | 独立测量 (Hz) | 消息 |
 | --- | ---: | ---: | --- |
-| `/camera_bot/camera/color/image_raw` | 21.596–28.713 | 17.3–18.8 | 640×480 `rgb8` |
-| `/camera_bot/camera/depth/image_raw` | 22.023–25.694 | 19.8–22.5 | 640×480 `32FC1` |
-| `/robot_chassis/scan` | 29.093–34.642 | 33.4–37.2 | `len(ranges) = 3` |
+| `/robot_camera_color/image_raw` | 56.8–57.6 | 58.0 | 640×480 `rgb8` |
+| `/robot_camera_depth/image_raw` | 56.9–57.7 | 57.7 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 56.9–57.6 | 57.8 | `len(ranges) = 3` |
+| `/robot_imu/data` | 56.9–57.6 | 57.8 | `orientation_covariance[0] = -1` |
+
+[CSV](../doc/verification/evidence/ros-rc4/receipts.csv) · [PNG](../doc/verification/evidence/ros-rc4/rates.png) · [MP4](../doc/verification/evidence/ros-rc4/warehouse.mp4)
 
 ```bash
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "warehouse:$profile" "$profile_dir/fastdds.xml"
 for run in 1 2 3; do
 docker run --rm \
-  --network container:warehouse --ipc container:warehouse \
-  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
-  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy bash -ec '
-for topic in /camera_bot/camera/color/image_raw /camera_bot/camera/depth/image_raw /robot_chassis/scan; do
+  --network container:warehouse \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT ros:jazzy bash -ec '
+for topic in /robot_camera_color/image_raw /robot_camera_depth/image_raw /robot_chassis/scan /robot_imu/data; do
   echo "$topic"
   type=sensor_msgs/msg/Image
   if [[ "$topic" == */scan ]]; then type=sensor_msgs/msg/LaserScan; fi
+  if [[ "$topic" == */data ]]; then type=sensor_msgs/msg/Imu; fi
   timeout 12 ros2 topic echo --once "$topic" "$type" --no-daemon --no-arr > /tmp/msg
   head -20 /tmp/msg
   timeout -k 3 -s INT 10 env PYTHONUNBUFFERED=1 ros2 topic hz "$topic" || test "$?" = 124
 done
 '
 done
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```
 
 ### `/cmd_vel`
 
 ```bash
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "warehouse:$profile" "$profile_dir/fastdds.xml"
 docker run --rm \
-  --network container:warehouse --ipc container:warehouse \
-  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 \
-  -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros:jazzy ros2 topic pub --rate 20 \
+  --network container:warehouse \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 \
+  -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT ros:jazzy ros2 topic pub --rate 20 \
   /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.72}}'
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```

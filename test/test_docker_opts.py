@@ -39,15 +39,16 @@ case "$1" in
       *'--target stream .'*) echo 'MUJOCO_REVISION must be a full 40-character git commit SHA'; exit 1 ;;
       *'printenv'*) echo revision ;;
       *'topic list'*)
-        if [[ "$*" == *'ROS_DOMAIN_ID=73'*LOCALHOST* ]]; then printf '/clock\n/cmd_vel\n'; fi ;;
+        if [[ "$*" == *'ROS_DOMAIN_ID=0'*SYSTEM_DEFAULT* ]]; then printf '/clock\n/cmd_vel\n'; fi ;;
     esac ;;
   image) echo revision ;;
   top) exit 42 ;;
+  logs) echo 'ros_io discovery: range=LOCALHOST domain=0 profile=/etc/mujoco_ros_io/fastdds-localhost.xml' ;;
   exec)
     case "$*" in
-      *printenv*) printf '73\nLOCALHOST\n' ;;
+      *printenv*) printf '0\nSYSTEM_DEFAULT\n/etc/mujoco_ros_io/fastdds-localhost.xml\n' ;;
       *joint_states*) echo robot_left_wheel_joint ;;
-      *camera_subscriber*) echo '[FRAME OK] 640x480 encoding=rgb8' ;;
+      *camera_subscriber*) echo '[FRAME OK] 640x480 encoding=rgb8 frame_id=robot_camera_color' ;;
       *'mj-up scene'*) sleep .1 ;;
     esac ;;
 esac
@@ -94,6 +95,7 @@ def test_docker_argv(commands, monkeypatch, script, labels, builder):
     log = re.sub(r"(?<=uid-matrix-)\d+-\d+", "ID", log)
     log = re.sub(r"(mujoco-(?:headless-|visual-|checkout-viewer:|uid-23453-23454-))\w+", r"\1ID", log)
     log = re.sub(r"source=[^,]+,target=/output", "source=OUTPUT,target=/output", log)
+    log = re.sub(r"[^\0]+/fastdds.xml:", "WORK/fastdds.xml:", log)
     actual = [call.split("\0") for call in log.split("\0\1")[:-1]]
     fixture = ROOT / f"test/fixtures/{script}.argv"
     owner = {"ros_example": "mujoco-90", "gui_runtime": "mujoco-ci"}.get(script, "mujoco-codex")

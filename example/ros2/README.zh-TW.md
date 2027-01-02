@@ -18,11 +18,11 @@ MuJoCo 端的橋接 wiring；你的應用邏輯寫在這邊的標準 ROS 2 套�
 <a id="topics"></a>
 ## Topic
 
-下表列出節點的預設值。若場景使用其他相機命名空間，請將 `camera_topic` 設為對應的影像 topic，例如 Jetbot 整合測試場景的 `/jetbot/camera/color/image_raw`。
+下表列出節點的預設值。若場景使用其他相機命名空間，請將 `camera_topic` 設為對應的影像 topic，例如 Jetbot 整合測試場景的 `/jetbot/camera_color/image_raw`。
 
 | 方向 | Topic | 型別 | ROS 2 參數 |
 |---|---|---|---|
-| MuJoCo -> 應用（inbound） | `/camera_bot/camera/color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
+| MuJoCo -> 應用（inbound） | `/robot_camera_color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
 | 應用 -> MuJoCo（outbound） | `/cmd_vel` | `geometry_msgs/Twist` | `cmd_vel_topic` |
 
 <a id="prerequisites"></a>
@@ -66,26 +66,40 @@ skip，因為 base image 沒有那個選用工具 -- 那是 skip，不是 failur
 [倉庫感測器實測結果與指令](../README.zh-TW.md#warehouse-sensors)
 
 ```bash
-docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
+docker run --rm --name camera-bot -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46 \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
 ```bash
-docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "camera-bot:$profile" "$profile_dir/fastdds.xml"
+docker run --rm --network container:camera-bot \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```
 
 每收到一張相機影像，你會看到一行 `[FRAME OK]` log。在另一個容器發布
 運動指令：
 
 ```bash
-docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "camera-bot:$profile" "$profile_dir/fastdds.xml"
+docker run --rm --network container:camera-bot \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```
 
 每一行 `[CMD_VEL OK]` 表示節點已發布一筆 Twist。C++ 套件使用相同的參數：

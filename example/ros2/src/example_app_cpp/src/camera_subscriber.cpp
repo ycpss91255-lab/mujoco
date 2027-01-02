@@ -28,9 +28,8 @@
 
 namespace
 {
-// Default image topic for a camera in the /camera_bot namespace.
 constexpr char kDefaultCameraTopic[] =
-  "/camera_bot/camera/color/image_raw";
+  "/robot_camera_color/image_raw";
 }  // namespace
 
 class CameraSubscriber : public rclcpp::Node

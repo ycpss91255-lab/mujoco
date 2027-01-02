@@ -17,11 +17,11 @@ Copy one, rename it, and replace the node bodies with your own logic.
 <a id="topics"></a>
 ## Topics
 
-The table lists the node defaults. If your scene uses another camera namespace, set `camera_topic` to its image topic (for example, `/jetbot/camera/color/image_raw` for the Jetbot integration scene).
+The table lists the node defaults. If your scene uses another camera namespace, set `camera_topic` to its image topic (for example, `/jetbot/camera_color/image_raw` for the Jetbot integration scene).
 
 | Direction | Topic | Type | ROS 2 parameter |
 |---|---|---|---|
-| MuJoCo -> app (inbound) | `/camera_bot/camera/color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
+| MuJoCo -> app (inbound) | `/robot_camera_color/image_raw` | `sensor_msgs/Image` | `camera_topic` |
 | app -> MuJoCo (outbound) | `/cmd_vel` | `geometry_msgs/Twist` | `cmd_vel_topic` |
 
 <a id="prerequisites"></a>
@@ -66,26 +66,40 @@ skip, not a failure).
 [Warehouse sensor measurements and commands](../README.md#warehouse-sensors)
 
 ```bash
-docker run --rm --name camera-bot --ipc shareable -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
-  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e \
+docker run --rm --name camera-bot -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
+  ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46 \
   mj-up scene /opt/mujoco/example/camera_bot.yaml
 ```
 
 ```bash
-docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "camera-bot:$profile" "$profile_dir/fastdds.xml"
+docker run --rm --network container:camera-bot \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py camera_subscriber'
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```
 
 Expect one `[FRAME OK]` log line per received camera frame. In
 another container, publish motion:
 
 ```bash
-docker run --rm --network container:camera-bot --ipc container:camera-bot --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -v "$PWD":/ws -w /ws ros:jazzy bash -c '
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+profile_dir="$(mktemp -d)"
+docker cp "camera-bot:$profile" "$profile_dir/fastdds.xml"
+docker run --rm --network container:camera-bot \
+  -v "$profile_dir/fastdds.xml:$profile:ro" -e FASTRTPS_DEFAULT_PROFILES_FILE="$profile" \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT -v "$PWD":/ws -w /ws ros:jazzy bash -c '
   source /opt/ros/jazzy/setup.bash &&
   source install/setup.bash &&
   ros2 run example_app_py cmd_vel_publisher'
+rm -f "$profile_dir/fastdds.xml"
+rmdir "$profile_dir"
 ```
 
 Each `[CMD_VEL OK]` line reports a Twist published by the node. The C++ package uses the same parameters:

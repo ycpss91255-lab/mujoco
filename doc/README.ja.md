@@ -64,7 +64,7 @@ MJ_SCENE_STAGE=stream just run scene example/camera_bot.yaml
 [倉庫のセンサー実測値とコマンド](../example/README.ja.md#warehouse-sensors)
 
 ```text
-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e
+ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46
 ```
 
 プラグインを指定せずに `MJ_ROS` を未設定または `0` にすると ROS なしで動作します。`MJ_ROS=1` では起動できません。
@@ -166,7 +166,7 @@ cap = "NET_ADMIN"
 <a id="smoke-tests"></a>
 ## スモークテスト
 
-ストリームのテストでは WebSocket の状態、モデル資産、認証を確認します。`script/ci/ros_example.sh` は `mujoco_ros_io v0.1.0-rc3` で ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
+ストリームのテストでは WebSocket の状態、モデル資産、認証を確認します。`script/ci/ros_example.sh` は `mujoco_ros_io v0.1.0-rc4` で ROS トピックを確認します。ヘッドレステストではシミュレーション時間の進行と Ctrl-C による停止を確認します。
 
 ```bash
 bash script/ci/stream_smoke.sh

@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 source script/ci/docker_opts.sh
 work="$(mktemp -d)"
 name="mujoco-ros-${work##*.}"
-image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea6978397a493c26979695d0686be29efe3d31125422d4e}"
+image="${ROS_STREAM_IMAGE:-ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc4@sha256:e632734beba5f4e9790d2978c7c4e1675c8cffe6441c6cbb4c12eb50daafea46}"
 owner="${CONTAINER_OWNER:-mujoco-90}"
 cleanup() {
   if [[ "$?" != 0 ]]; then cat "$work"/*.log 2>/dev/null || true; fi
@@ -13,7 +13,7 @@ cleanup() {
 }
 trap cleanup EXIT
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-docker run -d --init --name "$name-default" --ipc host --label "owner=$owner" "${docker_labels[@]}" --network host \
+docker run -d --init --name "$name-default" --label "owner=$owner" "${docker_labels[@]}" --network host \
   -e "MJ_WS_PORT=$port" -e MJ_IO_PLUGIN=mujoco_ros_io:setup "$image" \
   mj-up scene /opt/mujoco/example/warehouse_pushback.yaml
 base="http://127.0.0.1:$port"
@@ -25,37 +25,47 @@ wait_for_scene() {
   done
   curl -fsS "$base/healthz"
 }
+profile=/etc/mujoco_ros_io/fastdds-localhost.xml
+local_client=(-v "$work/fastdds.xml:$profile:ro" -e "FASTRTPS_DEFAULT_PROFILES_FILE=$profile" -e ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT)
 list_topics() {
-  docker run --rm --label "owner=$owner" "${docker_labels[@]}" --network "$1" \
-    -e "ROS_DOMAIN_ID=$2" -e "ROS_AUTOMATIC_DISCOVERY_RANGE=$3" \
+  local network="$1" domain="$2"
+  shift 2
+  docker run --rm --label "owner=$owner" "${docker_labels[@]}" --network "$network" \
+    -e "ROS_DOMAIN_ID=$domain" "$@" \
     ros:jazzy ros2 topic list --no-daemon --spin-time 5
 }
 wait_for_scene "$name-default" || { docker logs "$name-default"; exit 1; }
-docker exec "$name-default" /usr/local/lib/base/entrypoint.sh printenv ROS_DOMAIN_ID ROS_AUTOMATIC_DISCOVERY_RANGE >"$work/default.log"
-grep -Fx 73 "$work/default.log"
-grep -Fx LOCALHOST "$work/default.log"
-list_topics host 73 LOCALHOST | tee "$work/default-local.log"
+docker cp "$name-default:$profile" "$work/fastdds.xml"
+docker logs "$name-default" >"$work/discovery.log" 2>&1
+grep -Fx "ros_io discovery: range=LOCALHOST domain=0 profile=$profile" "$work/discovery.log"
+docker exec "$name-default" /usr/local/lib/base/entrypoint.sh printenv ROS_DOMAIN_ID ROS_AUTOMATIC_DISCOVERY_RANGE FASTRTPS_DEFAULT_PROFILES_FILE >"$work/default.log"
+grep -Fx 0 "$work/default.log"
+grep -Fx SYSTEM_DEFAULT "$work/default.log"
+grep -Fx "$profile" "$work/default.log"
+list_topics host 0 "${local_client[@]}" | tee "$work/default-local.log"
 grep -Fx /clock "$work/default-local.log"
 grep -Fx /cmd_vel "$work/default-local.log"
-list_topics host 0 LOCALHOST | tee "$work/default-domain-zero.log"
-list_topics bridge 73 SUBNET | tee "$work/default-subnet.log"
-if grep -xE '/(clock|cmd_vel)' "$work/default-domain-zero.log" "$work/default-subnet.log"; then
+list_topics host 1 "${local_client[@]}" | tee "$work/other-domain.log"
+list_topics bridge 0 -e ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET | tee "$work/default-subnet.log"
+if grep -xE '/(clock|cmd_vel)' "$work/other-domain.log" "$work/default-subnet.log"; then
   exit 1
 fi
-docker run --rm --label "owner=$owner" "${docker_labels[@]}" --network host --ipc host \
-  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=73 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST \
+docker run --rm --label "owner=$owner" "${docker_labels[@]}" --network host \
+  --user 1000:1000 -e HOME=/tmp -e ROS_DOMAIN_ID=0 "${local_client[@]}" \
   ros:jazzy bash -ec '
-    timeout 20 ros2 topic echo --once --no-daemon --no-arr /camera_bot/camera/depth/image_raw sensor_msgs/msg/Image \
+    timeout 20 ros2 topic echo --once --no-daemon --no-arr /robot_camera_depth/image_raw sensor_msgs/msg/Image \
       --filter "m.width == 640 and m.height == 480 and m.encoding == \"32FC1\" and len(m.data) == 1228800"
     timeout 20 ros2 topic echo --once --no-daemon /robot_chassis/scan sensor_msgs/msg/LaserScan \
       --filter "len(m.ranges) == 3"
+    timeout 20 ros2 topic echo --once --no-daemon /robot_imu/data sensor_msgs/msg/Imu \
+      --filter "m.orientation_covariance[0] == -1"
   '
 docker rm -f "$name-default" >/dev/null
 export ROS_DOMAIN_ID
 ROS_DOMAIN_ID="$(python3 -c 'import secrets; print(secrets.randbelow(100)+1)')"
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-docker run -d --init --name "$name-app" --label "owner=$owner" "${docker_labels[@]}" --network host --ipc host \
-  -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -v "$PWD/example/ros2/src:/ws/src:ro" \
+docker run -d --init --name "$name-app" --label "owner=$owner" "${docker_labels[@]}" --network host \
+  -e ROS_DOMAIN_ID "${local_client[@]}" -v "$PWD/example/ros2/src:/ws/src:ro" \
   -w /ws ros:jazzy sleep infinity
 docker exec "$name-app" bash -ec '
   source /opt/ros/jazzy/setup.bash
@@ -64,7 +74,7 @@ docker exec "$name-app" bash -ec '
   colcon test-result --verbose
 ' >"$work/colcon.log" 2>&1
 tail -5 "$work/colcon.log"
-docker run -d --init --name "$name-sim" --label "owner=$owner" "${docker_labels[@]}" --network host --ipc host \
+docker run -d --init --name "$name-sim" --label "owner=$owner" "${docker_labels[@]}" --network host \
   -e ROS_DOMAIN_ID -e ROS_AUTOMATIC_DISCOVERY_RANGE -e "MJ_WS_PORT=$port" \
   -e MJ_IO_PLUGIN=mujoco_ros_io:setup "$image" sleep infinity
 docker exec "$name-sim" /usr/local/lib/base/entrypoint.sh mj-up headless --steps 2000 >"$work/headless.log" 2>&1 &
@@ -99,4 +109,4 @@ docker exec --user 1000:1000 -e HOME=/tmp "$name-app" bash -ec '
   source install/setup.bash
   timeout -s INT -k 3 10 ros2 run example_app_py camera_subscriber || test "$?" = 124
 ' >"$work/camera.log" 2>&1
-grep -m1 -E '\[FRAME OK\].*640x480 encoding=rgb8' "$work/camera.log"
+grep -m1 -E '\[FRAME OK\].*640x480 encoding=rgb8 frame_id=robot_camera_color$' "$work/camera.log"
