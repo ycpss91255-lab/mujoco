@@ -18,7 +18,7 @@ MuJoCo 端的橋接 wiring；你的應用邏輯寫在這邊的標準 ROS 2 套�
 <a id="topics"></a>
 ## Topic
 
-下表列出節點的預設值。若場景使用其他相機命名空間，請將 `camera_topic` 設為對應的影像 topic，例如 Jetbot 整合測試場景的 `/jetbot/camera_color/image_raw`。
+下表列出節點的預設值。若場景使用其他相機命名空間，請將 `camera_topic` 設為對應的影像 topic，例如 `/<namespace>/<camera>_color/image_raw`。
 
 | 方向 | Topic | 型別 | ROS 2 參數 |
 |---|---|---|---|

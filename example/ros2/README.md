@@ -17,7 +17,7 @@ Copy one, rename it, and replace the node bodies with your own logic.
 <a id="topics"></a>
 ## Topics
 
-The table lists the node defaults. If your scene uses another camera namespace, set `camera_topic` to its image topic (for example, `/jetbot/camera_color/image_raw` for the Jetbot integration scene).
+The table lists the node defaults. If your scene uses another camera namespace, set `camera_topic` to its image topic (for example, `/<namespace>/<camera>_color/image_raw`).
 
 | Direction | Topic | Type | ROS 2 parameter |
 |---|---|---|---|

@@ -34,18 +34,18 @@ docker run --rm --name warehouse -e MJ_IO_PLUGIN=mujoco_ros_io:setup \
 <a id="warehouse-sensors"></a>
 ### 倉庫のセンサー実測値とコマンド
 
-cr-server-002（CPU、llvmpipe）で `mujoco_ros_io v0.1.0-rc4` を使い、4 トピックの受信数を同時に測定しました。毎回シーンを起動し直し、速度指令 0.12 m/s で 3 秒間の準備後に 10 秒間測定しました。表は 3 回の範囲と独立した 4 回目の結果です。一連の測定前後の平均負荷は `15.64 10.20 4.83` → `22.97 13.50 6.42` でした。カラー、深度、スキャンの受信頻度は以前の WSL での測定より高く、ホストと測定方法も異なります。
+cr-server-002（CPU、llvmpipe）で `mujoco_ros_io v0.1.0-rc4` を使い、4 トピックの受信数を同時に測定しました。毎回シーンを起動し直し、速度指令 0.12 m/s で 3 秒間の準備後に 10 秒間測定しました。表は 3 回の範囲と独立した 4 回目の結果です。一連の測定前後の平均負荷は `22.61 21.14 17.15` → `31.00 23.60 18.32` でした。カラー、深度、スキャンの受信頻度は以前の WSL での測定より高く、ホストと測定方法も異なります。
 
 次の Jazzy クライアントは個別の確認用に各トピックを順に測定します。シミュレーターとネットワーク名前空間を共有し、付属のプロファイルと `SYSTEM_DEFAULT` でループバック UDP を使います。
 
 | Topic | 3 回の測定 (Hz) | 独立した測定 (Hz) | メッセージ |
 | --- | ---: | ---: | --- |
-| `/robot_camera_color/image_raw` | 56.8–57.6 | 58.0 | 640×480 `rgb8` |
-| `/robot_camera_depth/image_raw` | 56.9–57.7 | 57.7 | 640×480 `32FC1` |
-| `/robot_chassis/scan` | 56.9–57.6 | 57.8 | `len(ranges) = 3` |
-| `/robot_imu/data` | 56.9–57.6 | 57.8 | `orientation_covariance[0] = -1` |
+| `/robot_camera_color/image_raw` | 54.9–56.9 | 54.3 | 640×480 `rgb8` |
+| `/robot_camera_depth/image_raw` | 54.9–57.1 | 54.3 | 640×480 `32FC1` |
+| `/robot_chassis/scan` | 55.0–57.1 | 54.2 | `len(ranges) = 3` |
+| `/robot_imu/data` | 54.9–57.1 | 54.3 | `orientation_covariance[0] = -1` |
 
-[CSV](../doc/verification/evidence/ros-rc4/receipts.csv) · [PNG](../doc/verification/evidence/ros-rc4/rates.png) · [MP4](../doc/verification/evidence/ros-rc4/warehouse.mp4)
+[CSV](../doc/verification/evidence/ros-rc4/receipts.csv) · [PNG](../doc/verification/evidence/ros-rc4/rates.png) · [H.264](../doc/verification/evidence/ros-rc4/warehouse-preview.mp4) · [RGB](../doc/verification/evidence/ros-rc4/warehouse.mp4)
 
 ```bash
 profile=/etc/mujoco_ros_io/fastdds-localhost.xml

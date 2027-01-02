@@ -144,6 +144,7 @@ def test_warehouse_rate_measurements(readme):
         assert min(*rates, independent) > 0
         assert f"| `{topic}` | {min(rates):.1f}–{max(rates):.1f} | {independent:.1f} |" in section
     assert "orientation_covariance[0] = -1" in section
+    assert "warehouse-preview.mp4" in section
 
 
 @pytest.mark.parametrize(("name", "scope", "firewall", "loopback", "static", "interfaces"), [
@@ -193,3 +194,10 @@ def test_parity_reason(row_id, phrases):
     evidence = rows[0].split("|", 3)[3]
     for phrase in phrases:
         assert phrase in evidence
+
+
+@pytest.mark.parametrize("readme", sorted((ROOT / "example/ros2").glob("README*.md")))
+def test_camera_topic_override(readme):
+    text = readme.read_text()
+    assert "/<namespace>/<camera>_color/image_raw" in text
+    assert "/jetbot/" not in text
