@@ -4,12 +4,12 @@ Fixed here so the two repos can be built in parallel. The sim repo publishes thi
 and is the source of truth after merge; any change bumps the version (mjviz.v2), never edits v1.
 
 Transport: ONE TCP port (env `MJ_WS_PORT`, default 9010), HTTP/1.1 + WebSocket on the same server.
-MuJoCo version: server physics AND viewer WASM are both exactly 3.12.0
-(`ros-jazzy-mujoco-vendor` 3.12.0 / pip `mujoco==3.12.0` / npm `@mujoco/mujoco@3.12.0`).
+MuJoCo version: server physics AND viewer WASM are both exactly 4.2.0
+(`ros-jazzy-mujoco-vendor` 4.2.0 / pip `mujoco==4.2.0` / npm `@mujoco/mujoco@4.2.0`).
 
 HTTP (CORS: `Access-Control-Allow-Origin: *`, GET/HEAD only, no directory listing):
 - `GET /model/manifest.json` -> 200 JSON
-  `{"protocol":"mjviz.v1","mujoco_version":"3.12.0","entry":"<rel path of MJCF>",
+  `{"protocol":"mjviz.v1","mujoco_version":"4.2.0","entry":"<rel path of MJCF>",
     "files":["<rel path>", ...], "model_sha256":"<hex of sha256 over sorted (path, bytes) pairs>"}`
   `files` lists EVERY file the entry MJCF needs (includes, meshes, textures), entry included.
 - `GET /model/<rel path>` -> 200 bytes for paths in `files` only; anything else 404; `..`, absolute

@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-此开发容器使用 MuJoCo 3.12.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
+此开发容器使用 MuJoCo 4.2.0。stream 阶段运行物理仿真，通过同一个 HTTP/WebSocket 端口提供模型资源和状态。浏览器查看器通过 WASM 加载相同的 MJCF 并绘制接收到的状态。
 
 <a id="prerequisites"></a>
 ## 前置条件
@@ -108,7 +108,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 <a id="upstream-distribution"></a>
 ## 与 MuJoCo 官方发行版的差异
 
-MuJoCo 3.12.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 Ubuntu 24.04 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动 MuJoCo 3.12.0 的 `simulate`。Python 阶段使用 pip 软件包 `mujoco==3.12.0`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+MuJoCo 4.2.0 官方发行版提供物理引擎和原生工具，上游也发布 Python 绑定。本仓库在 Ubuntu 24.04 容器中安装固定版本的上游 Python 软件包，并提供 `mj-up` 启动器、场景组装与驱动程序生命周期，以及通过 HTTP/WebSocket 传送状态的流和独立的浏览器查看器。GUI 阶段启动 MuJoCo 4.2.0 的 `simulate`。Python 阶段使用 pip 软件包 `mujoco==4.2.0`。[官方发行版](https://github.com/google-deepmind/mujoco/releases/tag/4.2.0)
 
 构建和软件包定义 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
 

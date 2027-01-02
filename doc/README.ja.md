@@ -2,7 +2,7 @@
 
 [English](../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-MuJoCo 3.12.0 の開発コンテナです。stream ステージは物理演算を行い、同じ HTTP/WebSocket ポートでモデルのアセットと状態を配信します。ブラウザ側のビューアは WASM で同じ MJCF を読み込み、受信した状態を描画します。
+MuJoCo 4.2.0 の開発コンテナです。stream ステージは物理演算を行い、同じ HTTP/WebSocket ポートでモデルのアセットと状態を配信します。ブラウザ側のビューアは WASM で同じ MJCF を読み込み、受信した状態を描画します。
 
 <a id="prerequisites"></a>
 ## 前提条件
@@ -108,7 +108,7 @@ ghcr.io/ycpss91255-lab/mujoco_ros_io:v0.1.0-rc3@sha256:b9727111183f4575fea697839
 <a id="upstream-distribution"></a>
 ## MuJoCo 公式配布版との違い
 
-MuJoCo 3.12.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを Ubuntu 24.04 コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは MuJoCo 3.12.0に含まれる `simulate` を起動します。Python ステージは pip パッケージの `mujoco==3.12.0` を使います。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/3.12.0)
+MuJoCo 4.2.0 の公式リリースには物理エンジンとネイティブツールが含まれ、上流では Python バインディングも公開されています。このリポジトリではバージョンを固定した上流 Python パッケージを Ubuntu 24.04 コンテナにインストールします。さらに `mj-up` ランチャー、シーンの組み立てとドライバーのライフサイクル、HTTP/WebSocket による状態配信、独立したブラウザービューアーを提供します。GUI ステージは MuJoCo 4.2.0に含まれる `simulate` を起動します。Python ステージは pip パッケージの `mujoco==4.2.0` を使います。[公式リリース](https://github.com/google-deepmind/mujoco/releases/tag/4.2.0)
 
 ビルドとパッケージの定義 ([Dockerfile](../Dockerfile), [requirements.txt](../requirements.txt)).
 
